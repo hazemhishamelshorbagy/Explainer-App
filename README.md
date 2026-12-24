@@ -37,6 +37,8 @@ npm install
 npm run dev
 ```
 
+If you use the [cloned voice](#your-cloned-voice), also run `npm run voice:setup` when an update changes it.
+
 `npm run studio` builds an optimized version and starts it. The editor feels faster that way.
 
 The first render downloads a small browser that draws the frames, so it needs internet once. After that everything works offline.
@@ -76,6 +78,17 @@ flowchart TD
 5. **Set the mood.** Pick a color theme, transitions between scenes, and background music that gets quieter while you talk.
 6. **Preview and fix.** Switch between sizes, play from any scene, drag scenes to reorder them, and re-record only the scene that needs it.
 7. **Render and upload.** Choose one or more sizes, then download the MP4s.
+
+### Start from a template
+
+| Template | What you get |
+| --- | --- |
+| What happens when you tap Pay | A complete 45-second 3D video in plain words, with captions and sound effects. Add your voice to its six scenes and render |
+| Why you never get charged twice | Four 2D scenes that show each kind of look |
+| Fill in the blanks | A ready structure for any topic. Replace the words in [brackets] |
+| Empty video | One title scene |
+
+A template is copied when you start a video, so updating the app never changes videos you already made.
 
 ## Your cloned voice
 
@@ -157,7 +170,7 @@ export default defineScene({
 
 ## Your files
 
-Projects, recordings, images, sounds and rendered videos live in `data/`. Git ignores that folder, so back it up yourself.
+Projects, recordings, images, sounds and rendered videos live in `data/`. Git ignores that folder, so back it up yourself. That includes your voice samples, in `data/voice`: they stay on this computer and never reach GitHub.
 
 ## Commands
 
