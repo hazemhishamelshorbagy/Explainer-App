@@ -35,7 +35,8 @@ async function speak(sceneId: string, text: string): Promise<Blob | null> {
 function ClonedVoiceControl({ sceneId, narration, disabled, onAudio, onError }: VoiceProviderProps) {
   const job = useSpeech((jobs) => jobs[sceneId]);
   const [isStarting, setIsStarting] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+  /** Opened by the main button, the dialog goes on to make the voice. Opened from settings, it doesn't. */
+  const [dialog, setDialog] = useState<"speak" | "settings" | null>(null);
 
   async function generate() {
     const text = narration.trim();
@@ -43,7 +44,7 @@ function ClonedVoiceControl({ sceneId, narration, disabled, onAudio, onError }: 
     setIsStarting(true);
     try {
       const { installed, samples } = await api.getVoiceStatus();
-      if (!installed || !samples[detectLanguage(text)]) return setIsOpen(true);
+      if (!installed || !samples[detectLanguage(text)]) return setDialog("speak");
       const audio = await speak(sceneId, text);
       if (audio) await onAudio(audio);
     } catch (error) {
@@ -58,7 +59,9 @@ function ClonedVoiceControl({ sceneId, narration, disabled, onAudio, onError }: 
       {job ? (
         <>
           <span role="status" className="px-1 text-sm font-semibold tabular-nums">
-            {job.done === 0 ? "Making your voice…" : `Making your voice… ${job.done} of ${job.total}`}
+            {job.done === 0
+              ? "Making your voice… this can take minutes"
+              : `Making your voice… ${job.done} of ${job.total}`}
           </span>
           <IconButton
             label="Cancel the voice"
@@ -73,12 +76,25 @@ function ClonedVoiceControl({ sceneId, narration, disabled, onAudio, onError }: 
             <AudioLines aria-hidden className="size-4" />
             My cloned voice
           </Button>
-          <IconButton label="Set up my cloned voice" onClick={() => setIsOpen(true)}>
+          <IconButton label="Set up my cloned voice" onClick={() => setDialog("settings")}>
             <Settings2 aria-hidden className="size-4" />
           </IconButton>
         </>
       )}
-      {isOpen && <ClonedVoiceDialog language={detectLanguage(narration)} onClose={() => setIsOpen(false)} />}
+      {dialog && (
+        <ClonedVoiceDialog
+          language={detectLanguage(narration)}
+          onClose={() => setDialog(null)}
+          onSpeak={
+            dialog === "speak"
+              ? () => {
+                  setDialog(null);
+                  void generate();
+                }
+              : undefined
+          }
+        />
+      )}
     </div>
   );
 }

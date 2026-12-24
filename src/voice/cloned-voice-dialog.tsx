@@ -9,7 +9,16 @@ import { toWav } from "./decode";
 import { RecordButton } from "./record-button";
 
 /** Installs the engine and records the samples. Samples are only recorded here, never uploaded. */
-export function ClonedVoiceDialog({ language, onClose }: { language: VoiceLanguage; onClose: () => void }) {
+export function ClonedVoiceDialog({
+  language,
+  onClose,
+  onSpeak,
+}: {
+  language: VoiceLanguage;
+  onClose: () => void;
+  /** Makes the scene's voice, once there's a sample in its language. */
+  onSpeak?: () => void;
+}) {
   const [status, setStatus] = useState<VoiceStatus | null>(null);
   const [selected, setSelected] = useState(language);
   const [take, setTake] = useState(0); // a new address makes the player load the new recording
@@ -103,7 +112,14 @@ export function ClonedVoiceDialog({ language, onClose }: { language: VoiceLangua
               onAudio={(audio) => void change(async () => api.saveVoiceSample(selected, await toWav(audio)))}
               onError={setError}
             />
-            {status.samples[selected] && <Button onClick={onClose}>Done</Button>}
+            {status.samples[selected] &&
+              (onSpeak && selected === language ? (
+                <Button variant="primary" disabled={isBusy} onClick={onSpeak}>
+                  Make this scene&apos;s voice
+                </Button>
+              ) : (
+                <Button onClick={onClose}>Done</Button>
+              ))}
           </div>
         </div>
       )}
