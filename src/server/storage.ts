@@ -1,0 +1,94 @@
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { audioFileSchema, idSchema, projectSchema, type Project } from "@/core/project";
+
+/**
+ * Everything the app saves goes through this interface. Moving to a server
+ * means writing a second implementation (a database plus file storage) and
+ * changing the `storage` export below. No other file touches the disk.
+ */
+export interface Storage {
+  listProjects(): Promise<Project[]>;
+  getProject(id: string): Promise<Project | null>;
+  saveProject(project: Project): Promise<void>;
+  deleteProject(id: string): Promise<void>;
+  saveAudio(projectId: string, file: string, bytes: Uint8Array): Promise<void>;
+  /** Local path of a voice clip. */
+  audioPath(projectId: string, file: string): string;
+  /** Local path a finished video is written to. */
+  renderPath(projectId: string, file: string): string;
+  /** Scratch folder the renderer may overwrite. */
+  bundleDir(): string;
+}
+
+const renderFilePattern = /^[a-zA-Z0-9_-]{1,120}\.mp4$/;
+
+export function createDiskStorage(root: string): Storage {
+  // Every id is checked before it becomes part of a path, so a crafted
+  // request such as "../../secrets" can never leave the data folder.
+  const projectDir = (id: string) => path.join(root, "projects", idSchema.parse(id));
+  const projectFile = (id: string) => path.join(projectDir(id), "project.json");
+
+  async function getProject(id: string): Promise<Project | null> {
+    if (!idSchema.safeParse(id).success) return null;
+    let text: string;
+    try {
+      text = await fs.readFile(projectFile(id), "utf8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
+    }
+    return projectSchema.parse(JSON.parse(text));
+  }
+
+  return {
+    getProject,
+
+    async listProjects() {
+      const folder = path.join(root, "projects");
+      await fs.mkdir(folder, { recursive: true });
+      const loaded = await Promise.all(
+        (await fs.readdir(folder)).map((id) =>
+          getProject(id).catch((error: unknown) => {
+            // One damaged file shouldn't hide every other video.
+            console.error(`Skipping project "${id}": its project.json can't be read.`, error);
+            return null;
+          }),
+        ),
+      );
+      return loaded
+        .filter((project) => project !== null)
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    },
+
+    async saveProject(project) {
+      const target = projectFile(project.id);
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      // Write beside the real file, then swap, so a crash can't leave half a file.
+      const temporary = `${target}.${crypto.randomUUID()}.tmp`;
+      await fs.writeFile(temporary, JSON.stringify(project, null, 2));
+      await fs.rename(temporary, target);
+    },
+
+    async deleteProject(id) {
+      await fs.rm(projectDir(id), { recursive: true, force: true });
+    },
+
+    async saveAudio(projectId, file, bytes) {
+      const target = this.audioPath(projectId, file);
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      await fs.writeFile(target, bytes);
+    },
+
+    audioPath: (projectId, file) => path.join(projectDir(projectId), "audio", audioFileSchema.parse(file)),
+
+    renderPath(projectId, file) {
+      if (!renderFilePattern.test(file)) throw new Error("Invalid video file name");
+      return path.join(projectDir(projectId), "renders", file);
+    },
+
+    bundleDir: () => path.join(root, ".bundle"),
+  };
+}
+
+export const storage: Storage = createDiskStorage(path.join(/* turbopackIgnore: true */ process.cwd(), "data"));
