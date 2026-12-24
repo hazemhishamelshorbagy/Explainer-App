@@ -26,8 +26,14 @@ const json = (method: string, body: unknown): RequestInit => ({
 export const api = {
   audioBaseUrl: (projectId: string) => `/api/projects/${projectId}/audio`,
   renderUrl: (job: RenderJob) => `/api/projects/${job.projectId}/renders/${job.id}`,
-  saveProject: (project: Project) =>
-    request<{ updatedAt: string }>(`/api/projects/${project.id}`, json("PUT", project)),
+  getProject: (projectId: string) => request<Project>(`/api/projects/${projectId}`),
+  saveProject: (project: Project) => {
+    const init = json("PUT", project);
+    // `keepalive` lets the save finish while the page closes. Browsers only
+    // allow it for small requests, 64 KB in total.
+    const keepalive = new Blob([String(init.body)]).size < 60_000;
+    return request<{ updatedAt: string }>(`/api/projects/${project.id}`, { ...init, keepalive });
+  },
   uploadAudio: (projectId: string, wav: Blob) =>
     request<Omit<VoiceClip, "provider">>(`/api/projects/${projectId}/audio`, { method: "POST", body: wav }),
   listRenders: (projectId: string) => request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`),

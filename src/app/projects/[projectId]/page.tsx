@@ -13,5 +13,5 @@ export async function generateMetadata({ params }: PageProps<"/projects/[project
 export default async function ProjectPage({ params }: PageProps<"/projects/[projectId]">) {
   const project = await storage.getProject((await params).projectId);
   if (!project) notFound();
-  return <EditorLoader key={project.id} project={project} />;
+  return <EditorLoader key={project.id} projectId={project.id} />;
 }

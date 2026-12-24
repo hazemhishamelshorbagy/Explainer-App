@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Clapperboard } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui";
 import type { Project } from "@/core/project";
@@ -36,10 +37,23 @@ function Header() {
   const name = useEditor((state) => state.project.name);
   const rename = useEditor((state) => state.rename);
   const scenes = useEditor((state) => state.project.scenes);
+  const saved = useEditor((state) => state.save.status === "saved");
+  const flush = useEditor((state) => state.flush);
+  const router = useRouter();
   const [rendering, setRendering] = useState(false);
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-surface px-4 py-3">
-      <Link href="/" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-accent-soft" aria-label="All videos">
+      <Link
+        href="/"
+        onNavigate={(event) => {
+          if (saved) return;
+          // Stay here if the save fails: the header then says why.
+          event.preventDefault();
+          void flush().then(() => router.push("/"), () => {});
+        }}
+        className="grid size-9 place-items-center rounded-lg text-muted hover:bg-accent-soft"
+        aria-label="All videos"
+      >
         <ArrowLeft aria-hidden className="size-5" />
       </Link>
       <input
@@ -69,10 +83,16 @@ export function Editor({ project }: { project: Project }) {
     const warn = (event: BeforeUnloadEvent) => {
       if (store.getState().save.status !== "saved") event.preventDefault();
     };
+    // Closing, reloading or switching away: save now instead of after the usual pause.
+    const saveNow = () => void store.getState().flush().catch(() => {});
     window.addEventListener("beforeunload", warn);
+    window.addEventListener("pagehide", saveNow);
+    document.addEventListener("visibilitychange", saveNow);
     return () => {
       window.removeEventListener("beforeunload", warn);
-      void store.getState().flush().catch(() => {}); // leaving through the back link
+      window.removeEventListener("pagehide", saveNow);
+      document.removeEventListener("visibilitychange", saveNow);
+      saveNow(); // leaving with the browser's Back button
     };
   }, [store]);
 

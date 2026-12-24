@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
+import { trackSave } from "@/components/pending-saves";
 import { api } from "@/core/api";
 import { DEFAULT_FORMAT_ID, type FormatId } from "@/core/formats";
 import { createScene, type Project, type Scene } from "@/core/project";
@@ -51,6 +52,7 @@ export function createEditorStore(initial: Project) {
     const flush = () => {
       clearTimeout(timer);
       const result = queue.then(write);
+      trackSave(result);
       queue = result.catch(() => {}); // a failed save must not block the next one
       return result;
     };

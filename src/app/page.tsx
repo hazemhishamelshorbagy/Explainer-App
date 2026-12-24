@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DeleteProjectButton } from "@/components/delete-project-button";
+import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { TEMPLATES } from "@/core/templates";
 import { formatDuration, totalFrames } from "@/core/timeline";
 import { storage } from "@/server/storage";
@@ -13,6 +14,7 @@ export default async function HomePage() {
   const projects = await storage.listProjects();
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">
+      <RefreshOnReturn />
       <h1 className="text-4xl font-extrabold tracking-tight">Explainer Studio</h1>
       <p className="mt-2 max-w-xl text-muted">
         Write a script, pick a look for each scene, record your voice and render an MP4. Everything stays on this computer.
