@@ -73,6 +73,17 @@ const modules = require.context("../scenes", false, /\.tsx$/);
 
 الكود: `src/voice/` و`src/core/wav.ts`
 
+### الصوت المقلّد: برنامجين بيتكلموا مع بعض
+
+**تخيل كده** مطعم فيه شيف سوشي مش بيتكلم عربي. الجرسون بيبعتله ورقة، وهو يرجّعله الطبق. مش محتاجين يفهموا لغة بعض، محتاجين شكل ورقة متفقين عليه.
+
+- البرنامج مكتوب بـ TypeScript، وموديل الصوت بـ Python. Node بيشغّل Python كـ **child process**، وبيبعتله سطر JSON لكل نص.
+- الموديل تقيل، فبنسيبه شغال بين الطلبات بدل ما نحمّله كل مرة. ولو قعد ١٠ دقايق فاضي بنقفله عشان الذاكرة.
+
+**في الإنترفيو:** "The model runs in a long-lived Python child process that speaks JSON lines over stdin and stdout, so the model loads once and a crash in Python can't take down the web server."
+
+الكود: `src/server/voice-engine.ts` و`voice-engine/engine.py`
+
 ## ٥. الحفظ من غير ما تضيّع حاجة
 
 **تخيل كده** إنك بتبدّل لوحة على الحيطة. مش هتشيل القديمة وتقعد ترسم الجديدة على الحيطة. بترسمها على جنب، ولما تخلص تبدّلهم مرة واحدة.

@@ -48,9 +48,10 @@ Every frame has to depend only on its frame number. Inside scenes, use `useCurre
 | `src/scenes` | The looks. One file each. |
 | `src/video` | The composition, and the 3D city's map, camera and buildings |
 | `src/voice` | Ways to get a voice onto a scene |
-| `src/server` | Storage, render queue, HTTP helpers |
+| `src/server` | Storage, render queue, voice engine, HTTP helpers |
 | `src/components` | The editor's interface |
 | `src/app` | Pages and API routes |
+| `voice-engine` | The Python program that speaks in a cloned voice |
 
 ## Extension points
 
@@ -72,7 +73,9 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 
 **A size:** add an entry to `src/core/formats.ts`. Scenes read their space from `useStage()`, so they adapt by themselves.
 
-**A voice:** add a `VoiceProvider` to `src/voice` and list it in `src/voice/index.ts`. It only has to call `onAudio` with a sound the browser can play. Converting, measuring, saving and syncing are shared. A local voice-cloning provider would send `narration` to a local model and pass the result to `onAudio`.
+**A voice:** add a `VoiceProvider` to `src/voice` and list it in `src/voice/index.ts`. It only has to call `onAudio` with a sound the browser can play. Converting, measuring, saving and syncing are shared.
+
+**The cloned voice** is such a provider. `src/server/voice-engine.ts` starts `voice-engine/engine.py` when it is first needed and sends it one JSON line per text, so the models load once. It stops after 10 idle minutes to free memory. Cancelling restarts it, because the model can't be interrupted. The engine's own Python lives in `data/voice/engine`, apart from any other Python on the computer.
 
 **A stop in the city:** add it to `src/video/city/map.ts` and draw its building in `buildings.tsx`.
 
@@ -87,6 +90,8 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 **Images are checked by content.** The server looks at the bytes, not the file name, and serves images with a policy that stops scripts inside an SVG.
 
 **Transitions don't overlap scenes.** The new scene starts on time over a still picture of the last frame, so voices and captions never shift.
+
+**Voice samples can only be recorded, not uploaded.** The feature is for your own voice, and this keeps it that way.
 
 **Renders run one at a time.** One render already uses most of the CPU. Jobs are kept in memory, so restarting the app forgets the list, but finished videos stay in `data/`.
 

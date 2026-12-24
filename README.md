@@ -1,6 +1,6 @@
 # Explainer Studio
 
-Make narrated, animated technical explainer videos for LinkedIn, Facebook and Instagram, on your own computer. Write a script, pick a look for each scene, record your voice, preview, and render an MP4. No accounts, no paid services, no AI required.
+Make narrated, animated technical explainer videos for LinkedIn, Facebook and Instagram, on your own computer. Write a script, pick a look for each scene, record your voice, preview, and render an MP4. No accounts, no paid services, no AI required. If you want, a free local model can read scripts in your own cloned voice.
 
 ## Run it
 
@@ -20,10 +20,21 @@ The first render downloads a small browser that draws the frames, so it needs in
 1. **New video.** Start from a template or an empty video.
 2. **Write the script.** Split it into scenes. For each one, write what you'll say. The caption follows the script until you change it.
 3. **Pick a look.** Choose a look for each scene. Click any text on the video and type, drag anything to move it, and pull a corner to resize it. 3D objects work the same way. Add text, images, shapes, icons and sound effects, and drag their bars on the timeline to decide when they show.
-4. **Record your voice.** Record each scene separately, or add an audio file. The scene lasts exactly as long as your voice.
+4. **Record your voice.** Record each scene separately, add an audio file, or use your [cloned voice](#your-cloned-voice). The scene lasts exactly as long as your voice.
 5. **Set the mood.** Pick a color theme, transitions between scenes, and background music that gets quieter while you talk.
 6. **Preview and fix.** Switch between sizes, play from any scene, drag scenes to reorder them, and re-record only the scene that needs it.
 7. **Render and upload.** Choose one or more sizes, then download the MP4s.
+
+## Your cloned voice
+
+Optional. [Chatterbox](https://github.com/resemble-ai/chatterbox), a free open-source model, reads each scene's text in your voice, in English or Arabic. It runs on your computer, and your recordings are not uploaded.
+
+1. Install [uv](https://docs.astral.sh/uv/). On Windows: `winget install --id=astral-sh.uv -e`, then open a new terminal.
+2. Run `npm run voice:setup` once. The voice models alone are about 6 GB. If it stops, run it again.
+3. In a scene, press **My cloned voice** and read the short text to record a sample, once per language. Record only your own voice.
+4. From then on, **My cloned voice** speaks the scene. Press it again for another take.
+
+It works without a graphics card, slowly: on a 4-core machine, 10 seconds of speech took about 30 seconds in English and 60 in Arabic. Arabic needed about 8 GB of memory. An NVIDIA card is used when there is one. The model marks its audio with an inaudible watermark that says it was generated.
 
 ## Looks
 

@@ -48,7 +48,7 @@ export function ClonedVoiceDialog({ language, onClose }: { language: VoiceLangua
           </p>
           <pre className="overflow-x-auto rounded-lg bg-foreground px-4 py-3 text-white">npm run voice:setup</pre>
           <p className="text-muted">
-            It downloads several GB, so use a good connection. Come back here when it says Done.
+            It downloads over 6 GB, so use a good connection. Come back here when it says Done.
           </p>
           <Button variant="primary" onClick={() => void load()}>
             Check again
