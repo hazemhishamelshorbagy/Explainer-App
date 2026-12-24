@@ -1,9 +1,13 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import type { FormatPreset } from "@/core/formats";
+import { designUnit, type FormatPreset } from "@/core/formats";
+import type { ItemStyle } from "@/core/project";
 import { fonts, palette } from "./theme";
 
 export const FormatContext = createContext<FormatPreset | null>(null);
+
+/** The scene being drawn. Lets text apply changes made by hand on the video. */
+export const SceneContext = createContext<{ id: string; styles: Record<string, ItemStyle> } | null>(null);
 
 const CAPTION_BAND = 190;
 
@@ -16,8 +20,7 @@ export function useStage() {
   if (!format) throw new Error("useStage must be used inside a scene");
   const { width, height, safeArea } = format;
   const isWide = width > height;
-  // Wide videos are watched smaller on a phone, so everything is drawn a bit larger.
-  const unit = (Math.min(width, height) / 1080) * (isWide ? 1.2 : 1);
+  const unit = designUnit(format);
   const captionBand = CAPTION_BAND * unit;
   return {
     width,

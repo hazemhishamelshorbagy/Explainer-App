@@ -6,19 +6,28 @@ import { createStore } from "zustand/vanilla";
 import { trackSave } from "@/components/pending-saves";
 import { api } from "@/core/api";
 import { DEFAULT_FORMAT_ID, type FormatId } from "@/core/formats";
-import { createScene, type Project, type Scene } from "@/core/project";
+import { createScene, type ItemStyle, type Layer, type Project, type Scene } from "@/core/project";
 
 const AUTOSAVE_MS = 600;
+
+export const DEFAULT_STYLE: ItemStyle = { x: 0, y: 0, scale: 1, color: null };
 
 export interface EditorState {
   project: Project;
   selectedId: string;
+  /** The item being edited on the video, inside the selected scene. */
+  selectedItem: string | null;
   formatId: FormatId;
   save: { status: "saved" | "unsaved" | "saving" } | { status: "error"; message: string };
   rename(name: string): void;
   select(sceneId: string): void;
+  selectItem(target: { sceneId: string; item: string } | null): void;
   setFormat(formatId: FormatId): void;
   updateScene(sceneId: string, change: Partial<Omit<Scene, "id">>): void;
+  /** Null puts the item back where the look wants it. */
+  styleItem(sceneId: string, item: string, change: Partial<ItemStyle> | null): void;
+  addLayer(sceneId: string, layer: Layer): void;
+  removeLayer(sceneId: string, layerId: string): void;
   addScene(): void;
   duplicateScene(sceneId: string): void;
   removeScene(sceneId: string): void;
@@ -67,20 +76,39 @@ export function createEditorStore(initial: Project) {
     const insertAfter = (sceneId: string, scene: Scene) => {
       const scenes = [...get().project.scenes];
       scenes.splice(scenes.findIndex(({ id }) => id === sceneId) + 1, 0, scene);
-      edit({ scenes }, { selectedId: scene.id });
+      edit({ scenes }, { selectedId: scene.id, selectedItem: null });
     };
+
+    const changeScene = (sceneId: string, change: (scene: Scene) => Partial<Scene>) =>
+      edit({
+        scenes: get().project.scenes.map((scene) => (scene.id === sceneId ? { ...scene, ...change(scene) } : scene)),
+      });
 
     return {
       project: initial,
       selectedId: initial.scenes[0].id,
+      selectedItem: null,
       formatId: DEFAULT_FORMAT_ID,
       save: { status: "saved" },
       flush,
       rename: (name) => edit({ name }),
-      select: (selectedId) => set({ selectedId }),
+      select: (selectedId) => set({ selectedId, selectedItem: null }),
+      selectItem: (target) =>
+        set(target ? { selectedId: target.sceneId, selectedItem: target.item } : { selectedItem: null }),
       setFormat: (formatId) => set({ formatId }),
-      updateScene: (sceneId, change) =>
-        edit({ scenes: get().project.scenes.map((scene) => (scene.id === sceneId ? { ...scene, ...change } : scene)) }),
+      updateScene: (sceneId, change) => changeScene(sceneId, () => change),
+      styleItem: (sceneId, item, change) =>
+        changeScene(sceneId, ({ styles }) => {
+          const { [item]: current = DEFAULT_STYLE, ...others } = styles;
+          return { styles: change ? { ...others, [item]: { ...current, ...change } } : others };
+        }),
+      addLayer: (sceneId, layer) => changeScene(sceneId, ({ layers }) => ({ layers: [...layers, layer] })),
+      removeLayer: (sceneId, layerId) =>
+        changeScene(sceneId, ({ layers, styles }) => {
+          const rest = { ...styles };
+          delete rest[`layer.${layerId}`];
+          return { layers: layers.filter(({ id }) => id !== layerId), styles: rest };
+        }),
       addScene: () => insertAfter(get().selectedId, createScene("title")),
       duplicateScene: (sceneId) => {
         const source = get().project.scenes.find(({ id }) => id === sceneId);
@@ -92,7 +120,7 @@ export function createEditorStore(initial: Project) {
         const index = scenes.findIndex(({ id }) => id === sceneId);
         const rest = scenes.filter(({ id }) => id !== sceneId);
         const selectedId = get().selectedId === sceneId ? rest[Math.min(index, rest.length - 1)].id : get().selectedId;
-        edit({ scenes: rest }, { selectedId });
+        edit({ scenes: rest }, { selectedId, selectedItem: null });
       },
       moveScene: (sceneId, overId) => {
         const scenes = [...get().project.scenes];

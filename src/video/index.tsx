@@ -9,6 +9,7 @@ const defaultProps: ExplainerVideoProps = {
   scenes: TEMPLATES[0].createScenes(),
   formatId: DEFAULT_FORMAT_ID,
   audioBaseUrl: "",
+  imageBaseUrl: "",
 };
 
 function Root() {

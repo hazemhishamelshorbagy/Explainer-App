@@ -1,6 +1,7 @@
 import { Database, Landmark, Laptop, Server, ShieldCheck, Smartphone, type LucideIcon } from "lucide-react";
 import { interpolate } from "remotion";
 import { defineScene } from "@/scene-kit/define-scene";
+import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { Stage, useEnter, useProgress, useStage } from "@/scene-kit/stage";
 import { palette } from "@/scene-kit/theme";
@@ -21,7 +22,7 @@ function parseStop(line: string) {
   return icon && rest.length > 0 ? { Icon: icon, label: rest.join(":").trim() } : { Icon: Server, label: line.trim() };
 }
 
-function Stop({ line, x, y, size, delay, reached }: { line: string; x: number; y: number; size: number; delay: number; reached: boolean }) {
+function Stop({ item, line, x, y, size, delay, reached }: { item: string; line: string; x: number; y: number; size: number; delay: number; reached: boolean }) {
   const { isWide } = useStage();
   const { Icon, label } = parseStop(line);
   const enter = useEnter(delay);
@@ -40,7 +41,8 @@ function Stop({ line, x, y, size, delay, reached }: { line: string; x: number; y
       >
         <Icon size={size * 0.46} strokeWidth={1.75} />
       </div>
-      <div
+      <EditableText
+        item={item}
         style={{
           position: "absolute",
           fontSize: size * 0.21,
@@ -53,14 +55,14 @@ function Stop({ line, x, y, size, delay, reached }: { line: string; x: number; y
         }}
       >
         {label}
-      </div>
+      </EditableText>
     </div>
   );
 }
 
 function RequestFlow({ stops, request, response }: { stops: string[]; request: string; response: string }) {
   const { unit, content, isWide } = useStage();
-  const lines = stops.filter((line) => line.trim()).slice(0, 5);
+  const lines = stops.map((line, index) => ({ line, item: `stops.${index}` })).filter(({ line }) => line.trim()).slice(0, 5);
   const there = useProgress(0.18, 0.52);
   const back = useProgress(0.62, 0.9);
   const returning = back > 0;
@@ -93,11 +95,12 @@ function RequestFlow({ stops, request, response }: { stops: string[]; request: s
           strokeLinecap="round"
         />
       </svg>
-      {lines.map((line, index) => {
+      {lines.map(({ line, item }, index) => {
         const share = lines.length === 1 ? 0 : index / (lines.length - 1);
-        return <Stop key={index} line={line} {...pointAt(share)} size={size} delay={index * 5} reached={there > 0 && there >= share - 0.02} />;
+        return <Stop key={item} item={item} line={line} {...pointAt(share)} size={size} delay={index * 5} reached={there > 0 && there >= share - 0.02} />;
       })}
-      <div
+      <EditableText
+        item={returning ? "response" : "request"}
         style={{
           position: "absolute",
           left: packet.x,
@@ -118,7 +121,7 @@ function RequestFlow({ stops, request, response }: { stops: string[]; request: s
         }}
       >
         {message}
-      </div>
+      </EditableText>
     </Stage>
   );
 }

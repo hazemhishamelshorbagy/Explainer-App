@@ -1,6 +1,7 @@
 import { Check, X } from "lucide-react";
 import { useCurrentFrame, useVideoConfig, spring } from "remotion";
 import { defineScene } from "@/scene-kit/define-scene";
+import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { Stage, useStage } from "@/scene-kit/stage";
 import { palette } from "@/scene-kit/theme";
@@ -39,18 +40,20 @@ function Side({ title, points, good, startAt }: { title: string; points: string[
         >
           <Icon size={44 * unit} strokeWidth={3} />
         </span>
-        {title}
+        <EditableText item={good ? "rightTitle" : "wrongTitle"}>{title}</EditableText>
       </div>
-      {points
-        .filter((point) => point.trim())
-        .map((point, index) => (
-          <div
-            key={index}
-            style={{ fontSize: 38 * unit, fontWeight: 500, lineHeight: 1.3, marginTop: 22 * unit, opacity: enterAt(8 + index * 7) }}
-          >
-            {point}
-          </div>
-        ))}
+      {points.map(
+        (point, index) =>
+          point.trim() && (
+            <EditableText
+              key={index}
+              item={`${good ? "rightPoints" : "wrongPoints"}.${index}`}
+              style={{ fontSize: 38 * unit, fontWeight: 500, lineHeight: 1.3, marginTop: 22 * unit, opacity: enterAt(8 + index * 7) }}
+            >
+              {point}
+            </EditableText>
+          ),
+      )}
     </div>
   );
 }

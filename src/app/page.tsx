@@ -21,7 +21,7 @@ export default async function HomePage() {
       </p>
 
       <h2 className="mt-12 text-xl font-bold">New video</h2>
-      <ul className="mt-4 grid gap-4 md:grid-cols-3">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
         {TEMPLATES.map((template) => (
           <li key={template.id}>
             <form action={createProject.bind(null, template.id)} className="h-full">

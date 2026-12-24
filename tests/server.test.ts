@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createScene, type Project } from "@/core/project";
 import { assertLocal, fileResponse, parseRange } from "@/server/http";
+import { detectImage, imageFileName } from "@/server/images";
 import { createDiskStorage, type Storage } from "@/server/storage";
 
 let root: string;
@@ -46,6 +47,35 @@ describe("disk storage", () => {
     expect(() => storage.audioPath("ok", "../project.json")).toThrow();
     expect(() => storage.renderPath("ok", "../../x.mp4")).toThrow();
   });
+});
+
+describe("images", () => {
+  const bytes = (text: string) => new TextEncoder().encode(text);
+
+  it("recognizes images by content, not by name", () => {
+    expect(detectImage(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toBe("png");
+    expect(detectImage(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("jpg");
+    expect(detectImage(bytes("RIFF1234WEBP"))).toBe("webp");
+    expect(detectImage(bytes('<?xml version="1.0"?>\n<svg xmlns="x"></svg>'))).toBe("svg");
+    expect(detectImage(bytes("<html><svg></svg></html>"))).toBeNull();
+    expect(detectImage(new Uint8Array())).toBeNull();
+  });
+
+  it("makes safe file names that storage accepts", async () => {
+    for (const name of ["Company Logo.PNG", "../../evil.svg", "شعار.png", "", "a".repeat(300)]) {
+      const file = imageFileName(name, "png");
+      await storage.saveImage(file, bytes("x"));
+      expect(await storage.listImages()).toContain(file);
+    }
+    expect(() => storage.imagePath("../project.json")).toThrow();
+  });
+});
+
+it("opens projects saved before styles and layers existed", async () => {
+  const old: Record<string, unknown> = structuredClone(project("old"));
+  old.scenes = project("old").scenes.map((scene) => ({ ...scene, styles: undefined, layers: undefined }));
+  await storage.saveProject(old as Project);
+  expect((await storage.getProject("old"))?.scenes[0]).toMatchObject({ styles: {}, layers: [] });
 });
 
 describe("local-only guard", () => {

@@ -55,7 +55,7 @@ export function parseRange(header: string | null, size: number): { start: number
 export async function fileResponse(
   request: Request,
   file: string,
-  headers: { "Content-Type": string; "Content-Disposition"?: string },
+  headers: { "Content-Type": string; "Content-Disposition"?: string; "Content-Security-Policy"?: string },
 ): Promise<Response> {
   const info = await stat(file).catch(() => null);
   if (!info?.isFile()) throw new HttpError(404, "File not found.");

@@ -65,3 +65,11 @@ export function getFormat(id: FormatId): FormatPreset {
   if (!format) throw new Error(`Unknown format: ${id}`);
   return format;
 }
+
+/**
+ * How many real pixels one design pixel takes. Looks are designed on a frame
+ * 1080 wide. Wide videos are watched smaller on a phone, so they draw a bit larger.
+ */
+export function designUnit({ width, height }: Pick<FormatPreset, "width" | "height">): number {
+  return (Math.min(width, height) / 1080) * (width > height ? 1.2 : 1);
+}

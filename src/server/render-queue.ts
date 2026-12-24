@@ -43,6 +43,7 @@ class RenderQueue {
         scenes: project.scenes,
         formatId,
         audioBaseUrl: `${origin}/api/projects/${project.id}/audio`,
+        imageBaseUrl: `${origin}/api/images`,
       },
       ...makeCancelSignal(),
     });

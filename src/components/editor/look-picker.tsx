@@ -17,6 +17,7 @@ const examples = sceneDefinitions.map((definition) => ({
     scenes: [createScene(definition.id, { seconds: THUMBNAIL_SECONDS })],
     formatId: "square-1x1",
     audioBaseUrl: "",
+    imageBaseUrl: "",
   } satisfies ExplainerVideoProps,
 }));
 

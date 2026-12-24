@@ -1,5 +1,6 @@
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { defineScene } from "@/scene-kit/define-scene";
+import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { Stage, useEnter, useStage } from "@/scene-kit/stage";
 import { palette } from "@/scene-kit/theme";
@@ -15,8 +16,12 @@ function Title({ kicker, title, subtitle }: { kicker: string; title: string; sub
 
   return (
     <Stage background={palette.sun}>
-      {kicker && <div style={{ fontSize: 40 * unit, fontWeight: 600, marginBottom: 28 * unit }}>{kicker}</div>}
-      <div style={{ fontSize: size, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-0.03em" }}>
+      {kicker && (
+        <EditableText item="kicker" style={{ fontSize: 40 * unit, fontWeight: 600, marginBottom: 28 * unit }}>
+          {kicker}
+        </EditableText>
+      )}
+      <EditableText item="title" style={{ fontSize: size, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-0.03em" }}>
         {words.map((word, index) => {
           const enter = spring({ frame: frame - 4 - index * 3, fps, config: { damping: 16, stiffness: 140 } });
           return (
@@ -33,11 +38,14 @@ function Title({ kicker, title, subtitle }: { kicker: string; title: string; sub
             </span>
           );
         })}
-      </div>
+      </EditableText>
       {subtitle && (
-        <div style={{ fontSize: 46 * unit, fontWeight: 500, lineHeight: 1.25, marginTop: 36 * unit, opacity: subtitleIn }}>
+        <EditableText
+          item="subtitle"
+          style={{ fontSize: 46 * unit, fontWeight: 500, lineHeight: 1.25, marginTop: 36 * unit, opacity: subtitleIn }}
+        >
           {subtitle}
-        </div>
+        </EditableText>
       )}
     </Stage>
   );

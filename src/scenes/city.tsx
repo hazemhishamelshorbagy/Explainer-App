@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useRemotionEnvironment, useVideoConfig } from "remotion";
 import { OrthographicCamera } from "three";
 import { defineScene } from "@/scene-kit/define-scene";
+import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { useEnter, useProgress, useStage } from "@/scene-kit/stage";
 import { fonts, palette } from "@/scene-kit/theme";
@@ -143,7 +144,8 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
       </ThreeCanvas>
 
       {headline && (
-        <div
+        <EditableText
+          item="headline"
           style={{
             position: "absolute",
             left: content.left,
@@ -161,11 +163,12 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
           }}
         >
           {headline}
-        </div>
+        </EditableText>
       )}
 
       {label && (
-        <div
+        <EditableText
+          item="label"
           style={{
             position: "absolute",
             left: badge.x,
@@ -185,7 +188,7 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
         >
           {ending !== "glow" && <Icon size={42 * unit} strokeWidth={3.5} color={RING_COLOR[ending]} />}
           {label}
-        </div>
+        </EditableText>
       )}
     </AbsoluteFill>
   );

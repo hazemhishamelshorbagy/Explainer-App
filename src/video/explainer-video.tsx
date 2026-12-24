@@ -4,15 +4,19 @@ import { getFormat, type FormatId } from "@/core/formats";
 import type { Project } from "@/core/project";
 import { buildTimeline } from "@/core/timeline";
 import { getSceneDefinition } from "@/scene-kit/registry";
-import { FormatContext, Stage, useStage } from "@/scene-kit/stage";
+import { EditableText } from "@/scene-kit/editable-text";
+import { FormatContext, SceneContext, Stage, useStage } from "@/scene-kit/stage";
 import { palette, fonts } from "@/scene-kit/theme";
 import { useVideoFonts } from "./fonts";
+import { Layers } from "./layers";
 
 export interface ExplainerVideoProps extends Record<string, unknown> {
   scenes: Project["scenes"];
   formatId: FormatId;
   /** Where voice clips are served from. Clip file names are appended to it. */
   audioBaseUrl: string;
+  /** Where library images are served from. */
+  imageBaseUrl: string;
 }
 
 function Caption({ text, frames }: { text: string; frames: number }) {
@@ -33,7 +37,8 @@ function Caption({ text, frames }: { text: string; frames: number }) {
         justifyContent: "center",
       }}
     >
-      <div
+      <EditableText
+        item="@caption"
         style={{
           background: palette.ink,
           color: palette.white,
@@ -48,7 +53,7 @@ function Caption({ text, frames }: { text: string; frames: number }) {
         }}
       >
         {chunk.text}
-      </div>
+      </EditableText>
     </div>
   );
 }
@@ -65,15 +70,18 @@ function MissingLook({ type }: { type: string }) {
 }
 
 /** The whole video. The live preview and the MP4 render both draw this component. */
-export function ExplainerVideo({ scenes, formatId, audioBaseUrl }: ExplainerVideoProps) {
+export function ExplainerVideo({ scenes, formatId, audioBaseUrl, imageBaseUrl }: ExplainerVideoProps) {
   useVideoFonts();
   return (
     <FormatContext.Provider value={getFormat(formatId)}>
       <AbsoluteFill style={{ background: palette.sky }}>
         {buildTimeline(scenes).map(({ scene, from, frames }) => (
           <Sequence key={scene.id} from={from} durationInFrames={frames}>
-            {getSceneDefinition(scene.type)?.render(scene.values) ?? <MissingLook type={scene.type} />}
-            {scene.caption.trim() && <Caption text={scene.caption} frames={frames} />}
+            <SceneContext.Provider value={scene}>
+              {getSceneDefinition(scene.type)?.render(scene.values) ?? <MissingLook type={scene.type} />}
+              <Layers layers={scene.layers} imageBaseUrl={imageBaseUrl} />
+              {scene.caption.trim() && <Caption text={scene.caption} frames={frames} />}
+            </SceneContext.Provider>
             {scene.clip && <Html5Audio src={`${audioBaseUrl}/${scene.clip.file}`} />}
           </Sequence>
         ))}

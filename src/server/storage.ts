@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { audioFileSchema, idSchema, projectSchema, type Project } from "@/core/project";
+import { audioFileSchema, idSchema, imageFileSchema, projectSchema, type Project } from "@/core/project";
 
 /**
  * Everything the app saves goes through this interface. Moving to a server
@@ -15,6 +15,10 @@ export interface Storage {
   saveAudio(projectId: string, file: string, bytes: Uint8Array): Promise<void>;
   /** Local path of a voice clip. */
   audioPath(projectId: string, file: string): string;
+  /** Images are shared by every video. Newest first. */
+  listImages(): Promise<string[]>;
+  saveImage(file: string, bytes: Uint8Array): Promise<void>;
+  imagePath(file: string): string;
   /** Local path a finished video is written to. */
   renderPath(projectId: string, file: string): string;
   /** Scratch folder the renderer may overwrite. */
@@ -81,6 +85,24 @@ export function createDiskStorage(root: string): Storage {
     },
 
     audioPath: (projectId, file) => path.join(projectDir(projectId), "audio", audioFileSchema.parse(file)),
+
+    async listImages() {
+      const folder = path.join(root, "images");
+      await fs.mkdir(folder, { recursive: true });
+      const files = (await fs.readdir(folder)).filter((file) => imageFileSchema.safeParse(file).success);
+      const dated = await Promise.all(
+        files.map(async (file) => ({ file, time: (await fs.stat(path.join(folder, file))).mtimeMs })),
+      );
+      return dated.sort((a, b) => b.time - a.time).map(({ file }) => file);
+    },
+
+    async saveImage(file, bytes) {
+      const target = this.imagePath(file);
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      await fs.writeFile(target, bytes);
+    },
+
+    imagePath: (file) => path.join(root, "images", imageFileSchema.parse(file)),
 
     renderPath(projectId, file) {
       if (!renderFilePattern.test(file)) throw new Error("Invalid video file name");

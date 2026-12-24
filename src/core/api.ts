@@ -36,6 +36,10 @@ export const api = {
   },
   uploadAudio: (projectId: string, wav: Blob) =>
     request<Omit<VoiceClip, "provider">>(`/api/projects/${projectId}/audio`, { method: "POST", body: wav }),
+  imageBaseUrl: "/api/images",
+  listImages: () => request<{ files: string[] }>("/api/images"),
+  uploadImage: (image: File) =>
+    request<{ file: string }>(`/api/images?name=${encodeURIComponent(image.name)}`, { method: "POST", body: image }),
   listRenders: (projectId: string) => request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`),
   startRenders: (projectId: string, formatIds: FormatId[]) =>
     request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`, json("POST", { formatIds })),

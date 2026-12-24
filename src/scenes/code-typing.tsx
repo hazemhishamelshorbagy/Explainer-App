@@ -1,5 +1,6 @@
 import { useCurrentFrame } from "remotion";
 import { defineScene } from "@/scene-kit/define-scene";
+import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { tokenizeLine, type TokenKind } from "@/scene-kit/highlight";
 import { Stage, useEnter, useProgress, useStage } from "@/scene-kit/stage";
@@ -34,11 +35,15 @@ function CodeTyping({ heading, fileName, code, highlight }: { heading: string; f
   return (
     <Stage background={palette.lilac}>
       {heading && (
-        <div style={{ fontSize: 58 * unit, fontWeight: 800, lineHeight: 1.1, letterSpacing: "-0.02em", marginBottom: 36 * unit }}>
+        <EditableText
+          item="heading"
+          style={{ fontSize: 58 * unit, fontWeight: 800, lineHeight: 1.1, letterSpacing: "-0.02em", marginBottom: 36 * unit }}
+        >
           {heading}
-        </div>
+        </EditableText>
       )}
-      <div
+      <EditableText
+        item="code"
         style={{
           background: palette.ink,
           borderRadius: 28 * unit,
@@ -50,7 +55,9 @@ function CodeTyping({ heading, fileName, code, highlight }: { heading: string; f
           opacity: enter,
         }}
       >
-        <div style={{ color: COLORS.comment, fontSize: 26 * unit, marginBottom: 20 * unit }}>{fileName}</div>
+        <EditableText item="fileName" style={{ color: COLORS.comment, fontSize: 26 * unit, marginBottom: 20 * unit }}>
+          {fileName}
+        </EditableText>
         {lines.map((line, index) => {
           let remaining = typed - lineStarts[index];
           const isTyping = remaining >= 0 && remaining <= line.length && typed < code.length;
@@ -80,7 +87,7 @@ function CodeTyping({ heading, fileName, code, highlight }: { heading: string; f
             </div>
           );
         })}
-      </div>
+      </EditableText>
     </Stage>
   );
 }

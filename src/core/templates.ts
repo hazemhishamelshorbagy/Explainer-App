@@ -67,6 +67,36 @@ export const TEMPLATES: readonly Template[] = [
     ],
   },
   {
+    id: "fill-in",
+    name: "Fill in the blanks",
+    description: "A ready structure for any topic. Replace the words in [brackets] and you have a script.",
+    createScenes: () => [
+      createScene("title", {
+        ...spoken("Ever wondered what really happens when you [do something everyday]?"),
+        values: { kicker: "[Your topic]", title: "What happens when you [do this]?", subtitle: "Explained in under a minute" },
+      }),
+      createScene("request-flow", {
+        ...spoken("It starts at [the first step], goes through [the middle step], and ends at [the last step]."),
+        seconds: 7,
+        values: { stops: ["phone: [First step]", "server: [Middle step]", "database: [Last step]"], request: "[What is sent]", response: "[What comes back]" },
+      }),
+      createScene("comparison", {
+        ...spoken("Most people [make this mistake]. Instead, [do this], because [the reason]."),
+        seconds: 7,
+        values: {
+          wrongTitle: "[The mistake]",
+          wrongPoints: ["[Why people do it]", "[What goes wrong]"],
+          rightTitle: "[The better way]",
+          rightPoints: ["[What to do]", "[What you gain]"],
+        },
+      }),
+      createScene("title", {
+        ...spoken("So remember: [your one-sentence takeaway]. Follow me for more."),
+        values: { kicker: "Remember", title: "[Your takeaway]", subtitle: "[Your name]" },
+      }),
+    ],
+  },
+  {
     id: "empty",
     name: "Empty video",
     description: "One title scene. Build the rest yourself.",
