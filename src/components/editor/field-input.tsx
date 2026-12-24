@@ -1,6 +1,6 @@
 "use client";
 
-import { LabeledField } from "@/components/ui";
+import { LabeledField, SliderInput } from "@/components/ui";
 import type { FieldValue } from "@/core/project";
 import { resolveValue, type Field } from "@/scene-kit/fields";
 
@@ -17,7 +17,7 @@ export function FieldInput({
   const value = resolveValue(field, stored);
   const hint = "hint" in field ? field.hint : undefined;
   return (
-    <LabeledField label={field.label} hint={hint}>
+    <LabeledField label={"unit" in field && field.unit ? `${field.label} (${field.unit})` : field.label} hint={hint}>
       {(input) => {
         switch (field.kind) {
           case "text":
@@ -46,6 +46,18 @@ export function FieldInput({
               />
             );
           case "number":
+            if (field.slider) {
+              return (
+                <SliderInput
+                  id={input.id}
+                  describedBy={input["aria-describedby"]}
+                  min={field.min}
+                  max={field.max}
+                  value={Number(value)}
+                  onChange={onChange}
+                />
+              );
+            }
             return (
               <input
                 {...input}

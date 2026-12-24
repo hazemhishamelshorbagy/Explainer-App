@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { palette } from "@/scene-kit/theme";
+import { usePalette } from "@/scene-kit/theme";
 import type { PlaceId, Point } from "./map";
 import { Box, Cylinder } from "./parts";
 
@@ -14,7 +14,8 @@ export interface BuildingState {
   color: string | null;
 }
 
-function Phone({ press, color }: BuildingState) {
+export function Phone({ press, color }: BuildingState) {
+  const palette = usePalette();
   return (
     <group rotation={[0, Math.PI / 4, 0]}>
       <Cylinder radius={2.9} height={0.4} position={[0, 0.2, 0]} color={palette.white} />
@@ -33,7 +34,8 @@ function Phone({ press, color }: BuildingState) {
   );
 }
 
-function Gateway({ barrier, color }: BuildingState) {
+export function Gateway({ barrier, color }: BuildingState) {
+  const palette = usePalette();
   return (
     <group>
       <Box size={[1.3, 4.2, 1.1]} position={[0, 2.1, -2.3]} color={color ?? palette.lilac} />
@@ -55,7 +57,8 @@ function Gateway({ barrier, color }: BuildingState) {
   );
 }
 
-function ServerRacks({ time, color }: BuildingState) {
+export function ServerRacks({ time, color }: BuildingState) {
+  const palette = usePalette();
   return (
     <group>
       <Box size={[6, 0.4, 5]} position={[0, 0.2, 0]} color={palette.white} />
@@ -64,7 +67,7 @@ function ServerRacks({ time, color }: BuildingState) {
           <Box
             size={[3.6, 4.8, 2.3]}
             position={[0, 2.8, 0]}
-            color={color ?? (rack ? "#33426b" : palette.ink)}
+            color={color ?? (rack ? "#33426b" : "#1f2a44")}
             radius={0.18}
           />
           {[0, 1, 2, 3, 4].map((row) => {
@@ -89,7 +92,8 @@ function ServerRacks({ time, color }: BuildingState) {
   );
 }
 
-function Database({ time, color }: BuildingState) {
+export function Database({ time, color }: BuildingState) {
+  const palette = usePalette();
   return (
     <group>
       <Cylinder radius={3} height={0.4} position={[0, 0.2, 0]} color={palette.white} />
@@ -103,7 +107,8 @@ function Database({ time, color }: BuildingState) {
   );
 }
 
-function Bank({ color }: BuildingState) {
+export function Bank({ color }: BuildingState) {
+  const palette = usePalette();
   return (
     <group>
       <Box size={[8, 0.45, 5.6]} position={[0, 0.22, 0]} color={palette.white} />
@@ -135,6 +140,7 @@ export function Building({
   place,
   position: [x, z],
   size,
+  turn,
   bounce,
   color,
   state,
@@ -142,6 +148,8 @@ export function Building({
   place: PlaceId;
   position: Point;
   size: number;
+  /** Degrees. */
+  turn: number;
   /** Stretches the height for a moment when something arrives. */
   bounce: number;
   color: string | null;
@@ -149,7 +157,7 @@ export function Building({
 }) {
   const Model = BUILDINGS[place];
   return (
-    <group position={[x, 0, z]} scale={[size, size * bounce, size]}>
+    <group position={[x, 0, z]} rotation={[0, (turn * Math.PI) / 180, 0]} scale={[size, size * bounce, size]}>
       <Model {...state} color={color} />
     </group>
   );

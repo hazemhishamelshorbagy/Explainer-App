@@ -7,38 +7,65 @@ import { createHistory } from "./history";
 import { trackSave } from "@/components/pending-saves";
 import { api } from "@/core/api";
 import { DEFAULT_FORMAT_ID, type FormatId } from "@/core/formats";
-import { createScene, DEFAULT_STYLE, type ItemStyle, type Layer, type Project, type Scene } from "@/core/project";
+import {
+  createScene,
+  DEFAULT_STYLE,
+  type CityObject,
+  type ItemStyle,
+  type Layer,
+  type Project,
+  type Scene,
+} from "@/core/project";
+import { describeItem } from "./items";
 
 const AUTOSAVE_MS = 600;
 
 const is3D = (item: string) => item.startsWith("3d.");
 
-/** All city scenes show the same city, so its objects are styled together. */
-const cityStyles = (scenes: Scene[]) =>
-  Object.fromEntries(
-    Object.entries(scenes.find(({ type }) => type === "city")?.styles ?? {}).filter(([item]) => is3D(item)),
-  );
+/** All city scenes show the same city, so its objects and their styles are shared. */
+function sharedCity(scenes: Scene[]): Pick<Scene, "styles" | "objects"> {
+  const city = scenes.find(({ type }) => type === "city");
+  return {
+    styles: Object.fromEntries(Object.entries(city?.styles ?? {}).filter(([item]) => is3D(item))),
+    objects: city?.objects ?? [],
+  };
+}
+
+const withoutStyle = (styles: Scene["styles"], item: string) =>
+  Object.fromEntries(Object.entries(styles).filter(([key]) => key !== item));
 
 export interface EditorState {
   project: Project;
   selectedId: string;
   /** The item being edited on the video, inside the selected scene. */
   selectedItem: string | null;
+  /** Its text was emptied. Stored only when typing ends, or it would vanish mid-typing. */
+  isCleared: boolean;
   formatId: FormatId;
   save: { status: "saved" | "unsaved" | "saving" } | { status: "error"; message: string };
   canUndo: boolean;
   canRedo: boolean;
   undo(): void;
   redo(): void;
-  rename(name: string): void;
+  updateProject(change: Partial<Pick<Project, "name" | "theme" | "music">>): void;
+  setCleared(isCleared: boolean): void;
   select(sceneId: string): void;
   selectItem(target: { sceneId: string; item: string } | null): void;
   setFormat(formatId: FormatId): void;
   updateScene(sceneId: string, change: Partial<Omit<Scene, "id">>): void;
   /** Null puts the item back where the look wants it. */
   styleItem(sceneId: string, item: string, change: Partial<ItemStyle> | null): void;
+  /** Adds a layer and selects it. */
   addLayer(sceneId: string, layer: Layer): void;
-  removeLayer(sceneId: string, layerId: string): void;
+  updateLayer(sceneId: string, layer: Layer): void;
+  duplicateLayer(sceneId: string, layerId: string): void;
+  /** Moves a layer one step to the front (1) or the back (-1). */
+  reorderLayer(sceneId: string, layerId: string, step: 1 | -1): void;
+  /** Adds a 3D object to the city of every city scene. */
+  addCityObject(object: CityObject): void;
+  /** Takes any item out of the scene. The city's own objects can come back with restoreCity. */
+  removeItem(sceneId: string, item: string): void;
+  restoreCity(): void;
   addScene(): void;
   duplicateScene(sceneId: string): void;
   removeScene(sceneId: string): void;
@@ -99,8 +126,28 @@ export function createEditorStore(initial: Project) {
       if (!project) return;
       const { selectedId } = get();
       const stillThere = project.scenes.some(({ id }) => id === selectedId);
-      show(project, { selectedItem: null, selectedId: stillThere ? selectedId : project.scenes[0].id });
+      show(project, {
+        selectedItem: null,
+        isCleared: false,
+        selectedId: stillThere ? selectedId : project.scenes[0].id,
+      });
     };
+
+    /** Ends editing of the selected item. An emptied text is taken out now. */
+    const settle = () => {
+      const { isCleared, selectedId, selectedItem } = get();
+      set({ isCleared: false, selectedItem: null });
+      if (isCleared && selectedItem) get().removeItem(selectedId, selectedItem);
+    };
+
+    const changeCity = (change: (scene: Scene) => Partial<Scene>, tag: string | null = null) =>
+      edit(
+        {
+          scenes: get().project.scenes.map((scene) => (scene.type === "city" ? { ...scene, ...change(scene) } : scene)),
+        },
+        {},
+        tag,
+      );
 
     const insertAfter = (sceneId: string, scene: Scene) => {
       const scenes = [...get().project.scenes];
@@ -121,6 +168,7 @@ export function createEditorStore(initial: Project) {
       project: initial,
       selectedId: initial.scenes[0].id,
       selectedItem: null,
+      isCleared: false,
       formatId: DEFAULT_FORMAT_ID,
       save: { status: "saved" },
       canUndo: false,
@@ -128,25 +176,35 @@ export function createEditorStore(initial: Project) {
       undo: () => restore(history.undo(get().project)),
       redo: () => restore(history.redo(get().project)),
       flush,
-      rename: (name) => edit({ name }, {}, "name"),
-      select: (selectedId) => set({ selectedId, selectedItem: null }),
-      selectItem: (target) =>
-        set(target ? { selectedId: target.sceneId, selectedItem: target.item } : { selectedItem: null }),
+      updateProject: (change) => edit(change, {}, `project ${Object.keys(change).join()}`),
+      setCleared: (isCleared) => set({ isCleared }),
+      select: (selectedId) => {
+        settle();
+        set({ selectedId });
+      },
+      selectItem: (target) => {
+        const { selectedId, selectedItem } = get();
+        if (target && target.sceneId === selectedId && target.item === selectedItem) return;
+        settle();
+        if (target) set({ selectedId: target.sceneId, selectedItem: target.item });
+      },
       setFormat: (formatId) => set({ formatId }),
       updateScene: (sceneId, change) =>
         changeScene(
           sceneId,
-          ({ styles, type }) =>
+          ({ styles, type }) => {
+            if (change.type !== "city" || type === "city") return change;
             // A scene that joins the city gets the city as it is in the other scenes.
-            change.type === "city" && type !== "city"
-              ? { ...change, styles: { ...styles, ...cityStyles(get().project.scenes) } }
-              : change,
+            const city = sharedCity(get().project.scenes);
+            return { ...change, objects: city.objects, styles: { ...styles, ...city.styles } };
+          },
           change.type || change.clip !== undefined ? null : Object.keys(change).join(),
         ),
       styleItem: (sceneId, item, change) => {
         const restyle = (scene: Scene): Scene => {
-          const { [item]: current = DEFAULT_STYLE, ...others } = scene.styles;
-          return { ...scene, styles: change ? { ...others, [item]: { ...current, ...change } } : others };
+          if (!change) return { ...scene, styles: withoutStyle(scene.styles, item) };
+          const current = scene.styles[item] ?? DEFAULT_STYLE;
+          return { ...scene, styles: { ...scene.styles, [item]: { ...current, ...change } } };
         };
         const applies = (scene: Scene) => (is3D(item) ? scene.type === "city" : scene.id === sceneId);
         edit(
@@ -155,13 +213,69 @@ export function createEditorStore(initial: Project) {
           change && `${sceneId} ${item} ${Object.keys(change).join()}`,
         );
       },
-      addLayer: (sceneId, layer) => changeScene(sceneId, ({ layers }) => ({ layers: [...layers, layer] })),
-      removeLayer: (sceneId, layerId) =>
-        changeScene(sceneId, ({ layers, styles }) => {
-          const rest = { ...styles };
-          delete rest[`layer.${layerId}`];
-          return { layers: layers.filter(({ id }) => id !== layerId), styles: rest };
+      addLayer: (sceneId, layer) => {
+        get().selectItem(null);
+        changeScene(sceneId, ({ layers }) => ({ layers: [...layers, layer] }));
+        set({ selectedId: sceneId, selectedItem: `layer.${layer.id}` });
+      },
+      updateLayer: (sceneId, layer) =>
+        changeScene(
+          sceneId,
+          ({ layers }) => ({ layers: layers.map((other) => (other.id === layer.id ? layer : other)) }),
+          `layer ${layer.id}`,
+        ),
+      duplicateLayer: (sceneId, layerId) => {
+        const scene = get().project.scenes.find(({ id }) => id === sceneId);
+        const source = scene?.layers.find(({ id }) => id === layerId);
+        if (!scene || !source) return;
+        const copy = { ...source, id: crypto.randomUUID() };
+        const style = scene.styles[`layer.${layerId}`] ?? DEFAULT_STYLE;
+        get().selectItem(null);
+        changeScene(sceneId, ({ layers, styles }) => ({
+          layers: [...layers, copy],
+          styles: { ...styles, [`layer.${copy.id}`]: { ...style, x: style.x + 40, y: style.y + 40 } },
+        }));
+        set({ selectedId: sceneId, selectedItem: `layer.${copy.id}` });
+      },
+      reorderLayer: (sceneId, layerId, step) =>
+        changeScene(sceneId, ({ layers }) => {
+          const from = layers.findIndex(({ id }) => id === layerId);
+          const to = from + step;
+          if (from < 0 || to < 0 || to >= layers.length) return {};
+          return { layers: layers.toSpliced(from, 1).toSpliced(to, 0, layers[from]) };
         }),
+      addCityObject: (object) => {
+        get().selectItem(null);
+        changeCity(({ objects }) => ({ objects: [...objects, object] }));
+        set({ selectedItem: `3d.${object.id}` });
+      },
+      removeItem: (sceneId, item) => {
+        if (get().selectedItem === item) set({ selectedItem: null, isCleared: false });
+        const scene = get().project.scenes.find(({ id }) => id === sceneId);
+        if (!scene) return;
+        const [kind, id] = item.split(".");
+        if (kind === "layer") {
+          changeScene(sceneId, ({ layers, styles }) => ({
+            layers: layers.filter((layer) => layer.id !== id),
+            styles: withoutStyle(styles, item),
+          }));
+        } else if (kind !== "3d") {
+          changeScene(sceneId, () => describeItem(scene, item)?.write("") ?? {});
+        } else if (scene.objects.some((object) => object.id === id)) {
+          changeCity(({ objects, styles }) => ({
+            objects: objects.filter((object) => object.id !== id),
+            styles: withoutStyle(styles, item),
+          }));
+        } else {
+          get().styleItem(sceneId, item, { hidden: true });
+        }
+      },
+      restoreCity: () =>
+        changeCity(({ styles }) => ({
+          styles: Object.fromEntries(
+            Object.entries(styles).map(([item, style]) => [item, is3D(item) ? { ...style, hidden: false } : style]),
+          ),
+        })),
       addScene: () => insertAfter(get().selectedId, createScene("title")),
       duplicateScene: (sceneId) => {
         const source = get().project.scenes.find(({ id }) => id === sceneId);

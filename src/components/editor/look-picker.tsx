@@ -18,6 +18,9 @@ const examples = sceneDefinitions.map((definition) => ({
     formatId: "square-1x1",
     audioBaseUrl: "",
     imageBaseUrl: "",
+    soundBaseUrl: "",
+    theme: "fresh",
+    music: null,
   } satisfies ExplainerVideoProps,
 }));
 

@@ -41,9 +41,12 @@ class RenderQueue {
       // A copy of the scenes as they are now, so later edits don't leak in.
       props: {
         scenes: project.scenes,
+        theme: project.theme,
+        music: project.music,
         formatId,
         audioBaseUrl: `${origin}/api/projects/${project.id}/audio`,
         imageBaseUrl: `${origin}/api/images`,
+        soundBaseUrl: `${origin}/api/sounds`,
       },
       ...makeCancelSignal(),
     });

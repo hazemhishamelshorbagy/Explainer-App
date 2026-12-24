@@ -33,8 +33,7 @@ export function encodeWav(samples: Float32Array, sampleRate: number): ArrayBuffe
 export function wavDurationMs(bytes: ArrayBuffer): number | null {
   if (bytes.byteLength <= HEADER_BYTES) return null;
   const view = new DataView(bytes);
-  const ascii = (offset: number, length: number) =>
-    String.fromCharCode(...new Uint8Array(bytes, offset, length));
+  const ascii = (offset: number, length: number) => String.fromCharCode(...new Uint8Array(bytes, offset, length));
   if (ascii(0, 4) !== "RIFF" || ascii(8, 8) !== "WAVEfmt " || ascii(36, 4) !== "data") return null;
   const byteRate = view.getUint32(28, true);
   const dataBytes = view.getUint32(40, true);

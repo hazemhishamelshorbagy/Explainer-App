@@ -28,6 +28,10 @@ export interface NumberField {
   hint?: string;
   min: number;
   max: number;
+  /** Draws a slider next to the number. */
+  slider?: boolean;
+  /** Shown after the label, e.g. "%". */
+  unit?: string;
   default: number;
 }
 export interface SelectField<V extends string = string> {

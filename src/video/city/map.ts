@@ -65,3 +65,60 @@ export function pointOnRoute(route: readonly Point[], share: number): { point: P
   }
   return { point: route[0], heading: 0 };
 }
+
+export interface CityThing {
+  id: string;
+  model: string;
+  x: number;
+  z: number;
+  size: number;
+  color: string | null;
+}
+
+const TREES: readonly [x: number, z: number, size: number][] = [
+  [-20, 5, 1],
+  [-20.5, 11, 1.2],
+  [-12, 4, 0.9],
+  [-10.5, 1.5, 1.2],
+  [-9, 11.5, 1],
+  [-14, 12, 0.8],
+  [0.5, 11.5, 1.1],
+  [7.5, 10, 1.2],
+  [8, 5, 0.9],
+  [9, 2.2, 1.1],
+  [13, 2, 0.9],
+  [20, 1.5, 1.2],
+  [8, -6, 1.1],
+  [9.5, -11, 1],
+  [8, -16, 1.2],
+  [21.5, -5, 1],
+  [-6, -7, 1.1],
+  [-7.5, -14, 1.2],
+  [-6, -18, 0.9],
+  [2, -19, 1],
+  [-12, -4, 1.2],
+  [-15, -9, 1],
+];
+
+const HOUSES: readonly [x: number, z: number, height: number, color: string][] = [
+  [-11, -9, 2.6, "#f7c8b8"],
+  [-15, -3, 2, "#cfe0f7"],
+  [12.5, 7, 2.2, "#f9e2ac"],
+  [17, 7, 3, "#d8cdf5"],
+  [-3, 14, 1.8, "#f7c8b8"],
+  [13, -15, 3.2, "#cfe0f7"],
+  [18, -14, 2.2, "#f9e2ac"],
+];
+
+/** Trees and houses the city starts with. Their ids are saved in projects, so only add at the end. */
+export const SCENERY: readonly CityThing[] = [
+  ...TREES.map(([x, z, size], index) => ({ id: `tree-${index}`, model: "tree", x, z, size, color: null })),
+  ...HOUSES.map(([x, z, height, color], index) => ({
+    id: `house-${index}`,
+    model: "house",
+    x,
+    z,
+    size: height / 2.4,
+    color,
+  })),
+];

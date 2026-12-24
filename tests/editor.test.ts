@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createHistory } from "@/components/editor/history";
-import { createScene, type Project } from "@/core/project";
+import { createProject, createScene } from "@/core/project";
 import { projectToScreen, screenToGround, type CameraView } from "@/video/city/camera";
 
-const project = (name: string): Project => ({ version: 1, id: "p", name, createdAt: "", updatedAt: "", scenes: [createScene("title")] });
+const project = (name: string) => createProject(name, [createScene("title")]);
 
 describe("undo history", () => {
   const [a, b, c, d] = ["a", "b", "c", "d"].map(project);

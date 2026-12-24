@@ -15,6 +15,18 @@ export const voiceClipSchema = z.object({
 /** e.g. "company-logo-1a2b3c4d.png" in the shared image library. */
 export const imageFileSchema = z.string().regex(/^[a-z0-9-]{1,80}\.(png|jpg|webp|svg)$/);
 
+/** An uploaded sound, or one that comes with the app ("builtin-pop.wav"). */
+export const soundFileSchema = z.string().regex(/^[a-z0-9-]{1,80}\.(wav|mp3|ogg|m4a)$/);
+
+const colorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
+const share = z.number().min(0).max(1);
+
+export const FONT_IDS = ["display", "arabic", "serif", "hand", "mono"] as const;
+export const ENTRANCES = ["none", "fade", "rise", "slide", "pop", "type"] as const;
+export const EXITS = ["none", "fade", "rise", "slide", "pop"] as const;
+export const TRANSITIONS = ["cut", "fade", "slide", "zoom", "wipe"] as const;
+export const SHAPES = ["arrow", "line", "rectangle", "circle", "triangle", "bubble"] as const;
+
 /**
  * Changes made by hand on the video. For 2D items x and y are pixels on a
  * 1080-wide frame. For 3D objects ("3d.bank") they are steps on the ground.
@@ -23,17 +35,55 @@ export const itemStyleSchema = z.object({
   x: z.number(),
   y: z.number(),
   scale: z.number().min(0.2).max(5),
-  color: z.string().regex(/^#[0-9a-f]{6}$/i).nullable(),
+  color: colorSchema.nullable(),
+  /** Degrees. For 3D objects this turns them on the ground. */
+  rotate: z.number().min(-180).max(180).default(0),
+  opacity: z.number().min(0.05).max(1).default(1),
+  // Null in the next five means "as the look draws it".
+  font: z.enum(FONT_IDS).nullable().default(null),
+  bold: z.boolean().nullable().default(null),
+  align: z.enum(["left", "center", "right"]).nullable().default(null),
+  background: colorSchema.nullable().default(null),
+  enter: z.enum(ENTRANCES).nullable().default(null),
+  italic: z.boolean().default(false),
+  exit: z.enum(EXITS).default("none"),
+  /** Taken out of the scene. Only 3D objects use this, so they can be brought back. */
+  hidden: z.boolean().default(false),
   /** When it is visible, as shares of the scene, so it survives a new recording. */
-  from: z.number().min(0).max(1).default(0),
-  until: z.number().min(0).max(1).default(1),
+  from: share.default(0),
+  until: share.default(1),
 });
 
-/** Something added on top of a look: extra text, or an image from the library. */
+/** Something added on top of a look. Later layers are drawn in front. */
 export const layerSchema = z.discriminatedUnion("kind", [
   z.object({ id: idSchema, kind: z.literal("text"), text: z.string().max(500) }),
   z.object({ id: idSchema, kind: z.literal("image"), file: imageFileSchema }),
+  z.object({ id: idSchema, kind: z.literal("icon"), icon: z.string().max(40) }),
+  z.object({
+    id: idSchema,
+    kind: z.literal("shape"),
+    shape: z.enum(SHAPES),
+    width: z.number().min(20).max(1600),
+    height: z.number().min(20).max(1600),
+    filled: z.boolean(),
+  }),
 ]);
+
+/** A sound effect inside a scene. */
+export const soundSchema = z.object({
+  id: idSchema,
+  file: soundFileSchema,
+  name: z.string().max(100),
+  durationMs: z.number().positive(),
+  /** When it starts, as a share of the scene. */
+  at: share,
+  volume: share,
+});
+
+export const musicSchema = soundSchema.omit({ id: true, at: true });
+
+/** Something extra placed in the 3D city. Moves and colors live in the scene's styles. */
+export const cityObjectSchema = z.object({ id: idSchema, model: z.string().max(40), x: z.number(), z: z.number() });
 
 export const fieldValueSchema = z.union([z.string(), z.number(), z.array(z.string())]);
 
@@ -47,6 +97,13 @@ export const sceneSchema = z.object({
   /** Keyed by item: "title", "points.0", "@caption", "layer.<id>" or "3d.bank". */
   styles: z.record(z.string(), itemStyleSchema).default({}),
   layers: z.array(layerSchema).max(30).default([]),
+  sounds: z.array(soundSchema).max(20).default([]),
+  /** Every city scene holds the same list, because they show the same city. */
+  objects: z.array(cityObjectSchema).max(60).default([]),
+  /** Null keeps the look's own background. */
+  background: colorSchema.nullable().default(null),
+  /** How this scene replaces the one before it. */
+  transition: z.enum(TRANSITIONS).default("cut"),
   /** Length used until a voice clip exists. After that, the clip decides. */
   seconds: z.number().min(1).max(120),
   clip: voiceClipSchema.nullable(),
@@ -59,13 +116,19 @@ export const projectSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   scenes: z.array(sceneSchema).min(1).max(100),
+  /** Id of a color theme in src/scene-kit/theme.ts. */
+  theme: z.string().max(40).default("fresh"),
+  music: musicSchema.nullable().default(null),
 });
 
 export type VoiceClip = z.infer<typeof voiceClipSchema>;
 export type FieldValue = z.infer<typeof fieldValueSchema>;
 export type ItemStyle = z.infer<typeof itemStyleSchema>;
-export const DEFAULT_STYLE: ItemStyle = { x: 0, y: 0, scale: 1, color: null, from: 0, until: 1 };
+export const DEFAULT_STYLE: ItemStyle = itemStyleSchema.parse({ x: 0, y: 0, scale: 1, color: null });
 export type Layer = z.infer<typeof layerSchema>;
+export type SceneSound = z.infer<typeof soundSchema>;
+export type Music = z.infer<typeof musicSchema>;
+export type CityObject = z.infer<typeof cityObjectSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
 export type Project = z.infer<typeof projectSchema>;
 
@@ -78,8 +141,26 @@ export function createScene(type: string, overrides: Partial<Omit<Scene, "id" | 
     values: {},
     styles: {},
     layers: [],
+    sounds: [],
+    objects: [],
+    background: null,
+    transition: "cut",
     seconds: 5,
     clip: null,
     ...overrides,
+  };
+}
+
+export function createProject(name: string, scenes: Scene[]): Project {
+  const now = new Date().toISOString();
+  return {
+    version: 1,
+    id: crypto.randomUUID(),
+    name,
+    createdAt: now,
+    updatedAt: now,
+    scenes,
+    theme: "fresh",
+    music: null,
   };
 }

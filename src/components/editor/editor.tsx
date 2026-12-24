@@ -70,7 +70,7 @@ function UndoButtons() {
 
 function Header() {
   const name = useEditor((state) => state.project.name);
-  const rename = useEditor((state) => state.rename);
+  const updateProject = useEditor((state) => state.updateProject);
   const scenes = useEditor((state) => state.project.scenes);
   const saved = useEditor((state) => state.save.status === "saved");
   const flush = useEditor((state) => state.flush);
@@ -98,7 +98,7 @@ function Header() {
         aria-label="Video name"
         value={name}
         maxLength={120}
-        onChange={(event) => rename(event.target.value)}
+        onChange={(event) => updateProject({ name: event.target.value })}
         className="min-w-0 flex-1 basis-48 rounded-lg px-2 py-1 text-lg font-bold hover:bg-background"
       />
       <UndoButtons />

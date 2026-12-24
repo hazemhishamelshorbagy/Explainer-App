@@ -10,6 +10,9 @@ const defaultProps: ExplainerVideoProps = {
   formatId: DEFAULT_FORMAT_ID,
   audioBaseUrl: "",
   imageBaseUrl: "",
+  soundBaseUrl: "",
+  theme: "fresh",
+  music: null,
 };
 
 function Root() {

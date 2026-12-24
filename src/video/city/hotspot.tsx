@@ -48,3 +48,11 @@ export function Hotspot({
     />
   );
 }
+
+/** Covers the city behind its objects, so dragging an empty spot moves the camera. */
+export function CameraHandle() {
+  const scene = useContext(SceneContext);
+  const isEditor = useContext(EditingContext) !== null;
+  if (!isEditor || !scene) return null;
+  return <div data-camera data-scene={scene.id} style={{ position: "absolute", inset: 0 }} />;
+}

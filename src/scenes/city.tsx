@@ -6,15 +6,16 @@ import { OrthographicCamera } from "three";
 import { defineScene } from "@/scene-kit/define-scene";
 import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
-import { SceneContext, useEnter, useProgress, useStage } from "@/scene-kit/stage";
-import { fonts, palette } from "@/scene-kit/theme";
+import { SceneContext, useBackground, useEnter, useProgress, useStage } from "@/scene-kit/stage";
+import { fonts, usePalette } from "@/scene-kit/theme";
 import { Building } from "@/video/city/buildings";
 import { projectToScreen, type CameraView } from "@/video/city/camera";
-import { Hotspot } from "@/video/city/hotspot";
+import { CameraHandle, Hotspot } from "@/video/city/hotspot";
 import { DEFAULT_STYLE } from "@/core/project";
-import { findRoute, PLACES, pointOnRoute, type PlaceId } from "@/video/city/map";
+import { findRoute, PLACES, pointOnRoute, SCENERY, type PlaceId, type Point } from "@/video/city/map";
+import { CityModel, MODELS } from "@/video/city/models";
 import { GroundRing } from "@/video/city/parts";
-import { CameraRig, Car, Lights, Scenery, Signal } from "@/video/city/world";
+import { CameraRig, Car, Ground, Lights, Signal } from "@/video/city/world";
 
 type Ending = "glow" | "success" | "error";
 
@@ -26,9 +27,13 @@ interface CityProps {
   shot: "follow" | "overview";
   ending: Ending;
   label: string;
+  zoom: number;
+  angle: number;
+  panX: number;
+  panY: number;
 }
 
-const RING_COLOR: Record<Ending, string> = { glow: palette.sun, success: palette.success, error: palette.error };
+const RING_COLOR = { glow: "#ffc857", success: "#1f9d6f", error: "#d93a45" } as const satisfies Record<Ending, string>;
 const PLACE_IDS = Object.keys(PLACES) as PlaceId[];
 const CITY_CENTER = [0, -1] as const;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -38,22 +43,39 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
  * One shot in the shared 3D city. Every shot starts and ends at the same zoom
  * and angle, so a shot that starts where the last one ended looks continuous.
  */
-function City({ headline, from, to, traveler, shot, ending, label }: CityProps) {
+function City({ headline, from, to, traveler, shot, ending, label, ...cameraMove }: CityProps) {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const { isRendering } = useRemotionEnvironment();
   const { width, height, unit, content } = useStage();
+  const palette = usePalette();
+  const background = useBackground(palette.sky);
   const headlineIn = useEnter(4);
   const time = frame / fps;
   const staysPut = from === to;
-  const styles = useContext(SceneContext)?.styles;
-  const styleOf = (object: PlaceId | "traveler") => styles?.[`3d.${object}`] ?? DEFAULT_STYLE;
+  const scene = useContext(SceneContext);
+  const styleOf = (object: string) => scene?.styles[`3d.${object}`] ?? DEFAULT_STYLE;
   const positionOf = (place: PlaceId) => {
     const { x, y } = styleOf(place);
     return [PLACES[place].building[0] + x, PLACES[place].building[1] + y] as const;
   };
+  const places = PLACE_IDS.map((place) => ({ place, position: positionOf(place), style: styleOf(place) })).filter(
+    ({ style }) => !style.hidden,
+  );
+  // The starting trees and houses plus everything added by hand, with changes applied.
+  const things = [...SCENERY, ...(scene?.objects ?? []).map((object) => ({ ...object, size: 1, color: null }))]
+    .map((thing) => ({ thing, style: styleOf(thing.id) }))
+    .filter(({ thing, style }) => !style.hidden && MODELS[thing.model])
+    .map(({ thing, style }) => ({
+      ...thing,
+      x: thing.x + style.x,
+      z: thing.z + style.y,
+      size: thing.size * style.scale,
+      turn: style.rotate,
+      color: style.color ?? thing.color,
+    }));
   const travelerStyle = styleOf("traveler");
-  const hasTraveler = traveler !== "none" && !staysPut;
+  const hasTraveler = traveler !== "none" && !staysPut && !travelerStyle.hidden;
 
   const travel = useProgress(0.1, 0.58);
   const route = useMemo(() => findRoute(from, to), [from, to]);
@@ -89,12 +111,16 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
   const view: CameraView = {
     target,
     targetHeight: 2,
-    zoom: baseZoom * mix(1, zoomShare, staysPut ? 0 : easedPullBack),
-    azimuth: Math.PI / 4 + Math.sin(Math.PI * share) * 0.12,
+    zoom: (cameraMove.zoom / 100) * baseZoom * mix(1, zoomShare, staysPut ? 0 : easedPullBack),
+    azimuth: Math.PI / 4 + (cameraMove.angle * Math.PI) / 180 + Math.sin(Math.PI * share) * 0.12,
     width,
     height,
-    center: { x: content.left + content.width / 2, y: content.top + content.height * 0.6 },
+    center: {
+      x: content.left + content.width / 2 + cameraMove.panX * unit,
+      y: content.top + content.height * 0.6 + cameraMove.panY * unit,
+    },
   };
+  const nearness = ([x, z]: Point) => x * Math.sin(view.azimuth) + z * Math.cos(view.azimuth);
 
   const camera = useMemo(() => Object.assign(new OrthographicCamera(), { manual: true }), []);
 
@@ -117,7 +143,7 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
   const Icon = ending === "error" ? X : Check;
 
   return (
-    <AbsoluteFill style={{ background: palette.sky, fontFamily: fonts.display, color: palette.ink }}>
+    <AbsoluteFill style={{ background, fontFamily: fonts.display, color: palette.ink }}>
       <ThreeCanvas
         width={width}
         height={height}
@@ -130,14 +156,27 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
       >
         <CameraRig view={view} />
         <Lights />
-        <Scenery />
-        {PLACE_IDS.map((place) => (
+        <Ground />
+        {things.map(({ id, model, x, z, size, turn, color }) => (
+          <CityModel
+            key={id}
+            model={model}
+            x={x}
+            z={z}
+            size={size}
+            turn={turn}
+            color={color}
+            time={MODELS[model].animated ? time : 0}
+          />
+        ))}
+        {places.map(({ place, position, style }) => (
           <Building
             key={place}
             place={place}
-            position={positionOf(place)}
-            size={styleOf(place).scale}
-            color={styleOf(place).color}
+            position={position}
+            size={style.scale}
+            turn={style.rotate}
+            color={style.color}
             bounce={place === to ? 1 + Math.max(0, 1 - Math.abs(frame - arrivalFrame - 5) / 5) * 0.05 : 1}
             state={{ time, press, barrier }}
           />
@@ -172,19 +211,26 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
         )}
       </ThreeCanvas>
 
+      <CameraHandle />
       {/* Nearest last, so a click lands on the object in front. */}
-      {PLACE_IDS.toSorted(
-        (a, b) => PLACES[a].building[0] + PLACES[a].building[1] - PLACES[b].building[0] - PLACES[b].building[1],
-      ).map((place) => (
-        <Hotspot
-          key={place}
-          item={`3d.${place}`}
-          view={view}
-          position={positionOf(place)}
-          width={PLACES[place].width * styleOf(place).scale}
-          height={PLACES[place].height * styleOf(place).scale}
-        />
-      ))}
+      {[
+        ...places.map(({ place, position, style }) => ({
+          item: `3d.${place}`,
+          position,
+          width: PLACES[place].width * style.scale,
+          height: PLACES[place].height * style.scale,
+        })),
+        ...things.map(({ id, model, x, z, size }) => ({
+          item: `3d.${id}`,
+          position: [x, z] as const,
+          width: MODELS[model].width * size,
+          height: MODELS[model].height * size,
+        })),
+      ]
+        .toSorted((a, b) => nearness(a.position) - nearness(b.position))
+        .map((spot) => (
+          <Hotspot key={spot.item} view={view} {...spot} />
+        ))}
       {hasTraveler && (
         <Hotspot
           item="3d.traveler"
@@ -273,6 +319,17 @@ export default defineScene({
       label: "On arrival",
       options: { glow: "Glow", success: "Green check", error: "Red cross" },
       default: "success",
+    }),
+    zoom: field.number({ label: "Camera zoom", unit: "%", slider: true, min: 40, max: 250, default: 100 }),
+    angle: field.number({ label: "Turn the camera", unit: "°", slider: true, min: -180, max: 180, default: 0 }),
+    panX: field.number({ label: "Slide the view sideways", slider: true, min: -1000, max: 1000, default: 0 }),
+    panY: field.number({
+      label: "Slide the view up or down",
+      hint: "You can also drag any empty spot of the city on the video.",
+      slider: true,
+      min: -1000,
+      max: 1000,
+      default: 0,
     }),
   },
   Component: City,

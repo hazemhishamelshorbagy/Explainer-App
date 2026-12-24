@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { audioFileSchema, idSchema, imageFileSchema, projectSchema, type Project } from "@/core/project";
+import { BUILTIN_SOUNDS } from "@/core/sounds";
+import { audioFileSchema, idSchema, imageFileSchema, projectSchema, soundFileSchema, type Project } from "@/core/project";
 
 /**
  * Everything the app saves goes through this interface. Moving to a server
@@ -19,11 +20,19 @@ export interface Storage {
   listImages(): Promise<string[]>;
   saveImage(file: string, bytes: Uint8Array): Promise<void>;
   imagePath(file: string): string;
+  /** Music and sound effects, shared like images. Newest first. */
+  listSounds(): Promise<string[]>;
+  saveSound(file: string, bytes: Uint8Array): Promise<void>;
+  soundPath(file: string): string;
   /** Local path a finished video is written to. */
   renderPath(projectId: string, file: string): string;
   /** Scratch folder the renderer may overwrite. */
   bundleDir(): string;
 }
+
+/** Sounds that come with the app live in the repository, not in the data folder. */
+const builtinFolder = path.join(/* turbopackIgnore: true */ process.cwd(), "assets", "sounds");
+const builtinFiles = new Set<string>(BUILTIN_SOUNDS.map(({ file }) => file));
 
 const renderFilePattern = /^[a-zA-Z0-9_-]{1,120}\.mp4$/;
 
@@ -43,6 +52,17 @@ export function createDiskStorage(root: string): Storage {
       throw error;
     }
     return projectSchema.parse(JSON.parse(text));
+  }
+
+  /** Files of one library folder, newest first. */
+  async function listLibrary(name: "images" | "sounds", schema: typeof imageFileSchema): Promise<string[]> {
+    const folder = path.join(root, name);
+    await fs.mkdir(folder, { recursive: true });
+    const files = (await fs.readdir(folder)).filter((file) => schema.safeParse(file).success);
+    const dated = await Promise.all(
+      files.map(async (file) => ({ file, time: (await fs.stat(path.join(folder, file))).mtimeMs })),
+    );
+    return dated.sort((a, b) => b.time - a.time).map(({ file }) => file);
   }
 
   return {
@@ -86,15 +106,7 @@ export function createDiskStorage(root: string): Storage {
 
     audioPath: (projectId, file) => path.join(projectDir(projectId), "audio", audioFileSchema.parse(file)),
 
-    async listImages() {
-      const folder = path.join(root, "images");
-      await fs.mkdir(folder, { recursive: true });
-      const files = (await fs.readdir(folder)).filter((file) => imageFileSchema.safeParse(file).success);
-      const dated = await Promise.all(
-        files.map(async (file) => ({ file, time: (await fs.stat(path.join(folder, file))).mtimeMs })),
-      );
-      return dated.sort((a, b) => b.time - a.time).map(({ file }) => file);
-    },
+    listImages: () => listLibrary("images", imageFileSchema),
 
     async saveImage(file, bytes) {
       const target = this.imagePath(file);
@@ -103,6 +115,17 @@ export function createDiskStorage(root: string): Storage {
     },
 
     imagePath: (file) => path.join(root, "images", imageFileSchema.parse(file)),
+
+    listSounds: () => listLibrary("sounds", soundFileSchema),
+
+    async saveSound(file, bytes) {
+      const target = this.soundPath(file);
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      await fs.writeFile(target, bytes);
+    },
+
+    soundPath: (file) =>
+      builtinFiles.has(file) ? path.join(builtinFolder, file) : path.join(root, "sounds", soundFileSchema.parse(file)),
 
     renderPath(projectId, file) {
       if (!renderFilePattern.test(file)) throw new Error("Invalid video file name");

@@ -4,9 +4,10 @@ import { defineScene } from "@/scene-kit/define-scene";
 import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { Stage, useStage } from "@/scene-kit/stage";
-import { palette } from "@/scene-kit/theme";
+import { usePalette } from "@/scene-kit/theme";
 
 function Side({ title, points, good, startAt }: { title: string; points: string[]; good: boolean; startAt: number }) {
+  const palette = usePalette();
   const { unit } = useStage();
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -75,6 +76,7 @@ function Side({ title, points, good, startAt }: { title: string; points: string[
 }
 
 function Comparison(props: { wrongTitle: string; wrongPoints: string[]; rightTitle: string; rightPoints: string[] }) {
+  const palette = usePalette();
   const { unit, isWide } = useStage();
   return (
     <Stage background={palette.ground}>

@@ -4,7 +4,7 @@ import { defineScene } from "@/scene-kit/define-scene";
 import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { Stage, useEnter, useProgress, useStage } from "@/scene-kit/stage";
-import { palette } from "@/scene-kit/theme";
+import { usePalette } from "@/scene-kit/theme";
 
 const ICONS: Partial<Record<string, LucideIcon>> = {
   phone: Smartphone,
@@ -43,6 +43,7 @@ function Stop({
 }) {
   const { isWide } = useStage();
   const { Icon, label } = parseStop(line);
+  const palette = usePalette();
   const enter = useEnter(delay);
   return (
     <div
@@ -94,6 +95,7 @@ function Stop({
 }
 
 function RequestFlow({ stops, request, response }: { stops: string[]; request: string; response: string }) {
+  const palette = usePalette();
   const { unit, content, isWide } = useStage();
   const lines = stops
     .map((line, index) => ({ line, item: `stops.${index}` }))

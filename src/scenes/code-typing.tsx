@@ -4,7 +4,10 @@ import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { tokenizeLine, type TokenKind } from "@/scene-kit/highlight";
 import { Stage, useEnter, useProgress, useStage } from "@/scene-kit/stage";
-import { fonts, palette } from "@/scene-kit/theme";
+import { fonts, usePalette } from "@/scene-kit/theme";
+
+/** Always dark, whatever the theme, because the code colors need it. */
+const CODE_BACKGROUND = "#1f2a44";
 
 const COLORS: Record<TokenKind, string> = {
   comment: "#8b97b5",
@@ -25,6 +28,7 @@ function CodeTyping({
   code: string;
   highlight: number;
 }) {
+  const palette = usePalette();
   const { unit, content } = useStage();
   const frame = useCurrentFrame();
   const enter = useEnter();
@@ -60,7 +64,7 @@ function CodeTyping({
       )}
       <div
         style={{
-          background: palette.ink,
+          background: CODE_BACKGROUND,
           color: COLORS.plain,
           borderRadius: 28 * unit,
           padding,
@@ -100,7 +104,7 @@ function CodeTyping({
                     </span>
                   );
                 })}
-                {isTyping && frame % 20 < 12 && <span style={{ color: palette.sun }}>▌</span>}
+                {isTyping && frame % 20 < 12 && <span style={{ color: COLORS.number }}>▌</span>}
               </div>
             );
           })}

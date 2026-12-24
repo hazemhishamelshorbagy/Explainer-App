@@ -2,24 +2,42 @@
 
 import { useState } from "react";
 import { Button, LabeledField } from "@/components/ui";
+import type { Scene } from "@/core/project";
 import { getSceneDefinition } from "@/scene-kit/registry";
 import { FieldInput } from "./field-input";
+import { ItemPanel } from "./item-panel";
+import { describeItem } from "./items";
 import { LookPicker } from "./look-picker";
 import { useEditor } from "./store";
+import { SceneStyle, VideoStyle } from "./style-settings";
 import { VoicePanel } from "./voice-panel";
 
 export function Inspector() {
   const scene = useEditor((state) => state.project.scenes.find(({ id }) => id === state.selectedId));
-  const updateScene = useEditor((state) => state.updateScene);
-  const [picking, setPicking] = useState(false);
+  const selectedItem = useEditor((state) => state.selectedItem);
   if (!scene) return null;
-  const definition = getSceneDefinition(scene.type);
+  const details = selectedItem && describeItem(scene, selectedItem);
 
   return (
     <section
       aria-label="Scene settings"
       className="space-y-6 border-border bg-surface p-5 max-lg:border-t lg:min-h-0 lg:overflow-y-auto lg:border-l"
     >
+      {selectedItem && details ? (
+        <ItemPanel key={`${scene.id}-${selectedItem}`} scene={scene} item={selectedItem} details={details} />
+      ) : (
+        <SceneSettings scene={scene} />
+      )}
+    </section>
+  );
+}
+
+function SceneSettings({ scene }: { scene: Scene }) {
+  const updateScene = useEditor((state) => state.updateScene);
+  const [picking, setPicking] = useState(false);
+  const definition = getSceneDefinition(scene.type);
+  return (
+    <>
       <LabeledField label="What you'll say">
         {(input) => (
           <textarea
@@ -92,6 +110,8 @@ export function Inspector() {
           }}
         />
       )}
-    </section>
+      <SceneStyle scene={scene} />
+      <VideoStyle />
+    </>
   );
 }

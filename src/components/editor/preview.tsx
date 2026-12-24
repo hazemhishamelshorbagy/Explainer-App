@@ -2,93 +2,23 @@
 
 import { Player, type PlayerRef } from "@remotion/player";
 import clsx from "clsx";
-import { ImagePlus, Pause, Play, Type } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Boxes, ImagePlus, Shapes, Type, Volume2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { api } from "@/core/api";
 import { FORMATS, getFormat } from "@/core/formats";
-import type { Layer } from "@/core/project";
-import { buildTimeline, FPS, formatDuration, totalFrames } from "@/core/timeline";
+import type { Layer, SceneSound } from "@/core/project";
+import { buildTimeline, FPS, totalFrames } from "@/core/timeline";
 import { ExplainerVideo, type ExplainerVideoProps } from "@/video/explainer-video";
+import { PLACES, type PlaceId } from "@/video/city/map";
+import { CityObjectPicker, ShapePicker } from "./add-dialogs";
 import { ImagePicker } from "./image-picker";
+import { SoundDialog } from "./sound-dialog";
 import { useEditor } from "./store";
+import { Timeline } from "./timeline";
 import { VideoCanvas } from "./video-canvas";
 
-/** Play button, scene strip and scrubber. Holds the playhead state so a playing
- * video only re-renders this bar, not the whole editor. */
-function Transport({ player }: { player: RefObject<PlayerRef | null> }) {
-  const scenes = useEditor((state) => state.project.scenes);
-  const selectedId = useEditor((state) => state.selectedId);
-  const select = useEditor((state) => state.select);
-  const [frame, setFrame] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const total = totalFrames(scenes);
-
-  useEffect(() => {
-    const current = player.current;
-    if (!current) return;
-    const onFrame = () => setFrame(current.getCurrentFrame());
-    const onPlay = () => setPlaying(true);
-    const onStop = () => setPlaying(false);
-    current.addEventListener("frameupdate", onFrame);
-    current.addEventListener("play", onPlay);
-    current.addEventListener("pause", onStop);
-    current.addEventListener("ended", onStop);
-    return () => {
-      current.removeEventListener("frameupdate", onFrame);
-      current.removeEventListener("play", onPlay);
-      current.removeEventListener("pause", onStop);
-      current.removeEventListener("ended", onStop);
-    };
-  }, [player]);
-
-  const Icon = playing ? Pause : Play;
-  return (
-    <div className="flex items-center gap-3">
-      <Button
-        variant="primary"
-        className="size-11 flex-none rounded-full px-0"
-        aria-label={playing ? "Pause" : "Play"}
-        onClick={(event) => player.current?.toggle(event)}
-      >
-        <Icon aria-hidden className="size-5 fill-current" />
-      </Button>
-      <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex h-7 gap-0.5">
-          {buildTimeline(scenes).map(({ scene, frames }, index) => (
-            <button
-              key={scene.id}
-              type="button"
-              aria-label={`Go to scene ${index + 1}, ${formatDuration(frames)}`}
-              aria-current={scene.id === selectedId}
-              style={{ flexGrow: frames }}
-              onClick={() => select(scene.id)}
-              className={clsx(
-                "min-w-0 basis-0 rounded-md text-xs font-semibold",
-                scene.id === selectedId ? "bg-accent text-white" : "bg-border hover:bg-accent-soft",
-              )}
-            >
-              {index + 1}
-            </button>
-          ))}
-        </div>
-        <input
-          type="range"
-          aria-label="Position in the video"
-          aria-valuetext={formatDuration(frame)}
-          min={0}
-          max={total - 1}
-          value={Math.min(frame, total - 1)}
-          onChange={(event) => player.current?.seekTo(event.target.valueAsNumber)}
-          className="block h-4 w-full accent-record"
-        />
-      </div>
-      <p className="flex-none text-sm text-muted tabular-nums">
-        {formatDuration(frame)} / {formatDuration(total)}
-      </p>
-    </div>
-  );
-}
+const toolClass = "lg:flex-col lg:gap-1 lg:px-1 lg:py-2 lg:text-xs";
 
 export function Preview() {
   const player = useRef<PlayerRef>(null);
@@ -98,14 +28,27 @@ export function Preview() {
   const formatId = useEditor((state) => state.formatId);
   const setFormat = useEditor((state) => state.setFormat);
   const addLayer = useEditor((state) => state.addLayer);
-  const selectItem = useEditor((state) => state.selectItem);
-  const [pickingImage, setPickingImage] = useState(false);
+  const addCityObject = useEditor((state) => state.addCityObject);
+  const updateScene = useEditor((state) => state.updateScene);
+  const updateProject = useEditor((state) => state.updateProject);
+  const theme = useEditor((state) => state.project.theme);
+  const music = useEditor((state) => state.project.music);
+  const [adding, setAdding] = useState<"image" | "shape" | "sound" | "object" | null>(null);
+  const scene = scenes.find(({ id }) => id === selectedId);
   const format = getFormat(formatId);
   const total = totalFrames(scenes);
 
   const inputProps = useMemo<ExplainerVideoProps>(
-    () => ({ scenes, formatId, audioBaseUrl: api.audioBaseUrl(projectId), imageBaseUrl: api.imageBaseUrl }),
-    [scenes, formatId, projectId],
+    () => ({
+      scenes,
+      formatId,
+      theme,
+      music,
+      audioBaseUrl: api.audioBaseUrl(projectId),
+      imageBaseUrl: api.imageBaseUrl,
+      soundBaseUrl: api.soundBaseUrl,
+    }),
+    [scenes, formatId, theme, music, projectId],
   );
 
   const latestScenes = useRef(scenes);
@@ -125,11 +68,9 @@ export function Preview() {
     if (!isShowing) current.seekTo(entry.from + Math.floor(entry.frames * 0.75));
   }, [selectedId]);
 
-  function add(layer: Layer) {
+  /** Makes sure the selected scene is on screen, past its entrance animations. */
+  function showScene() {
     player.current?.pause();
-    addLayer(selectedId, layer);
-    selectItem({ sceneId: selectedId, item: `layer.${layer.id}` });
-    // Make sure the scene is on screen, past its entrance animation.
     const entry = buildTimeline(scenes).find(({ scene }) => scene.id === selectedId);
     const frame = player.current?.getCurrentFrame() ?? 0;
     if (entry && (frame < entry.from + FPS || frame >= entry.from + entry.frames)) {
@@ -137,8 +78,31 @@ export function Preview() {
     }
   }
 
+  function add(layer: Layer) {
+    setAdding(null);
+    showScene();
+    addLayer(selectedId, layer);
+  }
+
+  function addEffect(sound: Omit<SceneSound, "id" | "at" | "volume">) {
+    setAdding(null);
+    const entry = buildTimeline(scenes).find(({ scene }) => scene.id === selectedId);
+    if (!entry) return;
+    const at = ((player.current?.getCurrentFrame() ?? 0) - entry.from) / entry.frames;
+    const placed = { ...sound, id: crypto.randomUUID(), volume: 0.7, at: at >= 0 && at < 1 ? at : 0 };
+    updateScene(selectedId, { sounds: [...entry.scene.sounds, placed] });
+  }
+
+  function addObject(model: string) {
+    setAdding(null);
+    showScene();
+    if (!scene) return;
+    const [x, z] = PLACES[(scene.values.to as PlaceId | undefined) ?? "gateway"].stop;
+    addCityObject({ id: crypto.randomUUID(), model, x: x + 3.5, z: z + 3.5 });
+  }
+
   return (
-    <section aria-label="Preview" className="flex min-w-0 flex-col gap-4 p-4 lg:min-h-0">
+    <section aria-label="Preview" className="flex min-w-0 flex-col gap-3 p-3 lg:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="Preview format" className="flex rounded-lg border border-border bg-surface p-0.5">
           {FORMATS.map((option) => (
@@ -157,59 +121,82 @@ export function Preview() {
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={() => add({ id: crypto.randomUUID(), kind: "text", text: "Your text" })}>
-            <Type aria-hidden className="size-4" />
+      </div>
+      {/* Tools stand beside the video, because height is what a laptop screen lacks. */}
+      <div className="flex min-h-0 gap-3 max-lg:flex-col lg:flex-1">
+        <div
+          role="group"
+          aria-label="Add to the scene"
+          className="flex flex-none flex-wrap content-center gap-2 lg:w-24 lg:flex-col lg:justify-center"
+        >
+          <Button
+            className={toolClass}
+            onClick={() => add({ id: crypto.randomUUID(), kind: "text", text: "Your text" })}
+          >
+            <Type aria-hidden className="size-4 lg:size-5" />
             Add text
           </Button>
-          <Button onClick={() => setPickingImage(true)}>
-            <ImagePlus aria-hidden className="size-4" />
+          <Button className={toolClass} onClick={() => setAdding("image")}>
+            <ImagePlus aria-hidden className="size-4 lg:size-5" />
             Add image
           </Button>
-          <Button
-            onClick={(event) => {
-              selectItem(null);
-              const entry = buildTimeline(scenes).find(({ scene }) => scene.id === selectedId);
-              if (entry) player.current?.seekTo(entry.from);
-              player.current?.play(event);
-            }}
-          >
-            <Play aria-hidden className="size-4" />
-            Play from this scene
+          <Button className={toolClass} onClick={() => setAdding("shape")}>
+            <Shapes aria-hidden className="size-4 lg:size-5" />
+            Shape or icon
           </Button>
+          <Button className={toolClass} onClick={() => setAdding("sound")}>
+            <Volume2 aria-hidden className="size-4 lg:size-5" />
+            Sound
+          </Button>
+          {scene?.type === "city" && (
+            <Button className={toolClass} onClick={() => setAdding("object")}>
+              <Boxes aria-hidden className="size-4 lg:size-5" />
+              3D object
+            </Button>
+          )}
+        </div>
+        <div className="@container-size flex h-[70vh] min-h-0 min-w-0 items-center justify-center lg:h-auto lg:flex-1">
+          <VideoCanvas player={player} width={`min(100cqw, calc(100cqh * ${format.width / format.height}))`}>
+            <Player
+              ref={player}
+              component={ExplainerVideo}
+              inputProps={inputProps}
+              durationInFrames={total}
+              fps={FPS}
+              compositionWidth={format.width}
+              compositionHeight={format.height}
+              clickToPlay={false}
+              numberOfSharedAudioTags={24}
+              acknowledgeRemotionLicense
+              style={{
+                width: "100%",
+                aspectRatio: `${format.width} / ${format.height}`,
+                borderRadius: 12,
+                overflow: "hidden",
+              }}
+            />
+          </VideoCanvas>
         </div>
       </div>
-      <div className="@container-size flex h-[70vh] min-h-0 items-center justify-center lg:h-auto lg:flex-1">
-        <VideoCanvas player={player} width={`min(100cqw, calc(100cqh * ${format.width / format.height}))`}>
-          <Player
-            ref={player}
-            component={ExplainerVideo}
-            inputProps={inputProps}
-            durationInFrames={total}
-            fps={FPS}
-            compositionWidth={format.width}
-            compositionHeight={format.height}
-            clickToPlay={false}
-            acknowledgeRemotionLicense
-            style={{
-              width: "100%",
-              aspectRatio: `${format.width} / ${format.height}`,
-              borderRadius: 12,
-              overflow: "hidden",
-            }}
-          />
-        </VideoCanvas>
-      </div>
-      {pickingImage && (
+      {adding === "image" && (
         <ImagePicker
-          onClose={() => setPickingImage(false)}
-          onPick={(file) => {
-            setPickingImage(false);
-            add({ id: crypto.randomUUID(), kind: "image", file });
+          onClose={() => setAdding(null)}
+          onPick={(file) => add({ id: crypto.randomUUID(), kind: "image", file })}
+        />
+      )}
+      {adding === "shape" && <ShapePicker onClose={() => setAdding(null)} onPick={add} />}
+      {adding === "object" && <CityObjectPicker onClose={() => setAdding(null)} onPick={addObject} />}
+      {adding === "sound" && (
+        <SoundDialog
+          onClose={() => setAdding(null)}
+          onAddEffect={addEffect}
+          onUseAsMusic={(sound) => {
+            setAdding(null);
+            updateProject({ music: { ...sound, volume: 0.25 } });
           }}
         />
       )}
-      <Transport player={player} />
+      <Timeline player={player} />
     </section>
   );
 }

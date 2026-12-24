@@ -19,10 +19,11 @@ The first render downloads a small browser that draws the frames, so it needs in
 
 1. **New video.** Start from a template or an empty video.
 2. **Write the script.** Split it into scenes. For each one, write what you'll say. The caption follows the script until you change it.
-3. **Pick a look.** Choose a look for each scene. Click any text on the video and type, drag anything to move it, and pull a corner to resize it. 3D buildings work the same way. Add your own text and images on top.
+3. **Pick a look.** Choose a look for each scene. Click any text on the video and type, drag anything to move it, and pull a corner to resize it. 3D objects work the same way. Add text, images, shapes, icons and sound effects, and drag their bars on the timeline to decide when they show.
 4. **Record your voice.** Record each scene separately, or add an audio file. The scene lasts exactly as long as your voice.
-5. **Preview and fix.** Switch between sizes, play from any scene, drag scenes to reorder them, and re-record only the scene that needs it.
-6. **Render and upload.** Choose one or more sizes, then download the MP4s.
+5. **Set the mood.** Pick a color theme, transitions between scenes, and background music that gets quieter while you talk.
+6. **Preview and fix.** Switch between sizes, play from any scene, drag scenes to reorder them, and re-record only the scene that needs it.
+7. **Render and upload.** Choose one or more sizes, then download the MP4s.
 
 ## Looks
 
@@ -81,7 +82,7 @@ export default defineScene({
 
 ## Your files
 
-Projects, recordings, images and rendered videos live in `data/`. Git ignores that folder, so back it up yourself.
+Projects, recordings, images, sounds and rendered videos live in `data/`. Git ignores that folder, so back it up yourself.
 
 ## Commands
 

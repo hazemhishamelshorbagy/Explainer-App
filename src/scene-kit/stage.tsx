@@ -1,13 +1,13 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { designUnit, type FormatPreset } from "@/core/formats";
-import type { ItemStyle } from "@/core/project";
-import { fonts, palette } from "./theme";
+import type { Scene } from "@/core/project";
+import { fonts, usePalette } from "./theme";
 
 export const FormatContext = createContext<FormatPreset | null>(null);
 
-/** The scene being drawn. Lets text apply changes made by hand on the video. */
-export const SceneContext = createContext<{ id: string; styles: Record<string, ItemStyle> } | null>(null);
+/** The scene being drawn. Lets text and backgrounds apply changes made by hand. */
+export const SceneContext = createContext<Scene | null>(null);
 
 const CAPTION_BAND = 190;
 
@@ -38,10 +38,15 @@ export function useStage() {
   };
 }
 
+/** The background picked for this scene, or the look's own. */
+export function useBackground(own: string): string {
+  return useContext(SceneContext)?.background ?? own;
+}
+
 /** Background plus a content box that respects the safe areas. */
 export function Stage({
   children,
-  background = palette.sky,
+  background,
   style,
 }: {
   children: ReactNode;
@@ -49,8 +54,10 @@ export function Stage({
   style?: CSSProperties;
 }) {
   const { content } = useStage();
+  const palette = usePalette();
+  const color = useBackground(background ?? palette.sky);
   return (
-    <AbsoluteFill style={{ background, color: palette.ink, fontFamily: fonts.display }}>
+    <AbsoluteFill style={{ background: color, color: palette.ink, fontFamily: fonts.display }}>
       <div
         style={{
           position: "absolute",

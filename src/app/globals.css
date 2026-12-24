@@ -11,6 +11,7 @@
   --record: #c4401d;
   --success: #17805a;
   --danger: #b72a35;
+  --sound: #cdeedd;
 }
 
 @theme inline {
@@ -24,6 +25,7 @@
   --color-record: var(--record);
   --color-success: var(--success);
   --color-danger: var(--danger);
+  --color-sound: var(--sound);
   --font-sans: "Bricolage Grotesque Variable", sans-serif;
   --font-mono: "JetBrains Mono Variable", monospace;
 }

@@ -77,6 +77,49 @@ export function LabeledField({
   );
 }
 
+/** A slider with its number beside it. `format` turns the value into what's shown. */
+export function SliderInput({
+  min,
+  max,
+  step = 1,
+  value,
+  format = String,
+  onChange,
+  id,
+  label,
+  describedBy,
+}: {
+  min: number;
+  max: number;
+  step?: number | "any";
+  value: number;
+  format?: (value: number) => string;
+  onChange: (value: number) => void;
+  id?: string;
+  /** Needed when no visible label points to `id`. */
+  label?: string;
+  describedBy?: string;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <input
+        id={id}
+        aria-label={label}
+        aria-describedby={describedBy}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-valuetext={format(value)}
+        onChange={(event) => onChange(event.target.valueAsNumber)}
+        className="h-6 min-w-0 flex-1 accent-accent"
+      />
+      <span className="w-12 flex-none text-right text-sm tabular-nums">{format(value)}</span>
+    </div>
+  );
+}
+
 /** Modal built on the native dialog, which handles focus and Escape for us. */
 export function Dialog({
   title,

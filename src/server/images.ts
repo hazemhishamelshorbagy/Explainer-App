@@ -19,7 +19,7 @@ export function detectImage(bytes: Uint8Array): ImageExtension | null {
 }
 
 /** "Company Logo.PNG" becomes "company-logo-1a2b3c4d.png". */
-export function imageFileName(original: string, extension: ImageExtension): string {
+export function libraryFileName(original: string, extension: string, fallback: string): string {
   const slug = original.replace(/\.[^.]*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
-  return `${slug || "image"}-${crypto.randomUUID().slice(0, 8)}.${extension}`;
+  return `${slug || fallback}-${crypto.randomUUID().slice(0, 8)}.${extension}`;
 }

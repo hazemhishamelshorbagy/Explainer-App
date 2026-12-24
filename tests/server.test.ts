@@ -2,9 +2,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createScene, type Project } from "@/core/project";
+import { createProject, createScene, type Project } from "@/core/project";
 import { assertLocal, fileResponse, parseRange } from "@/server/http";
-import { detectImage, imageFileName } from "@/server/images";
+import { detectImage, libraryFileName } from "@/server/images";
 import { createDiskStorage, type Storage } from "@/server/storage";
 
 let root: string;
@@ -17,12 +17,9 @@ beforeEach(async () => {
 afterEach(() => rm(root, { recursive: true, force: true }));
 
 const project = (id: string, updatedAt = "2026-01-01"): Project => ({
-  version: 1,
+  ...createProject(id, [createScene("title")]),
   id,
-  name: id,
-  createdAt: "2026-01-01",
   updatedAt,
-  scenes: [createScene("title")],
 });
 
 describe("disk storage", () => {
@@ -63,7 +60,7 @@ describe("images", () => {
 
   it("makes safe file names that storage accepts", async () => {
     for (const name of ["Company Logo.PNG", "../../evil.svg", "شعار.png", "", "a".repeat(300)]) {
-      const file = imageFileName(name, "png");
+      const file = libraryFileName(name, "png", "image");
       await storage.saveImage(file, bytes("x"));
       expect(await storage.listImages()).toContain(file);
     }

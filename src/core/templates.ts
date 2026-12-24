@@ -19,17 +19,35 @@ export const TEMPLATES: readonly Template[] = [
       createScene("city", {
         ...spoken("You tap Pay, and two seconds later it's done. What happened in between?"),
         seconds: 5.5,
-        values: { headline: "What happens when you tap Pay?", from: "phone", to: "phone", ending: "glow", label: "Pay $25" },
+        values: {
+          headline: "What happens when you tap Pay?",
+          from: "phone",
+          to: "phone",
+          ending: "glow",
+          label: "Pay $25",
+        },
       }),
       createScene("city", {
         ...spoken("First, your request drives to the API gateway. It checks who you are before letting you in."),
         seconds: 6,
-        values: { headline: "1. The gateway", from: "phone", to: "gateway", ending: "success", label: "It's really you" },
+        values: {
+          headline: "1. The gateway",
+          from: "phone",
+          to: "gateway",
+          ending: "success",
+          label: "It's really you",
+        },
       }),
       createScene("city", {
         ...spoken("Next stop, the payment server. It checks the amount and makes sure you never pay twice."),
         seconds: 6,
-        values: { headline: "2. The payment server", from: "gateway", to: "server", ending: "success", label: "Not a duplicate" },
+        values: {
+          headline: "2. The payment server",
+          from: "gateway",
+          to: "server",
+          ending: "success",
+          label: "Not a duplicate",
+        },
       }),
       createScene("city", {
         ...spoken("Then it asks your bank one question: is there enough money? The bank says yes."),
@@ -39,7 +57,14 @@ export const TEMPLATES: readonly Template[] = [
       createScene("city", {
         ...spoken("The answer drives all the way back to your phone. Four stops, two seconds, one tap."),
         seconds: 6.5,
-        values: { headline: "And back to you", from: "bank", to: "phone", shot: "overview", ending: "success", label: "Paid" },
+        values: {
+          headline: "And back to you",
+          from: "bank",
+          to: "phone",
+          shot: "overview",
+          ending: "success",
+          label: "Paid",
+        },
       }),
     ],
   },
@@ -50,7 +75,11 @@ export const TEMPLATES: readonly Template[] = [
     createScenes: () => [
       createScene("title", {
         ...spoken("You tap Pay, the app freezes, so you tap again. Why aren't you charged twice?"),
-        values: { kicker: "Backend basics", title: "Why you never get charged twice", subtitle: "Idempotency keys in under a minute" },
+        values: {
+          kicker: "Backend basics",
+          title: "Why you never get charged twice",
+          subtitle: "Idempotency keys in under a minute",
+        },
       }),
       createScene("request-flow", {
         ...spoken("Every payment travels from your phone, to a server, to the bank, and back again."),
@@ -73,12 +102,20 @@ export const TEMPLATES: readonly Template[] = [
     createScenes: () => [
       createScene("title", {
         ...spoken("Ever wondered what really happens when you [do something everyday]?"),
-        values: { kicker: "[Your topic]", title: "What happens when you [do this]?", subtitle: "Explained in under a minute" },
+        values: {
+          kicker: "[Your topic]",
+          title: "What happens when you [do this]?",
+          subtitle: "Explained in under a minute",
+        },
       }),
       createScene("request-flow", {
         ...spoken("It starts at [the first step], goes through [the middle step], and ends at [the last step]."),
         seconds: 7,
-        values: { stops: ["phone: [First step]", "server: [Middle step]", "database: [Last step]"], request: "[What is sent]", response: "[What comes back]" },
+        values: {
+          stops: ["phone: [First step]", "server: [Middle step]", "database: [Last step]"],
+          request: "[What is sent]",
+          response: "[What comes back]",
+        },
       }),
       createScene("comparison", {
         ...spoken("Most people [make this mistake]. Instead, [do this], because [the reason]."),

@@ -3,9 +3,10 @@ import { defineScene } from "@/scene-kit/define-scene";
 import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { Stage, useEnter, useStage } from "@/scene-kit/stage";
-import { palette } from "@/scene-kit/theme";
+import { usePalette } from "@/scene-kit/theme";
 
 function Title({ kicker, title, subtitle }: { kicker: string; title: string; subtitle: string }) {
+  const palette = usePalette();
   const { unit, content } = useStage();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -32,7 +33,7 @@ function Title({ kicker, title, subtitle }: { kicker: string; title: string; sub
               key={index}
               style={{
                 display: "inline-block",
-                marginRight: "0.24em",
+                marginInlineEnd: "0.24em",
                 opacity: enter,
                 transform: `translateY(${interpolate(enter, [0, 1], [70 * unit, 0])}px)`,
               }}

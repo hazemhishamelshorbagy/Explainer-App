@@ -40,6 +40,10 @@ export const api = {
   listImages: () => request<{ files: string[] }>("/api/images"),
   uploadImage: (image: File) =>
     request<{ file: string }>(`/api/images?name=${encodeURIComponent(image.name)}`, { method: "POST", body: image }),
+  soundBaseUrl: "/api/sounds",
+  listSounds: () => request<{ files: string[] }>("/api/sounds"),
+  uploadSound: (sound: File) =>
+    request<{ file: string }>(`/api/sounds?name=${encodeURIComponent(sound.name)}`, { method: "POST", body: sound }),
   listRenders: (projectId: string) => request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`),
   startRenders: (projectId: string, formatIds: FormatId[]) =>
     request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`, json("POST", { formatIds })),
