@@ -19,7 +19,10 @@ export interface EngineCommand {
 
 function installedEngine(): EngineCommand {
   const python = process.platform === "win32" ? ["Scripts", "python.exe"] : ["bin", "python"];
-  return { command: path.join(/* turbopackIgnore: true */ storage.voiceDir(), "engine", ...python), args: ["-u", script] };
+  return {
+    command: path.join(/* turbopackIgnore: true */ storage.voiceDir(), "engine", ...python),
+    args: ["-u", script],
+  };
 }
 
 type Message =
@@ -50,7 +53,7 @@ export class VoiceEngine {
 
   speak(text: string, language: VoiceLanguage): SpeechJob {
     const id = crypto.randomUUID();
-    const job: SpeechJob = { id, status: "working", done: 0, total: 0, error: null };
+    const job: SpeechJob = { id, status: "working", startedAt: Date.now(), done: 0, total: 0, error: null };
     const output = path.join(storage.voiceDir(), `speech-${id}.wav`);
     this.speeches.set(id, { job, output, audio: null });
     this.forgetOld();

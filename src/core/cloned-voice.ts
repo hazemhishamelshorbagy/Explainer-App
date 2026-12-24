@@ -28,6 +28,8 @@ export interface VoiceStatus {
 export interface SpeechJob {
   id: string;
   status: "working" | "done" | "failed" | "cancelled";
+  /** Milliseconds since 1970. */
+  startedAt: number;
   /** Parts of the text spoken so far. Total is 0 until the engine has started. */
   done: number;
   total: number;

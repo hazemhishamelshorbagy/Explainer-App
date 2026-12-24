@@ -1,7 +1,7 @@
 "use client";
 
 import { AudioLines, Settings2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { Button, IconButton } from "@/components/ui";
 import { api } from "@/core/api";
@@ -9,7 +9,7 @@ import { detectLanguage, type SpeechJob } from "@/core/cloned-voice";
 import { ClonedVoiceDialog } from "./cloned-voice-dialog";
 import type { VoiceProvider, VoiceProviderProps } from "./types";
 
-const POLL_MS = 700;
+const POLL_MS = 2000;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Work in progress by scene. It lives outside the button, so you can edit other scenes meanwhile. */
@@ -30,6 +30,25 @@ async function speak(sceneId: string, text: string): Promise<Blob | null> {
   } finally {
     useSpeech.setState({ [sceneId]: undefined });
   }
+}
+
+/** Counts the seconds, so a slow computer doesn't look stuck. */
+function Progress({ job }: { job: SpeechJob }) {
+  const [now, setNow] = useState(job.startedAt);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const elapsed = Math.max(0, Math.round((now - job.startedAt) / 1000));
+  return (
+    <span className="px-1 text-sm font-semibold tabular-nums">
+      <span role="status">
+        {job.done === 0 ? "Making your voice…" : `Making your voice… ${job.done} of ${job.total}`}
+      </span>{" "}
+      {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
+      <span className="block text-xs font-normal text-muted">You can work on other scenes meanwhile.</span>
+    </span>
+  );
 }
 
 function ClonedVoiceControl({ sceneId, narration, disabled, onAudio, onError }: VoiceProviderProps) {
@@ -58,11 +77,7 @@ function ClonedVoiceControl({ sceneId, narration, disabled, onAudio, onError }: 
     <div className="flex items-center gap-1">
       {job ? (
         <>
-          <span role="status" className="px-1 text-sm font-semibold tabular-nums">
-            {job.done === 0
-              ? "Making your voice… this can take minutes"
-              : `Making your voice… ${job.done} of ${job.total}`}
-          </span>
+          <Progress key={job.id} job={job} />
           <IconButton
             label="Cancel the voice"
             onClick={() => void api.cancelSpeech(job.id).catch((error: Error) => onError(error.message))}

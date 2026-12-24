@@ -14,6 +14,7 @@ import re
 import sys
 import tempfile
 import wave
+from functools import partial
 
 PAUSE_SECONDS = 0.25
 # The model loses its way in long passages, so they are spoken in parts.
@@ -59,7 +60,11 @@ def load_model(language, device):
     if language == "ar":
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
-        return ChatterboxMultilingualTTS.from_pretrained(device=device, t3_model="v3")
+        model = ChatterboxMultilingualTTS.from_pretrained(device=device, t3_model="v3")
+        if device == "cpu":
+            # 6 passes instead of 10 sound nearly the same and save about a fifth of the time.
+            model.s3gen.inference = partial(model.s3gen.inference, n_cfm_timesteps=6)
+        return model
     from chatterbox.tts_turbo import ChatterboxTurboTTS
 
     # Nano is the small version, made to run without a graphics card.
