@@ -10,7 +10,7 @@ export const VOICE_LANGUAGES: Record<VoiceLanguage, { name: string; passage: str
       "Every time you tap a button on your phone, a small message starts a long trip. It crosses the city, knocks on a few doors, asks one simple question, and comes back with the answer. All of that takes less than a second, and most of us never notice it.",
   },
   ar: {
-    name: "Arabic",
+    name: "Egyptian Arabic",
     passage:
       "كل مرة بتدوس فيها على زرار في موبايلك، رسالة صغيرة بتبدأ رحلة طويلة. بتعدّي المدينة كلها، وتخبط على كام باب، وتسأل سؤال واحد بسيط، وترجعلك بالإجابة. كل ده بيحصل في أقل من ثانية، وأغلبنا عمره ما أخد باله منه.",
   },

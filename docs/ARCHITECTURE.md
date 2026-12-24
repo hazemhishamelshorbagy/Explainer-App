@@ -75,7 +75,7 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 
 **A voice:** add a `VoiceProvider` to `src/voice` and list it in `src/voice/index.ts`. It only has to call `onAudio` with a sound the browser can play. Converting, measuring, saving and syncing are shared.
 
-**The cloned voice** is such a provider. `src/server/voice-engine.ts` starts `voice-engine/engine.py` when it is first needed and sends it one JSON line per text, so the models load once. It stops after 10 idle minutes to free memory. Cancelling restarts it, because the model can't be interrupted. The engine's own Python lives in `data/voice/engine`, apart from any other Python on the computer.
+**The cloned voice** is such a provider. `src/server/voice-engine.ts` starts `voice-engine/engine.py` when it is first needed and sends it one JSON line per text, so the models load once. It stops after 10 idle minutes to free memory. Cancelling restarts it, because the model can't be interrupted. The engine's own Python lives in `data/voice/engine`, apart from any other Python on the computer. Arabic text first goes through `src/core/spoken-arabic.ts`, which spells out numbers, symbols and known English terms the way Egyptians say them. To teach it a word, add it to `ENGLISH` there.
 
 **A stop in the city:** add it to `src/video/city/map.ts` and draw its building in `buildings.tsx`.
 

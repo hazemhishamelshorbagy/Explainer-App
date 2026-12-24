@@ -16,6 +16,8 @@ import tempfile
 import wave
 from functools import partial
 
+EGYPTIAN_MODEL = "NAMAA-Space/NAMAA-Egyptian-TTS"
+EGYPTIAN_VERSION = "bee585b6bc3a3180e257f57d5fd84fa14c31db83"
 PAUSE_SECONDS = 0.25
 # The model loses its way in long passages, so they are spoken in parts.
 MAX_PART_CHARACTERS = 220
@@ -59,8 +61,16 @@ def pick_device():
 def load_model(language, device):
     if language == "ar":
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+        from huggingface_hub import hf_hub_download, snapshot_download
 
-        model = ChatterboxMultilingualTTS.from_pretrained(device=device, t3_model="v3")
+        # The original speaks Arabic with a formal or Levantine accent, so the part that
+        # decides the pronunciation comes from a version trained on Egyptian speech.
+        shared = snapshot_download(
+            "ResembleAI/chatterbox",
+            allow_patterns=["ve.pt", "s3gen.pt", "grapheme_mtl_merged_expanded_v1.json", "conds.pt", "Cangjie5_TC.json"],
+        )
+        egyptian = hf_hub_download(EGYPTIAN_MODEL, "t3_mtl23ls_v2.safetensors", revision=EGYPTIAN_VERSION)
+        model = ChatterboxMultilingualTTS.from_local(shared, device, t3_model=egyptian)
         if device == "cpu":
             # 6 passes instead of 10 sound nearly the same and save about a fifth of the time.
             model.s3gen.inference = partial(model.s3gen.inference, n_cfm_timesteps=6)
