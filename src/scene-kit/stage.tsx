@@ -1,0 +1,83 @@
+import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
+import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import type { FormatPreset } from "@/core/formats";
+import { fonts, palette } from "./theme";
+
+export const FormatContext = createContext<FormatPreset | null>(null);
+
+const CAPTION_BAND = 190;
+
+/**
+ * Where a scene may draw. Sizes multiplied by `unit` look the same in every
+ * format, and `content` already leaves out the platform's buttons and captions.
+ */
+export function useStage() {
+  const format = useContext(FormatContext);
+  if (!format) throw new Error("useStage must be used inside a scene");
+  const { width, height, safeArea } = format;
+  const isWide = width > height;
+  // Wide videos are watched smaller on a phone, so everything is drawn a bit larger.
+  const unit = (Math.min(width, height) / 1080) * (isWide ? 1.2 : 1);
+  const captionBand = CAPTION_BAND * unit;
+  return {
+    width,
+    height,
+    unit,
+    isWide,
+    captionBand,
+    safeArea,
+    content: {
+      left: safeArea.left,
+      top: safeArea.top,
+      width: width - safeArea.left - safeArea.right,
+      height: height - safeArea.top - safeArea.bottom - captionBand,
+    },
+  };
+}
+
+/** Background plus a content box that respects the safe areas. */
+export function Stage({
+  children,
+  background = palette.sky,
+  style,
+}: {
+  children: ReactNode;
+  background?: string;
+  style?: CSSProperties;
+}) {
+  const { content } = useStage();
+  return (
+    <AbsoluteFill style={{ background, color: palette.ink, fontFamily: fonts.display }}>
+      <div
+        style={{
+          position: "absolute",
+          ...content,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          ...style,
+        }}
+      >
+        {children}
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+/** 0 to 1 with a soft landing, starting at `delay` frames. */
+export function useEnter(delay = 0): number {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return spring({ frame: frame - delay, fps, config: { damping: 18, stiffness: 120 } });
+}
+
+/** 0 to 1 between two points of the scene, each given as a share of its length. */
+export function useProgress(start: number, end: number): number {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  return interpolate(frame, [start * durationInFrames, end * durationInFrames], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
+}

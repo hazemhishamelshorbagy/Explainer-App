@@ -1,0 +1,37 @@
+import type { FormatId } from "./formats";
+import type { Project, VoiceClip } from "./project";
+import type { RenderJob } from "./render-job";
+
+/** Calls the app's own API and turns every failure into a readable Error. */
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(url, init);
+  } catch {
+    throw new Error("Explainer Studio isn't answering. Check that it's still running in your terminal.");
+  }
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(body?.error ?? `The request failed (${response.status}).`);
+  }
+  return (await response.json()) as T;
+}
+
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export const api = {
+  audioBaseUrl: (projectId: string) => `/api/projects/${projectId}/audio`,
+  renderUrl: (job: RenderJob) => `/api/projects/${job.projectId}/renders/${job.id}`,
+  saveProject: (project: Project) =>
+    request<{ updatedAt: string }>(`/api/projects/${project.id}`, json("PUT", project)),
+  uploadAudio: (projectId: string, wav: Blob) =>
+    request<Omit<VoiceClip, "provider">>(`/api/projects/${projectId}/audio`, { method: "POST", body: wav }),
+  listRenders: (projectId: string) => request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`),
+  startRenders: (projectId: string, formatIds: FormatId[]) =>
+    request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`, json("POST", { formatIds })),
+  cancelRender: (job: RenderJob) => request<{ jobs: RenderJob[] }>(api.renderUrl(job), { method: "DELETE" }),
+};
