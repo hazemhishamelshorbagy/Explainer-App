@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_SPEECH_CHARACTERS, voiceLanguageSchema } from "@/core/cloned-voice";
+import { toSpokenArabic } from "@/core/spoken-arabic";
 import { HttpError, route } from "@/server/http";
 import { voiceEngine } from "@/server/voice-engine";
 import { getVoiceStatus } from "@/server/voice-status";
@@ -13,5 +14,5 @@ export const POST = route(async (request) => {
   const { installed, samples } = await getVoiceStatus();
   if (!installed) throw new HttpError(409, "The voice engine isn't installed yet.");
   if (!samples[language]) throw new HttpError(409, "Record a sample of your voice first.");
-  return Response.json(voiceEngine.speak(text, language), { status: 202 });
+  return Response.json(voiceEngine.speak(language === "ar" ? toSpokenArabic(text) : text, language), { status: 202 });
 });
