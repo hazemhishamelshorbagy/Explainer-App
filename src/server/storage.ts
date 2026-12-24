@@ -153,7 +153,7 @@ export function createDiskStorage(root: string): Storage {
 
     voiceSamplePath: (language) => path.join(root, "voice", `sample-${language}.wav`),
 
-    voiceDir: () => path.join(root, "voice"),
+    voiceDir: () => path.join(/* turbopackIgnore: true */ root, "voice"),
 
     renderPath(projectId, file) {
       if (!renderFilePattern.test(file)) throw new Error("Invalid video file name");

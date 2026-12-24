@@ -19,7 +19,7 @@ export interface EngineCommand {
 
 function installedEngine(): EngineCommand {
   const python = process.platform === "win32" ? ["Scripts", "python.exe"] : ["bin", "python"];
-  return { command: path.join(storage.voiceDir(), "engine", ...python), args: ["-u", script] };
+  return { command: path.join(/* turbopackIgnore: true */ storage.voiceDir(), "engine", ...python), args: ["-u", script] };
 }
 
 type Message =
