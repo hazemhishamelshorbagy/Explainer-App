@@ -85,9 +85,23 @@ describe("voice engine", () => {
     expect(engine.get(id)?.status).toBe("cancelled");
   });
 
+  it("cancelling one language leaves the other alone", async () => {
+    const arabic = create().speak("hang", "ar");
+    const english = engine.speak("hang", "en");
+    await vi.waitFor(() => expect([arabic, english].map(({ id }) => engine.get(id)?.total)).toEqual([2, 2]));
+    engine.cancel(arabic.id);
+    expect(engine.get(arabic.id)?.status).toBe("cancelled");
+    expect(engine.get(english.id)?.status).toBe("working");
+  });
+
+  it("counts an unfinished setup as not installed", async () => {
+    engine = new VoiceEngine(() => ({ command: process.execPath, args: [], lastFile: path.join(folder, "missing") }));
+    expect(await engine.isInstalled("ar")).toBe(false);
+  });
+
   it("reports an engine that can't start", async () => {
     engine = new VoiceEngine(() => ({ command: path.join(folder, "missing"), args: [] }));
-    expect(await engine.isInstalled()).toBe(false);
+    expect(await engine.isInstalled("en")).toBe(false);
     const { id } = engine.speak("hi", "en");
     await finished(id);
     expect(engine.get(id)?.status).toBe("failed");

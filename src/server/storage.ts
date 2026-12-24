@@ -2,7 +2,14 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { BUILTIN_SOUNDS } from "@/core/sounds";
 import type { VoiceLanguage } from "@/core/cloned-voice";
-import { audioFileSchema, idSchema, imageFileSchema, projectSchema, soundFileSchema, type Project } from "@/core/project";
+import {
+  audioFileSchema,
+  idSchema,
+  imageFileSchema,
+  projectSchema,
+  soundFileSchema,
+  type Project,
+} from "@/core/project";
 
 /**
  * Everything the app saves goes through this interface. Moving to a server
@@ -88,9 +95,7 @@ export function createDiskStorage(root: string): Storage {
           }),
         ),
       );
-      return loaded
-        .filter((project) => project !== null)
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      return loaded.filter((project) => project !== null).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     },
 
     async saveProject(project) {
@@ -151,7 +156,10 @@ export function createDiskStorage(root: string): Storage {
       );
     },
 
-    voiceSamplePath: (language) => path.join(root, "voice", `sample-${language}.wav`),
+    // "sample-ar" held readings of another text. Keep the fixed start of the name: without it,
+    // the build takes every file in this folder for a match, gigabytes of models included.
+    voiceSamplePath: (language) =>
+      path.join(/* turbopackIgnore: true */ root, "voice", `sample-${language === "ar" ? "egyptian" : language}.wav`),
 
     voiceDir: () => path.join(/* turbopackIgnore: true */ root, "voice"),
 

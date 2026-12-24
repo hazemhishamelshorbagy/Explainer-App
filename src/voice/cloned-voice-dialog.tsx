@@ -49,7 +49,21 @@ export function ClonedVoiceDialog({
 
   return (
     <Dialog title="My cloned voice" onClose={onClose} className="max-w-xl">
-      {status && !status.installed && (
+      {status && (
+        <div role="group" aria-label="Language" className="mb-4 flex gap-2">
+          {(Object.keys(VOICE_LANGUAGES) as VoiceLanguage[]).map((id) => (
+            <Button
+              key={id}
+              variant={id === selected ? "primary" : "secondary"}
+              aria-pressed={id === selected}
+              onClick={() => setSelected(id)}
+            >
+              {VOICE_LANGUAGES[id].name}
+            </Button>
+          ))}
+        </div>
+      )}
+      {status && !status.installed[selected] && (
         <div className="space-y-3 text-sm">
           <p>
             Your voice is copied on this computer, for free. Nothing you record is uploaded. Install the engine once, in
@@ -57,27 +71,16 @@ export function ClonedVoiceDialog({
           </p>
           <pre className="overflow-x-auto rounded-lg bg-foreground px-4 py-3 text-white">npm run voice:setup</pre>
           <p className="text-muted">
-            It downloads over 6 GB, so use a good connection. Come back here when it says Done.
+            It downloads several GB, so use a good connection. If you ran it before, run it again: it only adds what is
+            missing. Come back here when it says Done.
           </p>
           <Button variant="primary" onClick={() => void load()}>
             Check again
           </Button>
         </div>
       )}
-      {status?.installed && (
+      {status?.installed[selected] && (
         <div className="space-y-4">
-          <div role="group" aria-label="Language" className="flex gap-2">
-            {(Object.keys(VOICE_LANGUAGES) as VoiceLanguage[]).map((id) => (
-              <Button
-                key={id}
-                variant={id === selected ? "primary" : "secondary"}
-                aria-pressed={id === selected}
-                onClick={() => setSelected(id)}
-              >
-                {VOICE_LANGUAGES[id].name}
-              </Button>
-            ))}
-          </div>
           <p className="text-sm">
             {status.samples[selected]
               ? "This is the recording your voice is copied from. Recording again replaces it."

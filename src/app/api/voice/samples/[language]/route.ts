@@ -1,4 +1,4 @@
-import { MIN_SAMPLE_SECONDS, voiceLanguageSchema } from "@/core/cloned-voice";
+import { VOICE_LANGUAGES, voiceLanguageSchema } from "@/core/cloned-voice";
 import { wavDurationMs } from "@/core/wav";
 import { fileResponse, HttpError, route } from "@/server/http";
 import { storage } from "@/server/storage";
@@ -20,8 +20,9 @@ export const PUT = route<Context>(async (request, context) => {
   const bytes = await request.arrayBuffer();
   const durationMs = wavDurationMs(bytes);
   if (durationMs === null) throw new HttpError(400, "This isn't a WAV recording.");
-  if (durationMs < MIN_SAMPLE_SECONDS * 1000)
-    throw new HttpError(400, `That was too short. Read the whole text, at least ${MIN_SAMPLE_SECONDS} seconds.`);
+  const { minSeconds } = VOICE_LANGUAGES[language];
+  if (durationMs < minSeconds * 1000)
+    throw new HttpError(400, `That was too short. Read the whole text, at least ${minSeconds} seconds.`);
   await storage.saveVoiceSample(language, new Uint8Array(bytes));
   return Response.json(await getVoiceStatus());
 });

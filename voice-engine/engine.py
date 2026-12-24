@@ -1,11 +1,13 @@
 """Speaks text in a cloned voice. The app starts this and talks to it in JSON lines.
 
-In:   {"id": "1", "text": "Hello.", "language": "en", "sample": "me.wav", "output": "speech.wav"}
+In:   {"id": "1", "text": "Hello.", "language": "en", "sample": "me.wav",
+       "sampleText": "What I say in me.wav.", "output": "speech.wav"}
 Out:  {"id": "1", "type": "progress", "done": 0, "total": 2}
       {"id": "1", "type": "done"}   or   {"id": "1", "type": "error", "message": "..."}
 
 It stops when its input closes, so it never outlives the app.
-Run `python engine.py --download` to fetch the models ahead of time.
+Each language has its own Python, because the two models need different libraries.
+Run `python engine.py --download en` (or ar) to fetch a model ahead of time.
 """
 
 import json
@@ -14,10 +16,10 @@ import re
 import sys
 import tempfile
 import wave
-from functools import partial
 
-EGYPTIAN_MODEL = "NAMAA-Space/NAMAA-Egyptian-TTS"
-EGYPTIAN_VERSION = "bee585b6bc3a3180e257f57d5fd84fa14c31db83"
+# Where the Egyptian model comes from, at fixed versions.
+VOICETUT = {"repo_id": "mohammedaly22/VoiceTut-TTS", "revision": "b36bdf4416864d84f47ca77ce3decf34f6ab16cc"}
+OMNIVOICE = {"repo_id": "k2-fsa/OmniVoice", "revision": "3fc979d1cd72492cd679c5ac2611e0d7ac047ba1"}
 PAUSE_SECONDS = 0.25
 # The model loses its way in long passages, so they are spoken in parts.
 MAX_PART_CHARACTERS = 220
@@ -58,29 +60,6 @@ def pick_device():
     return "cpu"
 
 
-def load_model(language, device):
-    if language == "ar":
-        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-        from huggingface_hub import hf_hub_download, snapshot_download
-
-        # The original speaks Arabic with a formal or Levantine accent, so the part that
-        # decides the pronunciation comes from a version trained on Egyptian speech.
-        shared = snapshot_download(
-            "ResembleAI/chatterbox",
-            allow_patterns=["ve.pt", "s3gen.pt", "grapheme_mtl_merged_expanded_v1.json", "conds.pt", "Cangjie5_TC.json"],
-        )
-        egyptian = hf_hub_download(EGYPTIAN_MODEL, "t3_mtl23ls_v2.safetensors", revision=EGYPTIAN_VERSION)
-        model = ChatterboxMultilingualTTS.from_local(shared, device, t3_model=egyptian)
-        if device == "cpu":
-            # 6 passes instead of 10 sound nearly the same and save about a fifth of the time.
-            model.s3gen.inference = partial(model.s3gen.inference, n_cfm_timesteps=6)
-        return model
-    from chatterbox.tts_turbo import ChatterboxTurboTTS
-
-    # Nano is the small version, made to run without a graphics card.
-    return ChatterboxTurboTTS.from_pretrained(device=device, nano=device == "cpu")
-
-
 def write_wav(target, samples, rate):
     import numpy as np
 
@@ -91,13 +70,16 @@ def write_wav(target, samples, rate):
         file.writeframes((np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes())
 
 
-class Engine:
-    def __init__(self):
-        self.device = pick_device()
-        self.language = None
-        self.model = None
+class English:
+    """Chatterbox. Nano is its small version, made to run without a graphics card."""
 
-    def use_sample(self, path):
+    def __init__(self, device):
+        from chatterbox.tts_turbo import ChatterboxTurboTTS
+
+        self.model = ChatterboxTurboTTS.from_pretrained(device=device, nano=device == "cpu")
+        self.rate = self.model.sr
+
+    def use_sample(self, path, _text):
         import librosa
 
         # The model listens to the first seconds only, so silence there is wasted.
@@ -111,7 +93,56 @@ class Engine:
         finally:
             os.remove(trimmed)
 
-    def speak(self, text, language, sample, output, on_progress):
+    def say(self, text):
+        return self.model.generate(text).squeeze(0).cpu().numpy()
+
+
+class Egyptian:
+    """VoiceTut, an OmniVoice model trained on Egyptian speech."""
+
+    folder = os.path.join(sys.prefix, "model")
+
+    @classmethod
+    def download(cls):
+        from huggingface_hub import snapshot_download
+
+        # VoiceTut ships without the part that turns codes into sound. The app looks
+        # for that part to know the setup finished, so it comes last.
+        snapshot_download(**VOICETUT, local_dir=cls.folder, allow_patterns=["*.json", "*.jinja", "model.safetensors"])
+        snapshot_download(**OMNIVOICE, local_dir=cls.folder, allow_patterns=["audio_tokenizer/*"])
+
+    def __init__(self, device):
+        import torch
+        from omnivoice import OmniVoice
+
+        on_card = device == "cuda"
+        self.model = OmniVoice.from_pretrained(
+            self.folder, device_map=device, dtype=torch.float16 if on_card else torch.float32
+        )
+        self.rate = self.model.sampling_rate
+        # Half the steps were as accurate in our tests, and take half the time.
+        self.steps = 32 if on_card else 16
+        self.sample = None
+
+    def use_sample(self, path, text):
+        self.sample = self.model.create_voice_clone_prompt(ref_audio=path, ref_text=text)
+
+    def say(self, text):
+        return self.model.generate(
+            text=text, language="arz", voice_clone_prompt=self.sample, num_step=self.steps
+        )[0]
+
+
+VOICES = {"en": English, "ar": Egyptian}
+
+
+class Engine:
+    def __init__(self):
+        self.device = pick_device()
+        self.language = None
+        self.voice = None
+
+    def speak(self, text, language, sample, sample_text, output, on_progress):
         import numpy as np
 
         parts = split_text(text)
@@ -119,17 +150,15 @@ class Engine:
             raise ValueError("There is nothing to say.")
         on_progress(0, len(parts))
         if self.language != language:
-            self.model = None  # frees the memory before the next one loads
-            self.model = load_model(language, self.device)
+            self.voice = VOICES[language](self.device)
             self.language = language
-        self.use_sample(sample)
-        options = {"language_id": language} if language == "ar" else {}
-        rate = self.model.sr
+        self.voice.use_sample(sample, sample_text)
+        rate = self.voice.rate
         audio = []
         for index, part in enumerate(parts):
             if index:
                 audio.append(np.zeros(int(rate * PAUSE_SECONDS), dtype=np.float32))
-            audio.append(self.model.generate(part, **options).squeeze(0).cpu().numpy())
+            audio.append(self.voice.say(part))
             on_progress(index + 1, len(parts))
         write_wav(output, np.concatenate(audio), rate)
 
@@ -142,8 +171,10 @@ def main():
     if "--download" in sys.argv:
         device = pick_device()
         print("Your voice will run on the " + ("graphics card." if device == "cuda" else "processor."), file=sys.stderr)
-        for language in ("en", "ar"):
-            load_model(language, device)
+        if sys.argv[-1] == "ar":
+            Egyptian.download()
+        # Loading it once shows that it works. The English model also downloads itself this way.
+        VOICES[sys.argv[-1]](device)
         return
 
     engine = None
@@ -156,6 +187,7 @@ def main():
                 request["text"],
                 request["language"],
                 request["sample"],
+                request["sampleText"],
                 request["output"],
                 lambda done, total: send(type="progress", done=done, total=total),
             )

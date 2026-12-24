@@ -63,7 +63,8 @@ function ClonedVoiceControl({ sceneId, narration, disabled, onAudio, onError }: 
     setIsStarting(true);
     try {
       const { installed, samples } = await api.getVoiceStatus();
-      if (!installed || !samples[detectLanguage(text)]) return setDialog("speak");
+      const language = detectLanguage(text);
+      if (!installed[language] || !samples[language]) return setDialog("speak");
       const audio = await speak(sceneId, text);
       if (audio) await onAudio(audio);
     } catch (error) {

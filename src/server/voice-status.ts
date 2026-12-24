@@ -3,10 +3,11 @@ import { storage } from "./storage";
 import { voiceEngine } from "./voice-engine";
 
 export async function getVoiceStatus(): Promise<VoiceStatus> {
-  const [installed, en, ar] = await Promise.all([
-    voiceEngine.isInstalled(),
+  const [installedEn, installedAr, en, ar] = await Promise.all([
+    voiceEngine.isInstalled("en"),
+    voiceEngine.isInstalled("ar"),
     storage.hasVoiceSample("en"),
     storage.hasVoiceSample("ar"),
   ]);
-  return { installed, samples: { en, ar } };
+  return { installed: { en: installedEn, ar: installedAr }, samples: { en, ar } };
 }

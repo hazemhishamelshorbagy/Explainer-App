@@ -1,0 +1,10 @@
+# What OmniVoice needs to speak, without its training and demo tools.
+# The same PyTorch as requirements.txt, so it is downloaded and stored once.
+numpy>=1.24,<3
+librosa==0.11.0
+soundfile>=0.13
+pydub>=0.25
+torch==2.6.0
+torchaudio==2.6.0
+transformers==5.27.1
+accelerate>=1.0

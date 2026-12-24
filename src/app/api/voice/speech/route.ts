@@ -12,7 +12,7 @@ export const POST = route(async (request) => {
   if (text.length > MAX_SPEECH_CHARACTERS)
     throw new HttpError(400, "This text is too long for one scene. Split it into more scenes.");
   const { installed, samples } = await getVoiceStatus();
-  if (!installed) throw new HttpError(409, "The voice engine isn't installed yet.");
+  if (!installed[language]) throw new HttpError(409, "The voice engine isn't installed yet. Run npm run voice:setup.");
   if (!samples[language]) throw new HttpError(409, "Record a sample of your voice first.");
   return Response.json(voiceEngine.speak(language === "ar" ? toSpokenArabic(text) : text, language), { status: 202 });
 });

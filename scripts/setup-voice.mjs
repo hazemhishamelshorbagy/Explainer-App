@@ -6,11 +6,17 @@ import path from "node:path";
 const CHATTERBOX = "https://github.com/resemble-ai/chatterbox/archive/ab55923c27757c90cfcc407baa57dc25a7d25217.zip";
 
 const root = path.join(import.meta.dirname, "..");
-const environment = path.join(root, "data", "voice", "engine");
-const python = path.join(
-  environment,
-  ...(process.platform === "win32" ? ["Scripts", "python.exe"] : ["bin", "python"]),
-);
+/** Each language has its own Python, because the two models need different libraries. */
+const engines = [
+  { name: "English", language: "en", folder: "engine", requirements: "requirements.txt", source: CHATTERBOX },
+  {
+    name: "Egyptian Arabic",
+    language: "ar",
+    folder: "egyptian",
+    requirements: "requirements-egyptian.txt",
+    source: "omnivoice==0.2.1",
+  },
+];
 
 const works = (command, args) => spawnSync(command, args, { stdio: "ignore" }).status === 0;
 
@@ -35,17 +41,26 @@ if (!works("uv", ["--version"])) {
 }
 
 const hasNvidia = works("nvidia-smi", []);
-console.log("1/3 Preparing Python");
-if (!works(python, ["--version"])) run("uv", ["venv", environment, "--python", "3.11"]);
-console.log(`2/3 Installing the engine${hasNvidia ? " for your NVIDIA graphics card" : ""}`);
-const install = ["pip", "install", "--python", python];
-run("uv", [
-  ...install,
-  ...(hasNvidia ? ["--torch-backend", "cu124"] : []),
-  "-r",
-  path.join(root, "voice-engine", "requirements.txt"),
-]);
-run("uv", [...install, "--no-deps", CHATTERBOX]);
-console.log("3/3 Downloading the voice models. This is the long part.");
-run(python, [path.join(root, "voice-engine", "engine.py"), "--download"]);
+if (hasNvidia) console.log("Setting up for your NVIDIA graphics card.");
+for (const { name, language, folder, requirements, source } of engines) {
+  const environment = path.join(root, "data", "voice", folder);
+  const python = path.join(
+    environment,
+    ...(process.platform === "win32" ? ["Scripts", "python.exe"] : ["bin", "python"]),
+  );
+  const install = ["pip", "install", "--python", python];
+
+  console.log(`\n${name}, 1/3: preparing Python`);
+  if (!works(python, ["--version"])) run("uv", ["venv", environment, "--python", "3.11"]);
+  console.log(`${name}, 2/3: installing the engine`);
+  run("uv", [
+    ...install,
+    ...(hasNvidia ? ["--torch-backend", "cu124"] : []),
+    "-r",
+    path.join(root, "voice-engine", requirements),
+  ]);
+  run("uv", [...install, "--no-deps", source]);
+  console.log(`${name}, 3/3: downloading the voice model. This is the long part.`);
+  run(python, [path.join(root, "voice-engine", "engine.py"), "--download", language]);
+}
 console.log("\nDone. In the app, open a scene and choose My cloned voice.");
