@@ -43,6 +43,32 @@ The first render downloads a small browser that draws the frames, so it needs in
 
 ## Make a video
 
+```mermaid
+flowchart TD
+    start["New video"] --> scenes["Split the idea into scenes"]
+
+    subgraph each["For every scene"]
+        script["Write what you'll say"] --> look["Pick a look"]
+        look --> edit["Edit on the video:<br/>text, images, 3D objects"]
+        edit --> voice{"Whose voice?"}
+        voice -->|You record| mic["Record voice"]
+        voice -->|You have a file| file["Add audio file"]
+        voice -->|"Optional, uses AI"| clone["My cloned voice"]
+        mic --> timed["The scene lasts as long as the voice"]
+        file --> timed
+        clone --> timed
+    end
+
+    scenes --> script
+    timed --> mood["Theme, transitions, music"]
+    mood --> preview["Play the whole video"]
+    preview --> good{"Happy with it?"}
+    good -->|"No, fix that scene"| script
+    good -->|Yes| render["Render one or more sizes"]
+    render --> mp4["Download the MP4"]
+    mp4 --> post["Post it yourself:<br/>LinkedIn, Facebook, Instagram"]
+```
+
 1. **New video.** Start from a template or an empty video.
 2. **Write the script.** Split it into scenes. For each one, write what you'll say. The caption follows the script until you change it.
 3. **Pick a look** for each scene, then change it on the video itself. Add your own text, images, shapes, icons, sound effects and 3D objects.

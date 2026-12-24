@@ -2,7 +2,39 @@
 
 # اعمل فيديو كامل لوحدك، من غير AI
 
-البرنامج شغال كله على جهازك. مفيش أي خطوة هنا محتاجة Claude أو أي AI، فلو الـ limit خلص تقدر تكمّل عادي.
+البرنامج شغال كله على جهازك. مفيش أي خطوة أساسية محتاجة Claude أو أي AI. الصوت المقلّد بس هو اللي AI، وهو اختياري. فلو الـ limit خلص تقدر تكمّل عادي.
+
+## الرحلة كلها في رسمة
+
+<div dir="ltr">
+
+```mermaid
+flowchart TD
+    start["فيديو جديد"] --> scenes["قسّم الفكرة لمشاهد"]
+
+    subgraph each["في كل مشهد"]
+        script["اكتب الكلام"] --> look["اختار شكل المشهد"]
+        look --> edit["عدّل على الفيديو نفسه"]
+        edit --> voice{"الصوت منين؟"}
+        voice -->|هتسجّل| mic["Record voice"]
+        voice -->|عندك ملف| file["Add audio file"]
+        voice -->|"اختياري، بالذكاء الاصطناعي"| clone["My cloned voice"]
+        mic --> timed["المشهد بياخد طول الصوت"]
+        file --> timed
+        clone --> timed
+    end
+
+    scenes --> script
+    timed --> mood["الألوان والانتقالات والموسيقى"]
+    mood --> preview["شغّل الفيديو كله"]
+    preview --> good{"عاجبك؟"}
+    good -->|"لأ، ارجع للمشهد ده"| script
+    good -->|أيوه| render["Render"]
+    render --> mp4["Download MP4"]
+    mp4 --> post["ارفعه بنفسك"]
+```
+
+</div>
 
 ## ١. شغّل البرنامج
 
