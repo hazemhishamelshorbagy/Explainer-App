@@ -19,7 +19,7 @@ The first render downloads a small browser that draws the frames, so it needs in
 
 1. **New video.** Start from a template or an empty video.
 2. **Write the script.** Split it into scenes. For each one, write what you'll say. The caption follows the script until you change it.
-3. **Pick a look.** Choose a look for each scene and fill in its fields. The preview updates as you type.
+3. **Pick a look.** Choose a look for each scene. Click any text on the video to change it, or drag it to move it. Add your own text and images on top.
 4. **Record your voice.** Record each scene separately, or add an audio file. The scene lasts exactly as long as your voice.
 5. **Preview and fix.** Switch between sizes, play from any scene, drag scenes to reorder them, and re-record only the scene that needs it.
 6. **Render and upload.** Choose one or more sizes, then download the MP4s.
@@ -33,6 +33,7 @@ The first render downloads a small browser that draws the frames, so it needs in
 | Code typing | Code appears as if typed, then one line lights up |
 | Right vs wrong | The mistake first, then the better way |
 | Big title | One bold sentence |
+| Blank canvas | Just a background for your own text and images |
 
 In the 3D city, start each scene where the last one ended and the cuts look like one continuous camera move.
 
@@ -51,6 +52,7 @@ Create one file in `src/scenes`. It appears in the editor by itself, with a form
 
 ```tsx
 import { defineScene } from "@/scene-kit/define-scene";
+import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { Stage, useEnter, useStage } from "@/scene-kit/stage";
 
@@ -59,7 +61,10 @@ function Quote({ text }: { text: string }) {
   const enter = useEnter(); // animates from 0 to 1
   return (
     <Stage>
-      <p style={{ fontSize: 80 * unit, opacity: enter }}>{text}</p>
+      {/* `item` is the field name. It makes the text clickable on the video. */}
+      <EditableText item="text" style={{ fontSize: 80 * unit, opacity: enter }}>
+        {text}
+      </EditableText>
     </Stage>
   );
 }
@@ -76,7 +81,7 @@ export default defineScene({
 
 ## Your files
 
-Projects, recordings and rendered videos live in `data/`. Git ignores that folder, so back it up yourself.
+Projects, recordings, images and rendered videos live in `data/`. Git ignores that folder, so back it up yourself.
 
 ## Commands
 
@@ -92,6 +97,7 @@ Set `REMOTION_BROWSER_EXECUTABLE` to use a Chrome Headless Shell you already hav
 
 ## More
 
+- [Guide](docs/GUIDE.md): make a full video on your own and add assets, in Egyptian Arabic
 - [Architecture](docs/ARCHITECTURE.md): how the parts fit together and where to extend them
 - [Learning notes](docs/LEARNING.md): the ideas behind each part, in Egyptian Arabic
 

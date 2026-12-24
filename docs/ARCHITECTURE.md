@@ -56,6 +56,8 @@ Every frame has to depend only on its frame number. Inside scenes, use `useCurre
 
 **A look:** add a file to `src/scenes`. `require.context` in `src/scene-kit/registry.ts` finds it, the editor builds its form from `fields`, and TypeScript derives the component's props from the same fields. Never change a look's `id` once projects use it. Stored values that no longer fit a field fall back to its default, so old projects still open.
 
+**Text you can click on the video:** wrap it in `EditableText` with the field's name. Position, size and color changes are stored in the scene's `styles`, apart from the text, and applied with the CSS `translate` and `scale` properties so they add to the look's own animation.
+
 **A size:** add an entry to `src/core/formats.ts`. Scenes read their space from `useStage()`, so they adapt by themselves.
 
 **A voice:** add a `VoiceProvider` to `src/voice` and list it in `src/voice/index.ts`. It only has to call `onAudio` with a sound the browser can play. Converting, measuring, saving and syncing are shared. A local voice-cloning provider would send `narration` to a local model and pass the result to `onAudio`.
@@ -67,6 +69,10 @@ Every frame has to depend only on its frame number. Inside scenes, use `useCurre
 ## Decisions
 
 **Audio is always converted to WAV.** Browser recordings (WebM) don't store their length, and the scene length depends on it. WAV makes the length exact and seeking reliable. The server reads the length from the file instead of trusting the browser.
+
+**The editor loads its own project.** It doesn't get it from the page, because the browser remembers pages for its Back button. An editor opened from an old copy would save old scenes over new ones. Pages also wait for saves still in progress before reading (`src/components/pending-saves.ts`).
+
+**Images are checked by content.** The server looks at the bytes, not the file name, and serves images with a policy that stops scripts inside an SVG.
 
 **Renders run one at a time.** One render already uses most of the CPU. Jobs are kept in memory, so restarting the app forgets the list, but finished videos stay in `data/`.
 
