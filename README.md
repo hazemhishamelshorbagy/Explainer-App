@@ -1,14 +1,40 @@
 # Explainer Studio
 
-Make narrated, animated technical explainer videos for LinkedIn, Facebook and Instagram, on your own computer. Write a script, pick a look for each scene, record your voice, preview, and render an MP4. No accounts, no paid services, no AI required. If you want, a free local model can read scripts in your own cloned voice.
+Make narrated, animated technical explainer videos for LinkedIn, Facebook and Instagram, on your own computer. Write a script, pick a look for each scene, record your voice, preview, and render an MP4.
+
+No accounts, no paid services, and no AI needed to make a full video.
+
+![The editor: scenes on the left, the video with its timeline in the middle, and the scene's script and voice on the right](docs/images/editor.png)
+
+## What you can do
+
+- **Edit on the video.** Click text and type. Drag, resize and rotate anything, with guides that help you center it.
+- **Style it.** Fonts with Arabic support, colors, text boxes, and animations for coming in and going out.
+- **Work in 3D.** Move the camera through a small city, and add, move, recolor or delete its objects.
+- **Time it.** Every item has a bar on the timeline. Drag it to decide when the item shows.
+- **Add sound.** Your voice, built-in effects, and music that gets quieter while you talk.
+- **Set the mood.** Five color themes, and transitions between scenes.
+- **Export for each platform.** Four sizes from the same project.
 
 ## Run it
 
-You need [Node.js 22 or newer](https://nodejs.org).
+You need [Node.js 22 or newer](https://nodejs.org) and [Git](https://git-scm.com).
 
 ```bash
-npm install      # first time only
-npm run dev      # then open http://localhost:3000
+git clone https://github.com/hazemhishamelshorbagy/Explainer-App.git
+cd Explainer-App
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+To get a newer version later, stop the app with Ctrl+C and run:
+
+```bash
+git pull
+npm install
+npm run dev
 ```
 
 `npm run studio` builds an optimized version and starts it. The editor feels faster that way.
@@ -19,7 +45,7 @@ The first render downloads a small browser that draws the frames, so it needs in
 
 1. **New video.** Start from a template or an empty video.
 2. **Write the script.** Split it into scenes. For each one, write what you'll say. The caption follows the script until you change it.
-3. **Pick a look.** Choose a look for each scene. Click any text on the video and type, drag anything to move it, and pull a corner to resize it. 3D objects work the same way. Add text, images, shapes, icons and sound effects, and drag their bars on the timeline to decide when they show.
+3. **Pick a look** for each scene, then change it on the video itself. Add your own text, images, shapes, icons, sound effects and 3D objects.
 4. **Record your voice.** Record each scene separately, add an audio file, or use your [cloned voice](#your-cloned-voice). The scene lasts exactly as long as your voice.
 5. **Set the mood.** Pick a color theme, transitions between scenes, and background music that gets quieter while you talk.
 6. **Preview and fix.** Switch between sizes, play from any scene, drag scenes to reorder them, and re-record only the scene that needs it.
@@ -27,7 +53,7 @@ The first render downloads a small browser that draws the frames, so it needs in
 
 ## Your cloned voice
 
-Optional. [Chatterbox](https://github.com/resemble-ai/chatterbox), a free open-source model, reads each scene's text in your voice, in English or Arabic. It runs on your computer, and your recordings are not uploaded.
+Optional, and the only part that uses AI. [Chatterbox](https://github.com/resemble-ai/chatterbox), a free open-source model, reads each scene's text in your voice, in English or Arabic. It runs on your computer, and your recordings are not uploaded.
 
 1. Install [uv](https://docs.astral.sh/uv/). On Windows: `winget install --id=astral-sh.uv -e`, then open a new terminal.
 2. Run `npm run voice:setup` once. The voice models alone are about 6 GB. If it stops, run it again.
@@ -35,6 +61,16 @@ Optional. [Chatterbox](https://github.com/resemble-ai/chatterbox), a free open-s
 4. From then on, **My cloned voice** speaks the scene. Press it again for another take.
 
 It works without a graphics card, slowly: on a 4-core machine, 10 seconds of speech took about 30 seconds in English and 60 in Arabic. Arabic needed about 8 GB of memory. An NVIDIA card is used when there is one. The model marks its audio with an inaudible watermark that says it was generated.
+
+## Keyboard shortcuts
+
+| Keys | What they do |
+| --- | --- |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| Ctrl+D | Duplicate a text, image, shape or icon you added |
+| Delete | Remove the selected item |
+| Escape | Stop editing the item |
+| Alt while dragging | Move freely, without snapping to the center |
 
 ## Looks
 
@@ -101,11 +137,27 @@ Projects, recordings, images, sounds and rendered videos live in `data/`. Git ig
 | --- | --- |
 | `npm run dev` | Start while developing |
 | `npm run studio` | Build and start the optimized version |
+| `npm run voice:setup` | Install the optional cloned voice |
 | `npm test` | Run the tests |
 | `npm run typecheck` | Check the types |
 | `npm run lint` | Check the code style |
 
 Set `REMOTION_BROWSER_EXECUTABLE` to use a Chrome Headless Shell you already have instead of the downloaded one.
+
+## If something goes wrong
+
+| Problem | Fix |
+| --- | --- |
+| `npm run dev` fails after an update | Run `npm install`, then try again |
+| The page doesn't open | Check that `npm run dev` is still running in the terminal |
+| The microphone doesn't work | Allow it from the icon next to the address bar |
+| The first render fails | Check your internet connection. It downloads a browser once |
+| Rendering is slow | 3D scenes take the longest. Render one size, and use **Play** to check your changes |
+| My cloned voice asks to be installed | Run `npm run voice:setup` until it says Done |
+
+## Built with
+
+Next.js, React, TypeScript, Remotion, Three.js, Zustand and Tailwind CSS. The optional cloned voice runs in Python.
 
 ## More
 
