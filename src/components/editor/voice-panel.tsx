@@ -58,6 +58,7 @@ export function VoicePanel({ scene }: { scene: Scene }) {
         {voiceProviders.map(({ id, Control }) => (
           <Control
             key={id}
+            sceneId={scene.id}
             narration={scene.narration}
             disabled={status.kind === "saving"}
             onAudio={(audio) => saveAudio(id, audio)}

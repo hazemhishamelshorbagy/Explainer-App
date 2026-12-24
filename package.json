@@ -9,7 +9,8 @@
     "lint": "eslint",
     "studio": "next build && next start -H localhost",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "voice:setup": "node scripts/setup-voice.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

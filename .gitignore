@@ -42,3 +42,4 @@ next-env.d.ts
 
 # Explainer Studio: your videos, voice recordings and renders stay on this machine
 /data/
+__pycache__/

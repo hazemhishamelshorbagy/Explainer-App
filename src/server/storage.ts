@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { BUILTIN_SOUNDS } from "@/core/sounds";
+import type { VoiceLanguage } from "@/core/cloned-voice";
 import { audioFileSchema, idSchema, imageFileSchema, projectSchema, soundFileSchema, type Project } from "@/core/project";
 
 /**
@@ -24,6 +25,13 @@ export interface Storage {
   listSounds(): Promise<string[]>;
   saveSound(file: string, bytes: Uint8Array): Promise<void>;
   soundPath(file: string): string;
+  /** The recording your cloned voice copies, one per language. */
+  saveVoiceSample(language: VoiceLanguage, bytes: Uint8Array): Promise<void>;
+  deleteVoiceSample(language: VoiceLanguage): Promise<void>;
+  hasVoiceSample(language: VoiceLanguage): Promise<boolean>;
+  voiceSamplePath(language: VoiceLanguage): string;
+  /** Folder of the voice engine, its Python and its working files. */
+  voiceDir(): string;
   /** Local path a finished video is written to. */
   renderPath(projectId: string, file: string): string;
   /** Scratch folder the renderer may overwrite. */
@@ -126,6 +134,26 @@ export function createDiskStorage(root: string): Storage {
 
     soundPath: (file) =>
       builtinFiles.has(file) ? path.join(builtinFolder, file) : path.join(root, "sounds", soundFileSchema.parse(file)),
+
+    async saveVoiceSample(language, bytes) {
+      await fs.mkdir(this.voiceDir(), { recursive: true });
+      await fs.writeFile(this.voiceSamplePath(language), bytes);
+    },
+
+    async deleteVoiceSample(language) {
+      await fs.rm(this.voiceSamplePath(language), { force: true });
+    },
+
+    hasVoiceSample(language) {
+      return fs.access(this.voiceSamplePath(language)).then(
+        () => true,
+        () => false,
+      );
+    },
+
+    voiceSamplePath: (language) => path.join(root, "voice", `sample-${language}.wav`),
+
+    voiceDir: () => path.join(root, "voice"),
 
     renderPath(projectId, file) {
       if (!renderFilePattern.test(file)) throw new Error("Invalid video file name");

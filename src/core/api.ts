@@ -1,3 +1,4 @@
+import type { SpeechJob, VoiceLanguage, VoiceStatus } from "./cloned-voice";
 import type { FormatId } from "./formats";
 import type { Project, VoiceClip } from "./project";
 import type { RenderJob } from "./render-job";
@@ -44,6 +45,17 @@ export const api = {
   listSounds: () => request<{ files: string[] }>("/api/sounds"),
   uploadSound: (sound: File) =>
     request<{ file: string }>(`/api/sounds?name=${encodeURIComponent(sound.name)}`, { method: "POST", body: sound }),
+  voiceSampleUrl: (language: VoiceLanguage) => `/api/voice/samples/${language}`,
+  getVoiceStatus: () => request<VoiceStatus>("/api/voice"),
+  saveVoiceSample: (language: VoiceLanguage, wav: Blob) =>
+    request<VoiceStatus>(api.voiceSampleUrl(language), { method: "PUT", body: wav }),
+  deleteVoiceSample: (language: VoiceLanguage) =>
+    request<VoiceStatus>(api.voiceSampleUrl(language), { method: "DELETE" }),
+  startSpeech: (text: string, language: VoiceLanguage) =>
+    request<SpeechJob>("/api/voice/speech", json("POST", { text, language })),
+  getSpeech: (jobId: string) => request<SpeechJob>(`/api/voice/speech/${jobId}`),
+  cancelSpeech: (jobId: string) => request<SpeechJob>(`/api/voice/speech/${jobId}`, { method: "DELETE" }),
+  speechAudioUrl: (jobId: string) => `/api/voice/speech/${jobId}/audio`,
   listRenders: (projectId: string) => request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`),
   startRenders: (projectId: string, formatIds: FormatId[]) =>
     request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`, json("POST", { formatIds })),
