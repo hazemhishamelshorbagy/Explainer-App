@@ -1,4 +1,5 @@
-import { createScene, type Scene } from "./project";
+import { createScene, type Scene, type SceneSound } from "./project";
+import { BUILTIN_SOUNDS } from "./sounds";
 
 export interface Template {
   id: string;
@@ -10,15 +11,25 @@ export interface Template {
 /** Uses the narration as the caption, which is what most scenes want. */
 const spoken = (narration: string) => ({ narration, caption: narration });
 
+/** One of the app's own sounds. `at` is a share of the scene, so it survives a new recording. */
+function sound(name: (typeof BUILTIN_SOUNDS)[number]["name"], at: number, volume: number): SceneSound {
+  return { ...BUILTIN_SOUNDS.find((sound) => sound.name === name)!, id: crypto.randomUUID(), at, volume };
+}
+
+/** In a city scene the car leaves at 0.1 and arrives at 0.58. */
+const drive = () => [sound("Whoosh", 0.1, 0.25), sound("Ding", 0.58, 0.3)];
+
 export const TEMPLATES: readonly Template[] = [
   {
     id: "tap-to-pay-3d",
     name: "What happens when you tap Pay",
-    description: "A 30-second tour of one 3D city. The camera follows a payment from phone to bank and back.",
+    description:
+      "A 45-second tour of one 3D city, in plain words. A payment meets a guard, a cashier, a bank and a notebook.",
     createScenes: () => [
       createScene("city", {
-        ...spoken("You tap Pay, and two seconds later it's done. What happened in between?"),
+        ...spoken("You tap Pay. About two seconds later, it's done. So what just happened?"),
         seconds: 5.5,
+        sounds: [sound("Click", 0.3, 0.6)],
         values: {
           headline: "What happens when you tap Pay?",
           from: "phone",
@@ -28,10 +39,13 @@ export const TEMPLATES: readonly Template[] = [
         },
       }),
       createScene("city", {
-        ...spoken("First, your request drives to the API gateway. It checks who you are before letting you in."),
-        seconds: 6,
+        ...spoken(
+          "Picture your payment as a little car. First, it stops at a gate, where a guard checks that it's really you. Engineers call this the API gateway.",
+        ),
+        seconds: 9,
+        sounds: drive(),
         values: {
-          headline: "1. The gateway",
+          headline: "1. The guard",
           from: "phone",
           to: "gateway",
           ending: "success",
@@ -39,27 +53,42 @@ export const TEMPLATES: readonly Template[] = [
         },
       }),
       createScene("city", {
-        ...spoken("Next stop, the payment server. It checks the amount and makes sure you never pay twice."),
-        seconds: 6,
+        ...spoken(
+          "Next, it meets the cashier: a computer called the payment server. It reads the price, and makes sure you never pay twice.",
+        ),
+        seconds: 8,
+        sounds: drive(),
         values: {
-          headline: "2. The payment server",
+          headline: "2. The cashier",
           from: "gateway",
           to: "server",
           ending: "success",
-          label: "Not a duplicate",
+          label: "Only one payment",
         },
       }),
       createScene("city", {
-        ...spoken("Then it asks your bank one question: is there enough money? The bank says yes."),
-        seconds: 6,
+        ...spoken(
+          "But the cashier can't see your money. So it asks your bank one question: is there enough? The bank says yes.",
+        ),
+        seconds: 7.5,
+        sounds: drive(),
         values: { headline: "3. The bank", from: "server", to: "bank", ending: "success", label: "Approved" },
       }),
       createScene("city", {
-        ...spoken("The answer drives all the way back to your phone. Four stops, two seconds, one tap."),
+        ...spoken("Now the payment is written down in a notebook that never forgets. That's the database."),
         seconds: 6.5,
+        sounds: drive(),
+        values: { headline: "4. The notebook", from: "bank", to: "database", ending: "success", label: "Saved" },
+      }),
+      createScene("city", {
+        ...spoken(
+          "Then the good news drives back to your phone: paid! A guard, a cashier, a bank and a notebook, all from one tap.",
+        ),
+        seconds: 8.5,
+        sounds: [sound("Whoosh", 0.1, 0.25), sound("Success", 0.58, 0.4)],
         values: {
           headline: "And back to you",
-          from: "bank",
+          from: "database",
           to: "phone",
           shot: "overview",
           ending: "success",

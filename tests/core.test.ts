@@ -16,7 +16,11 @@ describe("timeline", () => {
   });
 
   it("places scenes back to back", () => {
-    const scenes = [createScene("title", { seconds: 2 }), createScene("title", { clip }), createScene("title", { seconds: 1 })];
+    const scenes = [
+      createScene("title", { seconds: 2 }),
+      createScene("title", { clip }),
+      createScene("title", { seconds: 1 }),
+    ];
     expect(buildTimeline(scenes).map(({ from }) => from)).toEqual([0, 60, 132]);
     expect(totalFrames(scenes)).toBe(162);
   });
@@ -83,7 +87,11 @@ describe("scene fields", () => {
 describe("highlighter", () => {
   it("never loses characters", () => {
     for (const line of [`const a = "x"; // note`, "  return `t${1}`", "", "if (n !== 10_000) fn('", "# python"]) {
-      expect(tokenizeLine(line).map(({ text }) => text).join("")).toBe(line);
+      expect(
+        tokenizeLine(line)
+          .map(({ text }) => text)
+          .join(""),
+      ).toBe(line);
     }
   });
 });
@@ -94,7 +102,7 @@ describe("templates", () => {
     expect(projectSchema.safeParse(project).success).toBe(true);
   });
 
-  it("keeps the 3D demo at 30 seconds", () => {
-    expect(totalFrames(TEMPLATES[0].createScenes())).toBe(900);
+  it("keeps the 3D demo at 45 seconds", () => {
+    expect(totalFrames(TEMPLATES[0].createScenes())).toBe(1350);
   });
 });
