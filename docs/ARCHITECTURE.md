@@ -58,6 +58,10 @@ Every frame has to depend only on its frame number. Inside scenes, use `useCurre
 
 **Text you can click on the video:** wrap it in `EditableText` with the field's name. Position, size and color changes are stored in the scene's `styles`, apart from the text, and applied with the CSS `translate` and `scale` properties so they add to the look's own animation.
 
+The preview provides `EditingContext`, which turns the selected text into a place to type. Renders don't provide it, so they never contain anything editable. 3D objects get an invisible `Hotspot` on top, also only in the preview, and `screenToGround` turns a drag into a move on the ground. All city scenes share the styles of 3D objects, because they show the same city.
+
+**Undo** keeps earlier versions of the whole project in memory (`src/components/editor/history.ts`). Every edit has to go through `edit` in the store to be undoable.
+
 **A size:** add an entry to `src/core/formats.ts`. Scenes read their space from `useStage()`, so they adapt by themselves.
 
 **A voice:** add a `VoiceProvider` to `src/voice` and list it in `src/voice/index.ts`. It only has to call `onAudio` with a sound the browser can play. Converting, measuring, saving and syncing are shared. A local voice-cloning provider would send `narration` to a local model and pass the result to `onAudio`.
