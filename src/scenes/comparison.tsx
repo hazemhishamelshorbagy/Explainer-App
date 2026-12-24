@@ -11,7 +11,8 @@ function Side({ title, points, good, startAt }: { title: string; points: string[
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const start = startAt * durationInFrames;
-  const enterAt = (delay: number) => spring({ frame: frame - start - delay, fps, config: { damping: 18, stiffness: 130 } });
+  const enterAt = (delay: number) =>
+    spring({ frame: frame - start - delay, fps, config: { damping: 18, stiffness: 130 } });
   const enter = enterAt(0);
   const Icon = good ? Check : X;
   return (
@@ -25,7 +26,16 @@ function Side({ title, points, good, startAt }: { title: string; points: string[
         transform: `translateY(${(1 - enter) * 80 * unit}px)`,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 22 * unit, fontSize: 52 * unit, fontWeight: 800, lineHeight: 1.1 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 22 * unit,
+          fontSize: 52 * unit,
+          fontWeight: 800,
+          lineHeight: 1.1,
+        }}
+      >
         <span
           style={{
             flex: "none",
@@ -48,7 +58,13 @@ function Side({ title, points, good, startAt }: { title: string; points: string[
             <EditableText
               key={index}
               item={`${good ? "rightPoints" : "wrongPoints"}.${index}`}
-              style={{ fontSize: 38 * unit, fontWeight: 500, lineHeight: 1.3, marginTop: 22 * unit, opacity: enterAt(8 + index * 7) }}
+              style={{
+                fontSize: 38 * unit,
+                fontWeight: 500,
+                lineHeight: 1.3,
+                marginTop: 22 * unit,
+                opacity: enterAt(8 + index * 7),
+              }}
             >
               {point}
             </EditableText>

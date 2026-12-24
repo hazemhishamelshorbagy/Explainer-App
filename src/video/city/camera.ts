@@ -40,6 +40,17 @@ export function applyView(camera: OrthographicCamera, view: CameraView): void {
   camera.updateMatrixWorld();
 }
 
+/** Turns a move on screen (in video pixels) into a move on the ground. */
+export function screenToGround(dx: number, dy: number, { azimuth, zoom }: Pick<CameraView, "azimuth" | "zoom">): Point {
+  const right = dx / zoom;
+  // The ground is seen at an angle, so going "down" the screen covers more of it.
+  const towardCamera = dy / (zoom * Math.sin(ELEVATION));
+  return [
+    right * Math.cos(azimuth) + towardCamera * Math.sin(azimuth),
+    -right * Math.sin(azimuth) + towardCamera * Math.cos(azimuth),
+  ];
+}
+
 /** Screen position of a world point, so crisp HTML labels can sit on 3D objects. */
 export function projectToScreen(view: CameraView, position: readonly [number, number, number]) {
   const camera = new OrthographicCamera();

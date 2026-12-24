@@ -23,7 +23,8 @@ export function tokenizeLine(line: string): Token[] {
   let cursor = 0;
   for (const match of line.matchAll(PATTERN)) {
     if (match.index > cursor) tokens.push({ kind: "plain", text: line.slice(cursor, match.index) });
-    const kind = (Object.entries(match.groups ?? {}).find(([, text]) => text !== undefined)?.[0] ?? "plain") as TokenKind;
+    const kind = (Object.entries(match.groups ?? {}).find(([, text]) => text !== undefined)?.[0] ??
+      "plain") as TokenKind;
     tokens.push({ kind, text: match[0] });
     cursor = match.index + match[0].length;
   }

@@ -42,7 +42,14 @@ function JobRow({ job, onCancel }: { job: RenderJob; onCancel: () => void }) {
           </a>
         )}
       </div>
-      {isActive(job) && <progress className="h-1.5 w-full accent-accent" aria-label={`${format.label} progress`} max={1} value={job.progress} />}
+      {isActive(job) && (
+        <progress
+          className="h-1.5 w-full accent-accent"
+          aria-label={`${format.label} progress`}
+          max={1}
+          value={job.progress}
+        />
+      )}
     </li>
   );
 }
@@ -122,7 +129,9 @@ export function RenderDialog({ onClose }: { onClose: () => void }) {
       </fieldset>
       {silentScenes > 0 && (
         <p className="mt-4 text-sm text-muted">
-          {silentScenes === 1 ? "1 scene has no voice yet and will be silent." : `${silentScenes} scenes have no voice yet and will be silent.`}
+          {silentScenes === 1
+            ? "1 scene has no voice yet and will be silent."
+            : `${silentScenes} scenes have no voice yet and will be silent.`}
         </p>
       )}
       <Button variant="primary" className="mt-4 w-full" onClick={start} disabled={starting || selected.length === 0}>

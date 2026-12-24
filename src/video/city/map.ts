@@ -6,12 +6,12 @@
 export type Point = readonly [x: number, z: number];
 
 export const PLACES = {
-  phone: { name: "Phone", stop: [-16, 8], building: [-16, 3.5], height: 7.4 },
-  gateway: { name: "API gateway", stop: [-5.5, 8], building: [-3, 8], height: 5 },
-  server: { name: "Payment server", stop: [4, -2], building: [-1, -2], height: 5.4 },
-  database: { name: "Database", stop: [4, -14], building: [-0.5, -14], height: 4.8 },
-  bank: { name: "Bank", stop: [16, -2], building: [16, -7], height: 5.8 },
-} as const satisfies Record<string, { name: string; stop: Point; building: Point; height: number }>;
+  phone: { name: "Phone", stop: [-16, 8], building: [-16, 3.5], width: 4, height: 7.4 },
+  gateway: { name: "API gateway", stop: [-5.5, 8], building: [-3, 8], width: 5, height: 5 },
+  server: { name: "Payment server", stop: [4, -2], building: [-1, -2], width: 5.4, height: 5.4 },
+  database: { name: "Database", stop: [4, -14], building: [-0.5, -14], width: 5, height: 4.8 },
+  bank: { name: "Bank", stop: [16, -2], building: [16, -7], width: 8, height: 5.8 },
+} as const satisfies Record<string, { name: string; stop: Point; building: Point; width: number; height: number }>;
 
 export type PlaceId = keyof typeof PLACES;
 

@@ -15,12 +15,18 @@ export const voiceClipSchema = z.object({
 /** e.g. "company-logo-1a2b3c4d.png" in the shared image library. */
 export const imageFileSchema = z.string().regex(/^[a-z0-9-]{1,80}\.(png|jpg|webp|svg)$/);
 
-/** Changes made by hand on the video. Distances are pixels on a 1080-wide frame. */
+/**
+ * Changes made by hand on the video. For 2D items x and y are pixels on a
+ * 1080-wide frame. For 3D objects ("3d.bank") they are steps on the ground.
+ */
 export const itemStyleSchema = z.object({
   x: z.number(),
   y: z.number(),
   scale: z.number().min(0.2).max(5),
   color: z.string().regex(/^#[0-9a-f]{6}$/i).nullable(),
+  /** When it is visible, as shares of the scene, so it survives a new recording. */
+  from: z.number().min(0).max(1).default(0),
+  until: z.number().min(0).max(1).default(1),
 });
 
 /** Something added on top of a look: extra text, or an image from the library. */
@@ -38,7 +44,7 @@ export const sceneSchema = z.object({
   narration: z.string().max(5000),
   caption: z.string().max(5000),
   values: z.record(z.string(), fieldValueSchema),
-  /** Keyed by item: "title", "points.0", "@caption" or "layer.<id>". */
+  /** Keyed by item: "title", "points.0", "@caption", "layer.<id>" or "3d.bank". */
   styles: z.record(z.string(), itemStyleSchema).default({}),
   layers: z.array(layerSchema).max(30).default([]),
   /** Length used until a voice clip exists. After that, the clip decides. */
@@ -58,6 +64,7 @@ export const projectSchema = z.object({
 export type VoiceClip = z.infer<typeof voiceClipSchema>;
 export type FieldValue = z.infer<typeof fieldValueSchema>;
 export type ItemStyle = z.infer<typeof itemStyleSchema>;
+export const DEFAULT_STYLE: ItemStyle = { x: 0, y: 0, scale: 1, color: null, from: 0, until: 1 };
 export type Layer = z.infer<typeof layerSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
 export type Project = z.infer<typeof projectSchema>;

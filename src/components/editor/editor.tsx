@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowLeft, Clapperboard } from "lucide-react";
+import { ArrowLeft, Clapperboard, Redo2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, IconButton } from "@/components/ui";
 import type { Project } from "@/core/project";
 import { formatDuration, totalFrames } from "@/core/timeline";
 import { Inspector } from "./inspector";
@@ -33,6 +33,41 @@ function SaveStatus() {
   );
 }
 
+function UndoButtons() {
+  const undo = useEditor((state) => state.undo);
+  const redo = useEditor((state) => state.redo);
+  const canUndo = useEditor((state) => state.canUndo);
+  const canRedo = useEditor((state) => state.canRedo);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      // Inside a text box, let the browser undo the typing there.
+      if (target.isContentEditable || target.closest("input:not([type=range]), textarea")) return;
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      // `code` is the key's position, so this works on an Arabic layout too.
+      const isRedo = event.code === "KeyY" || (event.code === "KeyZ" && event.shiftKey);
+      if (!isRedo && event.code !== "KeyZ") return;
+      event.preventDefault();
+      if (isRedo) redo();
+      else undo();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [undo, redo]);
+
+  return (
+    <div className="flex">
+      <IconButton label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}>
+        <Undo2 aria-hidden className="size-5" />
+      </IconButton>
+      <IconButton label="Redo (Ctrl+Y)" disabled={!canRedo} onClick={redo}>
+        <Redo2 aria-hidden className="size-5" />
+      </IconButton>
+    </div>
+  );
+}
+
 function Header() {
   const name = useEditor((state) => state.project.name);
   const rename = useEditor((state) => state.rename);
@@ -49,7 +84,10 @@ function Header() {
           if (saved) return;
           // Stay here if the save fails: the header then says why.
           event.preventDefault();
-          void flush().then(() => router.push("/"), () => {});
+          void flush().then(
+            () => router.push("/"),
+            () => {},
+          );
         }}
         className="grid size-9 place-items-center rounded-lg text-muted hover:bg-accent-soft"
         aria-label="All videos"
@@ -63,6 +101,7 @@ function Header() {
         onChange={(event) => rename(event.target.value)}
         className="min-w-0 flex-1 basis-48 rounded-lg px-2 py-1 text-lg font-bold hover:bg-background"
       />
+      <UndoButtons />
       <SaveStatus />
       <p className="text-sm font-semibold tabular-nums" aria-label="Video length">
         {formatDuration(totalFrames(scenes))}
@@ -84,7 +123,11 @@ export function Editor({ project }: { project: Project }) {
       if (store.getState().save.status !== "saved") event.preventDefault();
     };
     // Closing, reloading or switching away: save now instead of after the usual pause.
-    const saveNow = () => void store.getState().flush().catch(() => {});
+    const saveNow = () =>
+      void store
+        .getState()
+        .flush()
+        .catch(() => {});
     window.addEventListener("beforeunload", warn);
     window.addEventListener("pagehide", saveNow);
     document.addEventListener("visibilitychange", saveNow);

@@ -47,14 +47,18 @@ export function ImagePicker({ onPick, onClose }: { onPick: (file: string) => voi
           if (image) void upload(image);
         }}
       />
-      <p className="mt-2 text-sm text-muted">PNG, JPG, WebP or SVG. A PNG or SVG with a transparent background looks best.</p>
+      <p className="mt-2 text-sm text-muted">
+        PNG, JPG, WebP or SVG. A PNG or SVG with a transparent background looks best.
+      </p>
       {error && (
         <p role="alert" className="mt-3 text-sm text-danger">
           {error}
         </p>
       )}
       <h3 className="mt-6 text-sm font-semibold">Your images</h3>
-      {files?.length === 0 && <p className="mt-2 text-sm text-muted">None yet. Images you upload stay here for every video.</p>}
+      {files?.length === 0 && (
+        <p className="mt-2 text-sm text-muted">None yet. Images you upload stay here for every video.</p>
+      )}
       <ul className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
         {files?.map((file) => (
           <li key={file}>

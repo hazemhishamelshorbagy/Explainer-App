@@ -9,7 +9,12 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
 import { Copy, GripVertical, Mic, Plus, Trash2 } from "lucide-react";
@@ -24,7 +29,9 @@ function SceneRow({ scene, index, canDelete }: { scene: Scene; index: number; ca
   const select = useEditor((state) => state.select);
   const duplicate = useEditor((state) => state.duplicateScene);
   const remove = useEditor((state) => state.removeScene);
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: scene.id });
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id: scene.id,
+  });
   const number = index + 1;
 
   return (
@@ -65,7 +72,12 @@ function SceneRow({ scene, index, canDelete }: { scene: Scene; index: number; ca
         <IconButton label={`Duplicate scene ${number}`} className="size-7" onClick={() => duplicate(scene.id)}>
           <Copy aria-hidden className="size-3.5" />
         </IconButton>
-        <IconButton label={`Delete scene ${number}`} className="size-7" disabled={!canDelete} onClick={() => remove(scene.id)}>
+        <IconButton
+          label={`Delete scene ${number}`}
+          className="size-7"
+          disabled={!canDelete}
+          onClick={() => remove(scene.id)}
+        >
           <Trash2 aria-hidden className="size-3.5" />
         </IconButton>
       </div>

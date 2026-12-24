@@ -15,6 +15,8 @@ const ICONS: Partial<Record<string, LucideIcon>> = {
   bank: Landmark,
 };
 
+const ICON_PREFIX = new RegExp(`^\\s*(?:${Object.keys(ICONS).join("|")})\\s*:\\s*`, "i");
+
 /** Reads "bank: Your bank" as an icon name plus a label. */
 function parseStop(line: string) {
   const [first, ...rest] = line.split(":");
@@ -22,12 +24,37 @@ function parseStop(line: string) {
   return icon && rest.length > 0 ? { Icon: icon, label: rest.join(":").trim() } : { Icon: Server, label: line.trim() };
 }
 
-function Stop({ item, line, x, y, size, delay, reached }: { item: string; line: string; x: number; y: number; size: number; delay: number; reached: boolean }) {
+function Stop({
+  item,
+  line,
+  x,
+  y,
+  size,
+  delay,
+  reached,
+}: {
+  item: string;
+  line: string;
+  x: number;
+  y: number;
+  size: number;
+  delay: number;
+  reached: boolean;
+}) {
   const { isWide } = useStage();
   const { Icon, label } = parseStop(line);
   const enter = useEnter(delay);
   return (
-    <div style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, transform: `scale(${enter})` }}>
+    <div
+      style={{
+        position: "absolute",
+        left: x - size / 2,
+        top: y - size / 2,
+        width: size,
+        height: size,
+        transform: `scale(${enter})`,
+      }}
+    >
       <div
         style={{
           width: size,
@@ -51,7 +78,13 @@ function Stop({ item, line, x, y, size, delay, reached }: { item: string; line: 
           // Below the box when horizontal, left of it when vertical.
           ...(isWide
             ? { top: size * 1.08, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap" }
-            : { right: size * 1.14, top: "50%", transform: "translateY(-50%)", width: size * 1.25, textAlign: "right" }),
+            : {
+                right: size * 1.14,
+                top: "50%",
+                transform: "translateY(-50%)",
+                width: size * 1.25,
+                textAlign: "right",
+              }),
         }}
       >
         {label}
@@ -62,7 +95,10 @@ function Stop({ item, line, x, y, size, delay, reached }: { item: string; line: 
 
 function RequestFlow({ stops, request, response }: { stops: string[]; request: string; response: string }) {
   const { unit, content, isWide } = useStage();
-  const lines = stops.map((line, index) => ({ line, item: `stops.${index}` })).filter(({ line }) => line.trim()).slice(0, 5);
+  const lines = stops
+    .map((line, index) => ({ line, item: `stops.${index}` }))
+    .filter(({ line }) => line.trim())
+    .slice(0, 5);
   const there = useProgress(0.18, 0.52);
   const back = useProgress(0.62, 0.9);
   const returning = back > 0;
@@ -83,8 +119,20 @@ function RequestFlow({ stops, request, response }: { stops: string[]; request: s
 
   return (
     <Stage background={palette.sky} style={{ display: "block" }}>
-      <svg width={content.width} height={content.height} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-        <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke={palette.white} strokeWidth={14 * unit} strokeLinecap="round" />
+      <svg
+        width={content.width}
+        height={content.height}
+        style={{ position: "absolute", inset: 0, overflow: "visible" }}
+      >
+        <line
+          x1={start.x}
+          y1={start.y}
+          x2={end.x}
+          y2={end.y}
+          stroke={palette.white}
+          strokeWidth={14 * unit}
+          strokeLinecap="round"
+        />
         <line
           x1={start.x}
           y1={start.y}
@@ -97,7 +145,17 @@ function RequestFlow({ stops, request, response }: { stops: string[]; request: s
       </svg>
       {lines.map(({ line, item }, index) => {
         const share = lines.length === 1 ? 0 : index / (lines.length - 1);
-        return <Stop key={item} item={item} line={line} {...pointAt(share)} size={size} delay={index * 5} reached={there > 0 && there >= share - 0.02} />;
+        return (
+          <Stop
+            key={item}
+            item={item}
+            line={line}
+            {...pointAt(share)}
+            size={size}
+            delay={index * 5}
+            reached={there > 0 && there >= share - 0.02}
+          />
+        );
       })}
       <EditableText
         item={returning ? "response" : "request"}
@@ -107,9 +165,7 @@ function RequestFlow({ stops, request, response }: { stops: string[]; request: s
           top: packet.y,
           opacity: packetVisible,
           // Beside the line when vertical, above it when horizontal.
-          transform: isWide
-            ? `translate(-50%, calc(-100% - ${size * 0.62}px))`
-            : `translate(${size * 0.66}px, -50%)`,
+          transform: isWide ? `translate(-50%, calc(-100% - ${size * 0.62}px))` : `translate(${size * 0.66}px, -50%)`,
           background: returning ? palette.success : palette.coral,
           color: returning ? palette.white : palette.ink,
           fontSize: 34 * unit,
@@ -134,6 +190,7 @@ export default defineScene({
   fields: {
     stops: field.lines({
       label: "Stops",
+      prefix: ICON_PREFIX,
       hint: "One per line, up to 5. Start with an icon: phone, laptop, gateway, server, database or bank.",
       default: ["phone: Your phone", "server: Payment server", "bank: Your bank"],
     }),

@@ -54,7 +54,21 @@ export function Cylinder({
 }
 
 /** Flat ring on the ground, used for the glowing circles. */
-export function GroundRing({ radius, thickness, opacity, color, x, z }: { radius: number; thickness: number; opacity: number; color: string; x: number; z: number }) {
+export function GroundRing({
+  radius,
+  thickness,
+  opacity,
+  color,
+  x,
+  z,
+}: {
+  radius: number;
+  thickness: number;
+  opacity: number;
+  color: string;
+  x: number;
+  z: number;
+}) {
   return (
     <mesh position={[x, 0.09, z]} rotation={[-Math.PI / 2, 0, 0]} scale={radius}>
       <ringGeometry args={[1 - thickness, 1, 64]} />

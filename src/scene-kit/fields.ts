@@ -18,6 +18,8 @@ export interface LinesField {
   kind: "lines";
   label: string;
   hint?: string;
+  /** Start of a line that isn't shown, e.g. "bank: ". Kept when the line is edited on the video. */
+  prefix?: RegExp;
   default: string[];
 }
 export interface NumberField {
@@ -38,13 +40,8 @@ export interface SelectField<V extends string = string> {
 export type Field = TextField | CodeField | LinesField | NumberField | SelectField;
 export type Fields = Record<string, Field>;
 
-export type ValueOf<F> = F extends SelectField<infer V>
-  ? V
-  : F extends LinesField
-    ? string[]
-    : F extends NumberField
-      ? number
-      : string;
+export type ValueOf<F> =
+  F extends SelectField<infer V> ? V : F extends LinesField ? string[] : F extends NumberField ? number : string;
 
 export type ValuesOf<F extends Fields> = { [K in keyof F]: ValueOf<F[K]> };
 
@@ -77,10 +74,7 @@ export function resolveValue(target: Field, stored: FieldValue | undefined): Fie
   }
 }
 
-export function resolveValues<F extends Fields>(
-  fields: F,
-  stored: Record<string, FieldValue>,
-): ValuesOf<F> {
+export function resolveValues<F extends Fields>(fields: F, stored: Record<string, FieldValue>): ValuesOf<F> {
   const entries = Object.entries(fields).map(([key, target]) => [key, resolveValue(target, stored[key])]);
   // resolveValue returns the matching type for each field kind, which
   // Object.fromEntries can't express.

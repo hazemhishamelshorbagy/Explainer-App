@@ -34,15 +34,38 @@ function Road({ from, to }: { from: Point; to: Point }) {
 }
 
 const TREES: readonly [x: number, z: number, size: number][] = [
-  [-20, 5, 1], [-20.5, 11, 1.2], [-12, 4, 0.9], [-10.5, 1.5, 1.2], [-9, 11.5, 1], [-14, 12, 0.8],
-  [0.5, 11.5, 1.1], [7.5, 10, 1.2], [8, 5, 0.9], [9, 2.2, 1.1], [13, 2, 0.9], [20, 1.5, 1.2],
-  [8, -6, 1.1], [9.5, -11, 1], [8, -16, 1.2], [21.5, -5, 1], [-6, -7, 1.1], [-7.5, -14, 1.2],
-  [-6, -18, 0.9], [2, -19, 1], [-12, -4, 1.2], [-15, -9, 1],
+  [-20, 5, 1],
+  [-20.5, 11, 1.2],
+  [-12, 4, 0.9],
+  [-10.5, 1.5, 1.2],
+  [-9, 11.5, 1],
+  [-14, 12, 0.8],
+  [0.5, 11.5, 1.1],
+  [7.5, 10, 1.2],
+  [8, 5, 0.9],
+  [9, 2.2, 1.1],
+  [13, 2, 0.9],
+  [20, 1.5, 1.2],
+  [8, -6, 1.1],
+  [9.5, -11, 1],
+  [8, -16, 1.2],
+  [21.5, -5, 1],
+  [-6, -7, 1.1],
+  [-7.5, -14, 1.2],
+  [-6, -18, 0.9],
+  [2, -19, 1],
+  [-12, -4, 1.2],
+  [-15, -9, 1],
 ];
 
 const HOUSES: readonly [x: number, z: number, height: number, color: string][] = [
-  [-11, -9, 2.6, "#f7c8b8"], [-15, -3, 2, "#cfe0f7"], [12.5, 7, 2.2, "#f9e2ac"], [17, 7, 3, "#d8cdf5"],
-  [-3, 14, 1.8, "#f7c8b8"], [13, -15, 3.2, "#cfe0f7"], [18, -14, 2.2, "#f9e2ac"],
+  [-11, -9, 2.6, "#f7c8b8"],
+  [-15, -3, 2, "#cfe0f7"],
+  [12.5, 7, 2.2, "#f9e2ac"],
+  [17, 7, 3, "#d8cdf5"],
+  [-3, 14, 1.8, "#f7c8b8"],
+  [13, -15, 3.2, "#cfe0f7"],
+  [18, -14, 2.2, "#f9e2ac"],
 ];
 
 /** Ground, roads, trees and houses. Never changes, so React can skip it. */
@@ -108,10 +131,18 @@ export function CameraRig({ view }: { view: CameraView }) {
   return null;
 }
 
-export function Car({ x, z, heading, time }: { x: number; z: number; heading: number; time: number }) {
+interface TravelerProps {
+  x: number;
+  z: number;
+  size: number;
+  color: string | null;
+  time: number;
+}
+
+export function Car({ x, z, size, color, heading, time }: TravelerProps & { heading: number }) {
   return (
-    <group position={[x, 0.05 + Math.abs(Math.sin(time * 9)) * 0.04, z]} rotation={[0, heading, 0]}>
-      <Box size={[2.1, 0.55, 1.15]} position={[0, 0.55, 0]} color={palette.coral} radius={0.2} />
+    <group position={[x, 0.05 + Math.abs(Math.sin(time * 9)) * 0.04, z]} rotation={[0, heading, 0]} scale={size}>
+      <Box size={[2.1, 0.55, 1.15]} position={[0, 0.55, 0]} color={color ?? palette.coral} radius={0.2} />
       <Box size={[1.1, 0.5, 0.95]} position={[-0.1, 1, 0]} color={palette.white} radius={0.18} />
       <Box size={[0.08, 0.3, 0.75]} position={[0.47, 1, 0]} color="#8fb4d9" radius={0.03} />
       <Box size={[0.08, 0.16, 0.8]} position={[1.04, 0.6, 0]} color={palette.sun} emissive="#a87400" radius={0.03} />
@@ -127,11 +158,11 @@ export function Car({ x, z, heading, time }: { x: number; z: number; heading: nu
   );
 }
 
-export function Signal({ x, z, time }: { x: number; z: number; time: number }) {
+export function Signal({ x, z, size, color, time }: TravelerProps) {
   return (
-    <mesh position={[x, 1.1 + Math.sin(time * 6) * 0.12, z]} castShadow>
+    <mesh position={[x, 1.1 + Math.sin(time * 6) * 0.12, z]} scale={size} castShadow>
       <sphereGeometry args={[0.55, 32, 32]} />
-      <meshStandardMaterial color={palette.sun} emissive="#d98a00" emissiveIntensity={0.7} />
+      <meshStandardMaterial color={color ?? palette.sun} emissive={color ?? "#d98a00"} emissiveIntensity={0.7} />
     </mesh>
   );
 }

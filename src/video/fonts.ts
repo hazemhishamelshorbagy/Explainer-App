@@ -9,9 +9,9 @@ export function useVideoFonts(): void {
   const { delayRender, continueRender, cancelRender } = useDelayRender();
   const [handle] = useState(() => delayRender("Loading fonts"));
   useEffect(() => {
-    Promise.all([
-      document.fonts.load(`800 40px ${fonts.display}`),
-      document.fonts.load(`400 40px ${fonts.mono}`),
-    ]).then(() => continueRender(handle), cancelRender);
+    Promise.all([document.fonts.load(`800 40px ${fonts.display}`), document.fonts.load(`400 40px ${fonts.mono}`)]).then(
+      () => continueRender(handle),
+      cancelRender,
+    );
   }, [handle, continueRender, cancelRender]);
 }

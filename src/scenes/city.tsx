@@ -1,15 +1,17 @@
 import { ThreeCanvas } from "@remotion/three";
 import { Check, X } from "lucide-react";
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useRemotionEnvironment, useVideoConfig } from "remotion";
 import { OrthographicCamera } from "three";
 import { defineScene } from "@/scene-kit/define-scene";
 import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
-import { useEnter, useProgress, useStage } from "@/scene-kit/stage";
+import { SceneContext, useEnter, useProgress, useStage } from "@/scene-kit/stage";
 import { fonts, palette } from "@/scene-kit/theme";
 import { Building } from "@/video/city/buildings";
 import { projectToScreen, type CameraView } from "@/video/city/camera";
+import { Hotspot } from "@/video/city/hotspot";
+import { DEFAULT_STYLE } from "@/core/project";
 import { findRoute, PLACES, pointOnRoute, type PlaceId } from "@/video/city/map";
 import { GroundRing } from "@/video/city/parts";
 import { CameraRig, Car, Lights, Scenery, Signal } from "@/video/city/world";
@@ -44,6 +46,14 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
   const headlineIn = useEnter(4);
   const time = frame / fps;
   const staysPut = from === to;
+  const styles = useContext(SceneContext)?.styles;
+  const styleOf = (object: PlaceId | "traveler") => styles?.[`3d.${object}`] ?? DEFAULT_STYLE;
+  const positionOf = (place: PlaceId) => {
+    const { x, y } = styleOf(place);
+    return [PLACES[place].building[0] + x, PLACES[place].building[1] + y] as const;
+  };
+  const travelerStyle = styleOf("traveler");
+  const hasTraveler = traveler !== "none" && !staysPut;
 
   const travel = useProgress(0.1, 0.58);
   const route = useMemo(() => findRoute(from, to), [from, to]);
@@ -65,7 +75,10 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
     const { stop, building } = PLACES[place];
     return [(stop[0] + building[0]) / 2, (stop[1] + building[1]) / 2] as const;
   };
-  const cameraRoute = [mix(focusOf(from)[0], focusOf(to)[0], travel), mix(focusOf(from)[1], focusOf(to)[1], travel)] as const;
+  const cameraRoute = [
+    mix(focusOf(from)[0], focusOf(to)[0], travel),
+    mix(focusOf(from)[1], focusOf(to)[1], travel),
+  ] as const;
   // Follow the traveler mid-way, and settle on the places at both ends.
   const onTraveler = staysPut ? 0 : Math.sin(Math.PI * travel);
   const target = [
@@ -92,11 +105,13 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
     to === "gateway" && ending === "success" ? Math.min(1, arrival) : 0,
     from === "gateway" && !staysPut ? interpolate(passingGateway, [2.6, 5], [1, 0], clamp) : 0,
   );
-  const press = from === "phone" && staysPut ? interpolate(frame - arrivalFrame, [-6, 0, 8, 16], [0, 1, 1, 0], clamp) : 0;
+  const press =
+    from === "phone" && staysPut ? interpolate(frame - arrivalFrame, [-6, 0, 8, 16], [0, 1, 1, 0], clamp) : 0;
 
   const destination = PLACES[to];
-  const ringCenter = to === "gateway" ? destination.stop : destination.building;
-  const roof = projectToScreen(view, [destination.building[0], destination.height + 0.9, destination.building[1]]);
+  const [placeX, placeZ] = positionOf(to);
+  const ringCenter = to === "gateway" ? destination.stop : [placeX, placeZ];
+  const roof = projectToScreen(view, [placeX, destination.height * styleOf(to).scale + 0.9, placeZ]);
   // The label sits on the roof, but never climbs over a two-line headline.
   const badge = { x: roof.x, y: Math.max(roof.y, content.top + (headline ? 260 : 80) * unit) };
   const Icon = ending === "error" ? X : Check;
@@ -120,7 +135,10 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
           <Building
             key={place}
             place={place}
-            scale={place === to ? 1 + Math.max(0, 1 - Math.abs(frame - arrivalFrame - 5) / 5) * 0.05 : 1}
+            position={positionOf(place)}
+            size={styleOf(place).scale}
+            color={styleOf(place).color}
+            bounce={place === to ? 1 + Math.max(0, 1 - Math.abs(frame - arrivalFrame - 5) / 5) * 0.05 : 1}
             state={{ time, press, barrier }}
           />
         ))}
@@ -139,9 +157,44 @@ function City({ headline, from, to, traveler, shot, ending, label }: CityProps) 
               />
             );
           })}
-        {traveler === "car" && !staysPut && <Car x={point[0]} z={point[1]} heading={heading} time={travel > 0 && travel < 1 ? time : 0} />}
-        {traveler === "signal" && !staysPut && <Signal x={point[0]} z={point[1]} time={time} />}
+        {traveler === "car" && hasTraveler && (
+          <Car
+            x={point[0]}
+            z={point[1]}
+            size={travelerStyle.scale}
+            color={travelerStyle.color}
+            heading={heading}
+            time={travel > 0 && travel < 1 ? time : 0}
+          />
+        )}
+        {traveler === "signal" && hasTraveler && (
+          <Signal x={point[0]} z={point[1]} size={travelerStyle.scale} color={travelerStyle.color} time={time} />
+        )}
       </ThreeCanvas>
+
+      {/* Nearest last, so a click lands on the object in front. */}
+      {PLACE_IDS.toSorted(
+        (a, b) => PLACES[a].building[0] + PLACES[a].building[1] - PLACES[b].building[0] - PLACES[b].building[1],
+      ).map((place) => (
+        <Hotspot
+          key={place}
+          item={`3d.${place}`}
+          view={view}
+          position={positionOf(place)}
+          width={PLACES[place].width * styleOf(place).scale}
+          height={PLACES[place].height * styleOf(place).scale}
+        />
+      ))}
+      {hasTraveler && (
+        <Hotspot
+          item="3d.traveler"
+          view={view}
+          position={point}
+          width={2.2 * travelerStyle.scale}
+          height={1.3 * travelerStyle.scale}
+          fixed
+        />
+      )}
 
       {headline && (
         <EditableText
@@ -205,10 +258,22 @@ export default defineScene({
     headline: field.text({ label: "Headline", default: "Follow the request" }),
     from: field.select({ label: "Starts at", options: placeOptions, default: "phone" }),
     to: field.select({ label: "Goes to", options: placeOptions, default: "gateway" }),
-    traveler: field.select({ label: "What travels", options: { car: "Car", signal: "Glowing signal", none: "Nothing" }, default: "car" }),
-    shot: field.select({ label: "Camera", options: { follow: "Follow closely", overview: "Pull back to see the city" }, default: "follow" }),
+    traveler: field.select({
+      label: "What travels",
+      options: { car: "Car", signal: "Glowing signal", none: "Nothing" },
+      default: "car",
+    }),
+    shot: field.select({
+      label: "Camera",
+      options: { follow: "Follow closely", overview: "Pull back to see the city" },
+      default: "follow",
+    }),
     label: field.text({ label: "Label on arrival", default: "Checked" }),
-    ending: field.select({ label: "On arrival", options: { glow: "Glow", success: "Green check", error: "Red cross" }, default: "success" }),
+    ending: field.select({
+      label: "On arrival",
+      options: { glow: "Glow", success: "Green check", error: "Red cross" },
+      default: "success",
+    }),
   },
   Component: City,
 });

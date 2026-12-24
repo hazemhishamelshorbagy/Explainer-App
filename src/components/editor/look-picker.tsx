@@ -21,7 +21,15 @@ const examples = sceneDefinitions.map((definition) => ({
   } satisfies ExplainerVideoProps,
 }));
 
-export function LookPicker({ current, onPick, onClose }: { current: string; onPick: (id: string) => void; onClose: () => void }) {
+export function LookPicker({
+  current,
+  onPick,
+  onClose,
+}: {
+  current: string;
+  onPick: (id: string) => void;
+  onClose: () => void;
+}) {
   return (
     <Dialog title="Pick a look" onClose={onClose} className="max-w-4xl">
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -14,7 +14,17 @@ const COLORS: Record<TokenKind, string> = {
   plain: "#eef1fa",
 };
 
-function CodeTyping({ heading, fileName, code, highlight }: { heading: string; fileName: string; code: string; highlight: number }) {
+function CodeTyping({
+  heading,
+  fileName,
+  code,
+  highlight,
+}: {
+  heading: string;
+  fileName: string;
+  code: string;
+  highlight: number;
+}) {
   const { unit, content } = useStage();
   const frame = useCurrentFrame();
   const enter = useEnter();
@@ -37,15 +47,21 @@ function CodeTyping({ heading, fileName, code, highlight }: { heading: string; f
       {heading && (
         <EditableText
           item="heading"
-          style={{ fontSize: 58 * unit, fontWeight: 800, lineHeight: 1.1, letterSpacing: "-0.02em", marginBottom: 36 * unit }}
+          style={{
+            fontSize: 58 * unit,
+            fontWeight: 800,
+            lineHeight: 1.1,
+            letterSpacing: "-0.02em",
+            marginBottom: 36 * unit,
+          }}
         >
           {heading}
         </EditableText>
       )}
-      <EditableText
-        item="code"
+      <div
         style={{
           background: palette.ink,
+          color: COLORS.plain,
           borderRadius: 28 * unit,
           padding,
           fontFamily: fonts.mono,
@@ -58,36 +74,38 @@ function CodeTyping({ heading, fileName, code, highlight }: { heading: string; f
         <EditableText item="fileName" style={{ color: COLORS.comment, fontSize: 26 * unit, marginBottom: 20 * unit }}>
           {fileName}
         </EditableText>
-        {lines.map((line, index) => {
-          let remaining = typed - lineStarts[index];
-          const isTyping = remaining >= 0 && remaining <= line.length && typed < code.length;
-          const isHighlighted = index + 1 === highlight;
-          return (
-            <div
-              key={index}
-              style={{
-                whiteSpace: "pre",
-                minHeight: "1.65em",
-                margin: `0 ${-padding}px`,
-                padding: `0 ${padding}px`,
-                background: isHighlighted ? `rgba(255, 200, 87, ${highlightIn * 0.24})` : undefined,
-                opacity: highlight > 0 && !isHighlighted ? 1 - highlightIn * 0.45 : 1,
-              }}
-            >
-              {tokenizeLine(line).map((token, tokenIndex) => {
-                const text = token.text.slice(0, Math.max(0, remaining));
-                remaining -= token.text.length;
-                return (
-                  <span key={tokenIndex} style={{ color: COLORS[token.kind] }}>
-                    {text}
-                  </span>
-                );
-              })}
-              {isTyping && frame % 20 < 12 && <span style={{ color: palette.sun }}>▌</span>}
-            </div>
-          );
-        })}
-      </EditableText>
+        <EditableText item="code" style={{ whiteSpace: "pre" }}>
+          {lines.map((line, index) => {
+            let remaining = typed - lineStarts[index];
+            const isTyping = remaining >= 0 && remaining <= line.length && typed < code.length;
+            const isHighlighted = index + 1 === highlight;
+            return (
+              <div
+                key={index}
+                style={{
+                  whiteSpace: "pre",
+                  minHeight: "1.65em",
+                  margin: `0 ${-padding}px`,
+                  padding: `0 ${padding}px`,
+                  background: isHighlighted ? `rgba(255, 200, 87, ${highlightIn * 0.24})` : undefined,
+                  opacity: highlight > 0 && !isHighlighted ? 1 - highlightIn * 0.45 : 1,
+                }}
+              >
+                {tokenizeLine(line).map((token, tokenIndex) => {
+                  const text = token.text.slice(0, Math.max(0, remaining));
+                  remaining -= token.text.length;
+                  return (
+                    <span key={tokenIndex} style={{ color: COLORS[token.kind] }}>
+                      {text}
+                    </span>
+                  );
+                })}
+                {isTyping && frame % 20 < 12 && <span style={{ color: palette.sun }}>▌</span>}
+              </div>
+            );
+          })}
+        </EditableText>
+      </div>
     </Stage>
   );
 }

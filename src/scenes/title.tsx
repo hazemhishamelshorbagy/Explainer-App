@@ -21,7 +21,10 @@ function Title({ kicker, title, subtitle }: { kicker: string; title: string; sub
           {kicker}
         </EditableText>
       )}
-      <EditableText item="title" style={{ fontSize: size, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-0.03em" }}>
+      <EditableText
+        item="title"
+        style={{ fontSize: size, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-0.03em" }}
+      >
         {words.map((word, index) => {
           const enter = spring({ frame: frame - 4 - index * 3, fps, config: { damping: 16, stiffness: 140 } });
           return (

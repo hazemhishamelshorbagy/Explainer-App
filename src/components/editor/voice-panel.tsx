@@ -22,7 +22,10 @@ export function VoicePanel({ scene }: { scene: Scene }) {
     try {
       wav = await toWav(audio);
     } catch {
-      setStatus({ kind: "error", message: "That audio couldn't be read. Try recording again, or use an MP3 or WAV file." });
+      setStatus({
+        kind: "error",
+        message: "That audio couldn't be read. Try recording again, or use an MP3 or WAV file.",
+      });
       return;
     }
     try {

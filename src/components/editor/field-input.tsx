@@ -21,7 +21,9 @@ export function FieldInput({
       {(input) => {
         switch (field.kind) {
           case "text":
-            return <input {...input} type="text" value={String(value)} onChange={(event) => onChange(event.target.value)} />;
+            return (
+              <input {...input} type="text" value={String(value)} onChange={(event) => onChange(event.target.value)} />
+            );
           case "code":
             return (
               <textarea
