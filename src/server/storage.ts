@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { BUILTIN_SOUNDS } from "@/core/sounds";
+import { accountSchema, type Account } from "@/core/account";
 import type { VoiceLanguage } from "@/core/cloned-voice";
 import {
   audioFileSchema,
@@ -39,6 +40,9 @@ export interface Storage {
   voiceSamplePath(language: VoiceLanguage): string;
   /** Folder of the voice engine, its Python and its working files. */
   voiceDir(): string;
+  /** The owner's password and sessions, as hashes. Null until a password is chosen. */
+  getAccount(): Promise<Account | null>;
+  saveAccount(account: Account): Promise<void>;
   /** Local path a finished video is written to. */
   renderPath(projectId: string, file: string): string;
   /** Scratch folder the renderer may overwrite. */
@@ -57,16 +61,29 @@ export function createDiskStorage(root: string): Storage {
   const projectDir = (id: string) => path.join(root, "projects", idSchema.parse(id));
   const projectFile = (id: string) => path.join(projectDir(id), "project.json");
 
-  async function getProject(id: string): Promise<Project | null> {
-    if (!idSchema.safeParse(id).success) return null;
-    let text: string;
+  const accountFile = path.join(root, "account.json");
+
+  async function readJson(file: string): Promise<unknown> {
     try {
-      text = await fs.readFile(projectFile(id), "utf8");
+      return JSON.parse(await fs.readFile(file, "utf8"));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
       throw error;
     }
-    return projectSchema.parse(JSON.parse(text));
+  }
+
+  async function writeJson(target: string, value: unknown): Promise<void> {
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    // Write beside the real file, then swap, so a crash can't leave half a file.
+    const temporary = `${target}.${crypto.randomUUID()}.tmp`;
+    await fs.writeFile(temporary, JSON.stringify(value, null, 2), { mode: 0o600 });
+    await fs.rename(temporary, target);
+  }
+
+  async function getProject(id: string): Promise<Project | null> {
+    if (!idSchema.safeParse(id).success) return null;
+    const json = await readJson(projectFile(id));
+    return json === null ? null : projectSchema.parse(json);
   }
 
   /** Files of one library folder, newest first. */
@@ -98,14 +115,15 @@ export function createDiskStorage(root: string): Storage {
       return loaded.filter((project) => project !== null).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     },
 
-    async saveProject(project) {
-      const target = projectFile(project.id);
-      await fs.mkdir(path.dirname(target), { recursive: true });
-      // Write beside the real file, then swap, so a crash can't leave half a file.
-      const temporary = `${target}.${crypto.randomUUID()}.tmp`;
-      await fs.writeFile(temporary, JSON.stringify(project, null, 2));
-      await fs.rename(temporary, target);
+    saveProject: (project) => writeJson(projectFile(project.id), project),
+
+    async getAccount() {
+      const json = await readJson(accountFile);
+      // A damaged file throws. Reading it as "no password yet" would open the app to anyone.
+      return json === null ? null : accountSchema.parse(json);
     },
+
+    saveAccount: (account) => writeJson(accountFile, account),
 
     async deleteProject(id) {
       await fs.rm(projectDir(id), { recursive: true, force: true });

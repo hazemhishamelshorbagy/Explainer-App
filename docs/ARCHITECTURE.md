@@ -79,7 +79,7 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 
 **A stop in the city:** add it to `src/video/city/map.ts` and draw its building in `buildings.tsx`.
 
-**A server:** implement `Storage` from `src/server/storage.ts` and swap the export. The render queue also has to move out of memory, `renderMedia` can be replaced by a hosted Remotion renderer, and the local-only guard has to be replaced by real login.
+**A server:** implement `Storage` from `src/server/storage.ts` and swap the export. The render queue also has to move out of memory, `renderMedia` can be replaced by a hosted Remotion renderer, and the local-only guard has to go. Before that, add accounts for several people with their own videos and voice samples, https with a `secure` cookie, and a limit on wrong passwords per person instead of for everyone.
 
 ## Decisions
 
@@ -97,6 +97,6 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 
 **A render uses a copy of the scenes.** Editing while a render runs doesn't change that render.
 
-**No login, but not open either.** API routes only answer requests addressed to localhost, and reject those coming from other websites (`src/server/http.ts`). Ids are checked before they become file paths.
+**Closed until you sign in.** There is one account, the owner's (`src/server/accounts.ts`). The password is stored as a scrypt hash, and each browser holds a random session token whose hash is in `data/account.json`. `route` checks it for every API request, and `requireSignIn` for every page and server action. A test fails if a new one forgets. The browser that renders videos isn't signed in, so it shows a key that only opens recordings, images and sounds (`src/server/renderer-key.ts`). API routes also only answer requests addressed to localhost, and reject those coming from other websites (`src/server/http.ts`). Ids are checked before they become file paths.
 
 **Caption timing is an estimate.** Phrases share the scene's time by their length. Word-accurate captions would need speech recognition such as Whisper.

@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from "react";
+import { Fragment, useContext, useMemo } from "react";
 import { AbsoluteFill, Freeze, Html5Audio, Sequence, useCurrentFrame } from "remotion";
 import { timeCaption } from "@/core/captions";
 import { getFormat, type FormatId } from "@/core/formats";
@@ -10,6 +10,7 @@ import { getSceneDefinition } from "@/scene-kit/registry";
 import { EditableText } from "@/scene-kit/editable-text";
 import { FormatContext, SceneContext, Stage, useStage } from "@/scene-kit/stage";
 import { fonts, getPalette, PaletteContext, usePalette } from "@/scene-kit/theme";
+import { FileQueryContext } from "./file-query";
 import { useVideoFonts } from "./fonts";
 import { Layers } from "./layers";
 import { Transition, TRANSITION_FRAMES } from "./transition";
@@ -25,6 +26,8 @@ export interface ExplainerVideoProps extends Record<string, unknown> {
   imageBaseUrl: string;
   /** Where music and sound effects are served from. */
   soundBaseUrl: string;
+  /** Added to the address of every file. The renderer uses it to show its key. */
+  fileQuery?: string;
 }
 
 function Caption({ text, frames }: { text: string; frames: number }) {
@@ -103,57 +106,63 @@ function LastPicture({ entry, imageBaseUrl }: { entry: TimelineEntry; imageBaseU
 }
 
 function BackgroundMusic({ music, scenes, soundBaseUrl }: { music: Music; scenes: Scene[]; soundBaseUrl: string }) {
+  const fileQuery = useContext(FileQueryContext);
   const volume = useMemo(() => createMusicVolume(scenes, music.volume), [scenes, music.volume]);
   const length = Math.max(FPS, Math.floor((music.durationMs / 1000) * FPS));
   const repeats = Math.ceil(totalFrames(scenes) / length);
   return Array.from({ length: repeats }, (_, index) => (
     <Sequence key={index} from={index * length} durationInFrames={length} layout="none">
-      <Html5Audio src={`${soundBaseUrl}/${music.file}`} volume={(frame) => volume(index * length + frame)} />
+      <Html5Audio
+        src={`${soundBaseUrl}/${music.file}${fileQuery}`}
+        volume={(frame) => volume(index * length + frame)}
+      />
     </Sequence>
   ));
 }
 
 /** The whole video. The live preview and the MP4 render both draw this component. */
 export function ExplainerVideo(props: ExplainerVideoProps) {
-  const { scenes, formatId, theme, music, audioBaseUrl, imageBaseUrl, soundBaseUrl } = props;
+  const { scenes, formatId, theme, music, audioBaseUrl, imageBaseUrl, soundBaseUrl, fileQuery = "" } = props;
   useVideoFonts();
   const colors = useMemo(() => getPalette(theme), [theme]);
   const timeline = buildTimeline(scenes);
   return (
     <FormatContext.Provider value={getFormat(formatId)}>
       <PaletteContext.Provider value={colors}>
-        <AbsoluteFill style={{ background: colors.sky }}>
-          {timeline.map(({ scene, from, frames }, index) => {
-            const before = scene.transition === "cut" ? undefined : timeline[index - 1];
-            return (
-              <Fragment key={scene.id}>
-                {before && (
-                  <Sequence from={from} durationInFrames={Math.min(TRANSITION_FRAMES, frames)}>
-                    <LastPicture entry={before} imageBaseUrl={imageBaseUrl} />
+        <FileQueryContext.Provider value={fileQuery}>
+          <AbsoluteFill style={{ background: colors.sky }}>
+            {timeline.map(({ scene, from, frames }, index) => {
+              const before = scene.transition === "cut" ? undefined : timeline[index - 1];
+              return (
+                <Fragment key={scene.id}>
+                  {before && (
+                    <Sequence from={from} durationInFrames={Math.min(TRANSITION_FRAMES, frames)}>
+                      <LastPicture entry={before} imageBaseUrl={imageBaseUrl} />
+                    </Sequence>
+                  )}
+                  <Sequence from={from} durationInFrames={frames}>
+                    <Transition kind={before ? scene.transition : "cut"}>
+                      <ScenePicture scene={scene} frames={frames} imageBaseUrl={imageBaseUrl} />
+                    </Transition>
+                    {scene.clip && <Html5Audio src={`${audioBaseUrl}/${scene.clip.file}${fileQuery}`} />}
                   </Sequence>
-                )}
-                <Sequence from={from} durationInFrames={frames}>
-                  <Transition kind={before ? scene.transition : "cut"}>
-                    <ScenePicture scene={scene} frames={frames} imageBaseUrl={imageBaseUrl} />
-                  </Transition>
-                  {scene.clip && <Html5Audio src={`${audioBaseUrl}/${scene.clip.file}`} />}
-                </Sequence>
-                {/* Outside the scene's sequence, so a sound may ring on into the next one. */}
-                {scene.sounds.map((sound) => (
-                  <Sequence
-                    key={sound.id}
-                    from={from + Math.min(frames - 1, Math.round(sound.at * frames))}
-                    durationInFrames={Math.max(1, Math.ceil((sound.durationMs / 1000) * FPS))}
-                    layout="none"
-                  >
-                    <Html5Audio src={`${soundBaseUrl}/${sound.file}`} volume={sound.volume} />
-                  </Sequence>
-                ))}
-              </Fragment>
-            );
-          })}
-          {music && <BackgroundMusic music={music} scenes={scenes} soundBaseUrl={soundBaseUrl} />}
-        </AbsoluteFill>
+                  {/* Outside the scene's sequence, so a sound may ring on into the next one. */}
+                  {scene.sounds.map((sound) => (
+                    <Sequence
+                      key={sound.id}
+                      from={from + Math.min(frames - 1, Math.round(sound.at * frames))}
+                      durationInFrames={Math.max(1, Math.ceil((sound.durationMs / 1000) * FPS))}
+                      layout="none"
+                    >
+                      <Html5Audio src={`${soundBaseUrl}/${sound.file}${fileQuery}`} volume={sound.volume} />
+                    </Sequence>
+                  ))}
+                </Fragment>
+              );
+            })}
+            {music && <BackgroundMusic music={music} scenes={scenes} soundBaseUrl={soundBaseUrl} />}
+          </AbsoluteFill>
+        </FileQueryContext.Provider>
       </PaletteContext.Provider>
     </FormatContext.Provider>
   );

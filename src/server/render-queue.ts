@@ -7,6 +7,7 @@ import { isActive, type RenderJob } from "@/core/render-job";
 import { COMPOSITION_ID } from "@/video/composition";
 import type { ExplainerVideoProps } from "@/video/explainer-video";
 import { bundleVideo } from "./bundle-video";
+import { rendererKey } from "./renderer-key";
 import { storage } from "./storage";
 
 interface QueuedJob {
@@ -25,7 +26,12 @@ class RenderQueue {
   private running = false;
 
   add(project: Project, formatId: FormatId, origin: string): RenderJob {
-    const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "video";
+    const slug =
+      project.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 60) || "video";
     const stamp = new Date().toISOString().slice(0, 19).replace(/\D/g, "");
     const job: RenderJob = {
       id: crypto.randomUUID(),
@@ -47,6 +53,7 @@ class RenderQueue {
         audioBaseUrl: `${origin}/api/projects/${project.id}/audio`,
         imageBaseUrl: `${origin}/api/images`,
         soundBaseUrl: `${origin}/api/sounds`,
+        fileQuery: `?key=${rendererKey}`,
       },
       ...makeCancelSignal(),
     });

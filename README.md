@@ -2,7 +2,7 @@
 
 Make narrated, animated technical explainer videos for LinkedIn, Facebook and Instagram, on your own computer. Write a script, pick a look for each scene, record your voice, preview, and render an MP4.
 
-No accounts, no paid services, and no AI needed to make a full video.
+No online account, no paid services, and no AI needed to make a full video. A password keeps other people out.
 
 ![The editor: scenes on the left, the video with its timeline in the middle, and the scene's script and voice on the right](docs/images/editor.png)
 
@@ -27,7 +27,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000 and choose a password. From then on the app opens only after signing in.
 
 To get a newer version later, stop the app with Ctrl+C and run:
 
@@ -171,6 +171,14 @@ export default defineScene({
 ## Your files
 
 Projects, recordings, images, sounds and rendered videos live in `data/`. Git ignores that folder, so back it up yourself. That includes your voice samples, in `data/voice`: they stay on this computer and never reach GitHub.
+
+## Your password
+
+The app has one password, yours. Without it, every page, video, recording and request is closed. Signing in lasts 30 days in that browser, five wrong passwords lock signing in for a minute, and changing the password signs out every other browser.
+
+**Forgot it?** Stop the app, delete `data/account.json`, start again and choose a new one. Your videos stay.
+
+The password closes the app, not the folder: someone who can use your Windows account can still open the files in `data/`. Lock your computer when you leave it.
 
 ## Commands
 

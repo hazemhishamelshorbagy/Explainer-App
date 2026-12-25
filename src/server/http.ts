@@ -2,34 +2,40 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { ZodError } from "zod";
+import { HttpError } from "./http-error";
+import { hasRendererKey } from "./renderer-key";
+import { isSignedIn } from "./session";
 
-export class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+export { HttpError };
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /**
- * The app has no login because it only runs on your computer. This keeps it
- * that way: other websites open in your browser can't call it.
+ * The app only answers on this computer. Besides signing in, this stops other
+ * websites open in your browser from calling it.
  */
-export function assertLocal(request: Request): void {
+export function assertLocal(request: Pick<Request, "headers">): void {
   const host = request.headers.get("host") ?? "";
-  if (!LOCAL_HOSTS.has(host.replace(/:\d+$/, ""))) throw new HttpError(403, "Explainer Studio only answers on localhost.");
+  if (!LOCAL_HOSTS.has(host.replace(/:\d+$/, "")))
+    throw new HttpError(403, "Explainer Studio only answers on localhost.");
   const origin = request.headers.get("origin");
-  if (origin !== null && origin !== `http://${host}`) throw new HttpError(403, "Requests from other sites are blocked.");
+  if (origin !== null && origin !== `http://${host}`)
+    throw new HttpError(403, "Requests from other sites are blocked.");
 }
 
-/** Wraps a route handler with the local-only check and consistent JSON errors. */
-export function route<Context>(handler: (request: Request, context: Context) => Promise<Response>) {
+/**
+ * Wraps a route handler with the local-only check, the sign-in check and
+ * consistent JSON errors. `forRenderer` also lets the video renderer read.
+ */
+export function route<Context>(
+  handler: (request: Request, context: Context) => Promise<Response>,
+  { forRenderer = false } = {},
+) {
   return async (request: Request, context: Context): Promise<Response> => {
     try {
       assertLocal(request);
+      if (!(forRenderer && hasRendererKey(request)) && !(await isSignedIn()))
+        throw new HttpError(401, "You're signed out. Sign in again in another tab, then come back and retry.");
       return await handler(request, context);
     } catch (error) {
       if (error instanceof HttpError) return Response.json({ error: error.message }, { status: error.status });

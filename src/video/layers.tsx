@@ -1,3 +1,4 @@
+import { useContext } from "react";
 import { Img } from "remotion";
 import type { Layer } from "@/core/project";
 import { EditableText } from "@/scene-kit/editable-text";
@@ -5,14 +6,16 @@ import { useStage } from "@/scene-kit/stage";
 import { fonts, usePalette } from "@/scene-kit/theme";
 import { ICONS } from "./icons";
 import { Shape } from "./shapes";
+import { FileQueryContext } from "./file-query";
 
 function LayerPicture({ layer, imageBaseUrl }: { layer: Exclude<Layer, { kind: "text" }>; imageBaseUrl: string }) {
+  const fileQuery = useContext(FileQueryContext);
   const { unit, content } = useStage();
   switch (layer.kind) {
     case "image":
       return (
         <Img
-          src={`${imageBaseUrl}/${layer.file}`}
+          src={`${imageBaseUrl}/${layer.file}${fileQuery}`}
           draggable={false}
           style={{ display: "block", width: 420 * unit, maxHeight: content.height, objectFit: "contain" }}
         />
