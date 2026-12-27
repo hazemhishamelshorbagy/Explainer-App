@@ -213,7 +213,7 @@ export const TEMPLATES: readonly Template[] = [
     music: music("Happy Lofi Day"),
     createScenes: () => [
       createScene("city", {
-        ...spoken("تخيل كده إنك بتشتري كوتشي أونلاين. كتبت رقم الكارت، ودوست ادفع. بس استنى، رقم الكارت راح لمين؟"),
+        ...spoken("تخيل كده إنك بتشتري كوتشي جديد أونلاين. كتبت رقم الكارت، ودوست ادفع. بس استنى، رقم الكارت راح لمين؟"),
         seconds: 8.5,
         sounds: [sound("Click", 0.3, 0.6)],
         values: { headline: "رقم الكارت راح لمين؟", from: "phone", to: "phone", ending: "glow", label: "ادفع" },
@@ -252,7 +252,7 @@ export const TEMPLATES: readonly Template[] = [
       }),
       createScene("city", {
         ...spoken(
-          "البنك قال آه، والمندوب رجع بالرد. تم الدفع! المحل يبعتلك الكوتشي، من غير ما يحتاج رقم الكارت. ولو البنك قال لأ، مش هتدفع حاجة.",
+          "البنك وافق، والمندوب رجع بالرد. تم الدفع! والمحل هيبعتلك الكوتشي، من غير ما يحتاج رقم الكارت. ولو البنك رفض، مش هتدفع حاجة.",
         ),
         seconds: 10.5,
         sounds: [sound("Whoosh", 0.1, 0.25), sound("Success", 0.58, 0.4)],
