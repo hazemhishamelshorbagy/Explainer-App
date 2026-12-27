@@ -102,7 +102,7 @@ Optional, and the only part that uses AI. Free models read each scene's text in 
 3. In a scene, press **My cloned voice** and read the short text to record a sample, once per language. Record only your own voice.
 4. From then on, **My cloned voice** speaks the scene. Press it again for another take. In Arabic, numbers and common English terms are spelled out for the voice, while the caption stays as you wrote it.
 
-It works without a graphics card, slowly: on a 4-core machine, 10 seconds of speech took about 30 seconds in English and a minute and a half in Arabic. Loading the model the first time adds about half a minute. Arabic needed about 5 GB of memory. An NVIDIA card is used when there is one. The English model marks its audio with an inaudible watermark that says it was generated.
+It works without a graphics card, slowly: on a 4-core machine, 10 seconds of speech took about 30 seconds in English and 40 in Arabic. Loading the model the first time adds about half a minute. Arabic needed about 5 GB of memory. An NVIDIA card is used when there is one: when the voice starts, the terminal says whether it runs on the graphics card or the processor. The English model marks its audio with an inaudible watermark that says it was generated.
 
 **Before using the Arabic voice commercially, check its license.** VoiceTut is published as Apache 2.0, but it is built on [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice), whose model is licensed for non-commercial use only (CC-BY-NC). For paid or promotional videos, record Arabic yourself.
 
