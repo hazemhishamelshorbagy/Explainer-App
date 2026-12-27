@@ -1,3 +1,4 @@
+import { pickMotion } from "@/video/transition";
 import { access } from "node:fs/promises";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -124,5 +125,17 @@ describe("themes and city", () => {
   it("scenery ids are unique and don't clash with places", () => {
     const ids = [...SCENERY.map(({ id }) => id), ...Object.keys(PLACES)];
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("how scenes come in", () => {
+  const scene = (type: string, narration = "Hi") => createScene(type, { narration });
+
+  it("keeps the city still, and moves other scenes together the way the text is read", () => {
+    expect(pickMotion(scene("city"), undefined)).toBe("cut");
+    expect(pickMotion(scene("city"), scene("city"))).toBe("fade");
+    expect(pickMotion(scene("title"), scene("city"))).toBe("push");
+    expect(pickMotion(scene("title", "تابعنا"), scene("city"))).toBe("push-back");
+    expect(pickMotion({ ...scene("title"), transition: "wipe" }, scene("city"))).toBe("wipe");
   });
 });

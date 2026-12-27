@@ -59,6 +59,8 @@ export interface EditorState {
   styleItem(sceneId: string, item: string, change: Partial<ItemStyle> | null): void;
   /** Gives the presenter the place and size it has in one scene in all of them. */
   placePresenterEverywhere(sceneId: string): void;
+  /** Every scene comes in the same way. */
+  setTransitionEverywhere(transition: Scene["transition"]): void;
   /** Sends the presenter to a corner in every scene. */
   setPresenterCorner(corner: Presenter["corner"]): void;
   /** Adds a layer and selects it. */
@@ -232,6 +234,8 @@ export function createEditorStore(initial: Project) {
           }),
         });
       },
+      setTransitionEverywhere: (transition) =>
+        edit({ scenes: get().project.scenes.map((scene) => ({ ...scene, transition })) }),
       setPresenterCorner: (corner) => {
         const { scenes, presenter } = get().project;
         if (!presenter) return;

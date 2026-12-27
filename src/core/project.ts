@@ -25,7 +25,7 @@ const share = z.number().min(0).max(1);
 export const FONT_IDS = ["display", "arabic", "serif", "hand", "mono"] as const;
 export const ENTRANCES = ["none", "fade", "rise", "slide", "pop", "type"] as const;
 export const EXITS = ["none", "fade", "rise", "slide", "pop"] as const;
-export const TRANSITIONS = ["cut", "fade", "slide", "zoom", "wipe"] as const;
+export const TRANSITIONS = ["smooth", "cut", "fade", "slide", "zoom", "wipe"] as const;
 export const SHAPES = ["arrow", "line", "rectangle", "circle", "triangle", "bubble"] as const;
 
 /**
@@ -191,7 +191,7 @@ export const DEFAULT_PRESENTER: Presenter = {
   jacket: "#c9b899",
   picture: null,
   corner: "bottom-right",
-  size: 1,
+  size: 1.15,
 };
 export type CityObject = z.infer<typeof cityObjectSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
@@ -209,7 +209,7 @@ export function createScene(type: string, overrides: Partial<Omit<Scene, "id" | 
     sounds: [],
     objects: [],
     background: null,
-    transition: "cut",
+    transition: "smooth",
     showPresenter: true,
     feeling: "auto",
     seconds: 5,

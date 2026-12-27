@@ -9,6 +9,7 @@ import { useEditor } from "./store";
 import { Swatches } from "./swatches";
 
 const TRANSITION_NAMES: Record<Scene["transition"], string> = {
+  smooth: "Smooth, moves together",
   cut: "Straight cut",
   fade: "Fade",
   slide: "Slide over",
@@ -19,6 +20,8 @@ const percent = (value: number) => `${Math.round(value * 100)}%`;
 
 export function SceneStyle({ scene }: { scene: Scene }) {
   const updateScene = useEditor((state) => state.updateScene);
+  const setTransitionEverywhere = useEditor((state) => state.setTransitionEverywhere);
+  const scenes = useEditor((state) => state.project.scenes);
   const restoreCity = useEditor((state) => state.restoreCity);
   const isFirst = useEditor((state) => state.project.scenes[0].id === scene.id);
   const removed = Object.entries(scene.styles).filter(([item, style]) => item.startsWith("3d.") && style.hidden).length;
@@ -45,21 +48,26 @@ export function SceneStyle({ scene }: { scene: Scene }) {
         onChange={(background) => updateScene(scene.id, { background })}
       />
       {!isFirst && (
-        <LabeledField label="How this scene comes in">
-          {(input) => (
-            <select
-              {...input}
-              value={scene.transition}
-              onChange={(event) => updateScene(scene.id, { transition: event.target.value as Scene["transition"] })}
-            >
-              {Object.entries(TRANSITION_NAMES).map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
+        <div className="space-y-2">
+          <LabeledField label="How this scene comes in">
+            {(input) => (
+              <select
+                {...input}
+                value={scene.transition}
+                onChange={(event) => updateScene(scene.id, { transition: event.target.value as Scene["transition"] })}
+              >
+                {Object.entries(TRANSITION_NAMES).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </LabeledField>
+          {scenes.slice(1).some(({ transition }) => transition !== scene.transition) && (
+            <Button onClick={() => setTransitionEverywhere(scene.transition)}>Use it for every scene</Button>
           )}
-        </LabeledField>
+        </div>
       )}
       {scene.sounds.length > 0 && (
         <div className="space-y-2">

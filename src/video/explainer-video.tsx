@@ -15,7 +15,7 @@ import { FileQueryContext } from "./file-query";
 import { useVideoFonts } from "./fonts";
 import { Layers } from "./layers";
 import { PresenterOverlay } from "./presenter";
-import { Transition, TRANSITION_FRAMES } from "./transition";
+import { Entering, Leaving, pickMotion, transitionFrames } from "./transition";
 
 export interface ExplainerVideoProps extends Record<string, unknown> {
   scenes: Project["scenes"];
@@ -139,18 +139,21 @@ export function ExplainerVideo(props: ExplainerVideoProps) {
           <FileQueryContext.Provider value={fileQuery}>
             <AbsoluteFill style={{ background: colors.sky }}>
               {timeline.map(({ scene, from, frames }, index) => {
-                const before = scene.transition === "cut" ? undefined : timeline[index - 1];
+                const before = timeline[index - 1];
+                const motion = pickMotion(scene, before?.scene);
                 return (
                   <Fragment key={scene.id}>
-                    {before && (
-                      <Sequence from={from} durationInFrames={Math.min(TRANSITION_FRAMES, frames)}>
-                        <LastPicture entry={before} imageBaseUrl={imageBaseUrl} />
+                    {motion !== "cut" && (
+                      <Sequence from={from} durationInFrames={Math.min(transitionFrames(motion), frames)}>
+                        <Leaving motion={motion}>
+                          <LastPicture entry={before} imageBaseUrl={imageBaseUrl} />
+                        </Leaving>
                       </Sequence>
                     )}
                     <Sequence from={from} durationInFrames={frames}>
-                      <Transition kind={before ? scene.transition : "cut"}>
+                      <Entering motion={motion}>
                         <ScenePicture scene={scene} frames={frames} imageBaseUrl={imageBaseUrl} />
-                      </Transition>
+                      </Entering>
                       {scene.clip && <Html5Audio src={`${audioBaseUrl}/${scene.clip.file}${fileQuery}`} />}
                     </Sequence>
                     {/* Outside the scene's sequence, so a sound may ring on into the next one. */}

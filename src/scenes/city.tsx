@@ -7,7 +7,7 @@ import { defineScene } from "@/scene-kit/define-scene";
 import { textDirection } from "@/scene-kit/direction";
 import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
-import { SceneContext, useBackground, useEnter, useProgress, useStage } from "@/scene-kit/stage";
+import { PresenterContext, SceneContext, useBackground, useEnter, useProgress, useStage } from "@/scene-kit/stage";
 import { fonts, usePalette } from "@/scene-kit/theme";
 import { Building } from "@/video/city/buildings";
 import { projectToScreen, type CameraView } from "@/video/city/camera";
@@ -16,6 +16,7 @@ import { DEFAULT_STYLE } from "@/core/project";
 import { findRoute, PLACES, pointOnRoute, SCENERY, type PlaceId, type Point } from "@/video/city/map";
 import { CityModel, MODELS } from "@/video/city/models";
 import { GroundRing } from "@/video/city/parts";
+import { PRESENTER_ITEM, placePresenter } from "@/video/presenter-place";
 import { CameraRig, Car, Ground, Lights, Signal } from "@/video/city/world";
 
 type Ending = "glow" | "success" | "error";
@@ -48,7 +49,8 @@ function City({ headline, from, to, traveler, shot, ending, label, ...cameraMove
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const { isRendering } = useRemotionEnvironment();
-  const { width, height, unit, content } = useStage();
+  const stage = useStage();
+  const { width, height, unit, content } = stage;
   const palette = usePalette();
   const background = useBackground(palette.sky);
   const headlineIn = useEnter(4);
@@ -109,6 +111,12 @@ function City({ headline, from, to, traveler, shot, ending, label, ...cameraMove
     mix(mix(cameraRoute[1], point[1], onTraveler), CITY_CENTER[1], towardCenter),
   ] as const;
 
+  // Step aside for the presenter, so nothing important happens behind them. The far view shows it all anyway.
+  const presenter = useContext(PresenterContext);
+  const person = presenter && scene?.showPresenter && placePresenter(stage, presenter, scene.styles[PRESENTER_ITEM]);
+  const personAt = person ? (person.left + person.width / 2 - content.left) / content.width - 0.5 : 0;
+  const aside = Math.abs(personAt) < 0.1 ? 0 : -Math.sign(personAt) * 0.32 * (person ? person.width : 0);
+
   const view: CameraView = {
     target,
     targetHeight: 2,
@@ -117,7 +125,7 @@ function City({ headline, from, to, traveler, shot, ending, label, ...cameraMove
     width,
     height,
     center: {
-      x: content.left + content.width / 2 + cameraMove.panX * unit,
+      x: content.left + content.width / 2 + aside * (1 - towardCenter) + cameraMove.panX * unit,
       y: content.top + content.height * 0.6 + cameraMove.panY * unit,
     },
   };

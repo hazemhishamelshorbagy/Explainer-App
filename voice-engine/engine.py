@@ -70,6 +70,31 @@ def write_wav(target, samples, rate):
         file.writeframes((np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes())
 
 
+def remove_noise(samples, rate):
+    """Lowers steady background noise, such as a fan, hiss or hum, and leaves the words."""
+    import numpy as np
+    from scipy.ndimage import uniform_filter
+    from scipy.signal import butter, istft, sosfiltfilt, stft
+
+    samples = np.asarray(samples, dtype=np.float32)
+    if len(samples) < rate // 2:
+        return samples
+    samples = sosfiltfilt(butter(4, 70, "highpass", fs=rate, output="sos"), samples)
+    size = 1024  # samples looked at together
+    _, _, waves = stft(samples, rate, nperseg=size, noverlap=size * 3 // 4)
+    power = np.abs(waves) ** 2
+    loud = power.mean(axis=0)
+    # Pauses that are pure silence say nothing about the noise under the words.
+    real = np.flatnonzero(loud > loud.max() * 1e-7)
+    quiet = real[np.argsort(loud[real])[: max(4, len(real) // 10)]]
+    noise = power[:, quiet].mean(axis=1, keepdims=True)
+    # How much of each tone to keep: all of it where the voice is, very little where only noise is.
+    keep = np.clip(1 - 3 * noise / np.maximum(uniform_filter(power, (3, 5)), 1e-12), 0, 1) ** 0.5
+    keep = np.maximum(uniform_filter(keep, (3, 3)), 0.06)
+    _, out = istft(waves * keep, rate, nperseg=size, noverlap=size * 3 // 4)
+    return out[: len(samples)].astype(np.float32)
+
+
 class English:
     """Chatterbox. Nano is its small version, made to run without a graphics card."""
 
@@ -176,13 +201,20 @@ class Egyptian:
         key = (path, file.st_mtime_ns, file.st_size, text)
         if key == self.sample_key:
             return
-        self.sample = self.model.create_voice_clone_prompt(ref_audio=path, ref_text=text)
+        import librosa
+        import torch
+
+        # The model copies everything it hears in the sample, the noise of the room too.
+        samples, rate = librosa.load(path, sr=None, mono=True)
+        samples = torch.from_numpy(remove_noise(samples, rate))
+        self.sample = self.model.create_voice_clone_prompt(ref_audio=(samples, rate), ref_text=text)
         self.sample_key = key
 
     def say(self, text):
-        return self.model.generate(
+        speech = self.model.generate(
             text=text, language="arz", voice_clone_prompt=self.sample, num_step=self.steps
         )[0]
+        return remove_noise(speech, self.rate)
 
 
 VOICES = {"en": English, "ar": Egyptian}
