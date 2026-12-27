@@ -10,8 +10,9 @@ import { EditingContext, type Editing } from "@/scene-kit/editing";
 import { resolveValue } from "@/scene-kit/fields";
 import { getSceneDefinition } from "@/scene-kit/registry";
 import { screenToGround } from "@/video/city/camera";
+import { PRESENTER_ITEM } from "@/video/presenter-place";
 import { describeItem } from "./items";
-import { boxInside, designPerScreen, findItem, type Box } from "./on-screen";
+import { boxInside, createMover, designPerScreen, findItem, type Box } from "./on-screen";
 import { useEditor } from "./store";
 
 const DRAG_THRESHOLD = 4;
@@ -45,6 +46,8 @@ type Drag = { sceneId: string; pointerX: number; pointerY: number } & (
       element: HTMLElement;
       /** Middle of the item when the drag began, and the lines it can jump onto. */
       center: { x: number; y: number };
+      box: Box;
+      move: ReturnType<typeof createMover>;
       lines: { x: number[]; y: number[] };
     }
   | { kind: "resize"; item: string; startScale: number; centerX: number; centerY: number }
@@ -84,7 +87,7 @@ function SelectionFrame({
 }) {
   const box = useItemBox(root, sceneId, item);
   if (!box) return null;
-  const canRotate = !item.startsWith("3d.");
+  const canRotate = !item.startsWith("3d.") && item !== PRESENTER_ITEM;
   return (
     <div data-selection className="pointer-events-none absolute z-10 outline-2 outline-accent" style={box}>
       {CORNERS.map((corner) => (
@@ -219,6 +222,7 @@ export function VideoCanvas({
     const others = [...root.current.querySelectorAll<HTMLElement>(`[data-item][data-scene="${CSS.escape(sceneId)}"]`)]
       .filter((other) => other !== element && !other.dataset.zoom)
       .map((other) => middle(boxInside(root.current!, other)));
+    const box = boxInside(root.current, element);
     drag.current = {
       kind: "move",
       ...pointer,
@@ -227,7 +231,9 @@ export function VideoCanvas({
       moved: false,
       startX: style.x,
       startY: style.y,
-      center: middle(boxInside(root.current, element)),
+      center: middle(box),
+      box,
+      move: createMover(element, style),
       lines: {
         x: [root.current.clientWidth / 2, ...others.map(({ x }) => x)],
         y: [root.current.clientHeight / 2, ...others.map(({ y }) => y)],
@@ -308,11 +314,14 @@ export function VideoCanvas({
     const lineY = near(current.lines.y, current.center.y + deltaY);
     if (lineX !== null) deltaX = lineX - current.center.x;
     if (lineY !== null) deltaY = lineY - current.center.y;
+    if (current.item === PRESENTER_ITEM && root.current) {
+      // It never leaves the video, so the pointer shouldn't run ahead of it either.
+      const { left, top, width, height } = current.box;
+      deltaX = Math.min(root.current.clientWidth - left - width, Math.max(-left, deltaX));
+      deltaY = Math.min(root.current.clientHeight - top - height, Math.max(-top, deltaY));
+    }
     setGuides({ x: lineX, y: lineY });
-    styleItem(current.sceneId, current.item, {
-      x: Math.round(current.startX + deltaX * scale),
-      y: Math.round(current.startY + deltaY * scale),
-    });
+    styleItem(current.sceneId, current.item, current.move(deltaX * scale, deltaY * scale));
   }
 
   function onPointerUp() {

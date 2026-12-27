@@ -1,4 +1,5 @@
 import { designUnit, type FormatPreset } from "@/core/formats";
+import type { ItemStyle } from "@/core/project";
 
 export interface Box {
   left: number;
@@ -21,15 +22,33 @@ export function boxInside(root: HTMLElement, element: HTMLElement): Box {
 export const designPerScreen = (root: HTMLElement | null, format: FormatPreset) =>
   format.width / (root?.clientWidth || format.width) / designUnit(format);
 
-/** How far an item has to move to sit in the middle of the video, in design pixels. */
-export function distanceToMiddle(format: FormatPreset, sceneId: string, item: string): { x: number; y: number } | null {
+/** Turns a move in design pixels into the item's new `x` and `y`. */
+export function createMover(element: HTMLElement, style: Pick<ItemStyle, "x" | "y">) {
+  if (!element.dataset.place) {
+    return (x: number, y: number) => ({ x: Math.round(style.x + x), y: Math.round(style.y + y) });
+  }
+  // The presenter's place is a share of the video. See placePresenter.
+  const place = JSON.parse(element.dataset.place) as Record<"x" | "y" | "travelX" | "travelY", number>;
+  return (x: number, y: number) => ({
+    x: Number((place.x + x / place.travelX).toFixed(4)),
+    y: Number((place.y + y / place.travelY).toFixed(4)),
+  });
+}
+
+/** Where an item has to be to sit in the middle of the video. */
+export function middlePlace(
+  format: FormatPreset,
+  sceneId: string,
+  item: string,
+  style: Pick<ItemStyle, "x" | "y">,
+): { x: number; y: number } | null {
   const root = document.querySelector<HTMLElement>("[data-video-canvas]");
   const element = findItem(root, sceneId, item);
   if (!root || !element) return null;
   const { left, top, width, height } = boxInside(root, element);
   const scale = designPerScreen(root, format);
-  return {
-    x: (root.clientWidth / 2 - left - width / 2) * scale,
-    y: (root.clientHeight / 2 - top - height / 2) * scale,
-  };
+  return createMover(element, style)(
+    (root.clientWidth / 2 - left - width / 2) * scale,
+    (root.clientHeight / 2 - top - height / 2) * scale,
+  );
 }

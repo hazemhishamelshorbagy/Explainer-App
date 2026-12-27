@@ -13,9 +13,11 @@ import {
   type CityObject,
   type ItemStyle,
   type Layer,
+  type Presenter,
   type Project,
   type Scene,
 } from "@/core/project";
+import { PRESENTER_ITEM } from "@/video/presenter-place";
 import { describeItem } from "./items";
 
 const AUTOSAVE_MS = 600;
@@ -55,6 +57,10 @@ export interface EditorState {
   updateScene(sceneId: string, change: Partial<Omit<Scene, "id">>): void;
   /** Null puts the item back where the look wants it. */
   styleItem(sceneId: string, item: string, change: Partial<ItemStyle> | null): void;
+  /** Gives the presenter the place and size it has in one scene in all of them. */
+  placePresenterEverywhere(sceneId: string): void;
+  /** Sends the presenter to a corner in every scene. */
+  setPresenterCorner(corner: Presenter["corner"]): void;
   /** Adds a layer and selects it. */
   addLayer(sceneId: string, layer: Layer): void;
   updateLayer(sceneId: string, layer: Layer): void;
@@ -176,7 +182,10 @@ export function createEditorStore(initial: Project) {
       undo: () => restore(history.undo(get().project)),
       redo: () => restore(history.redo(get().project)),
       flush,
-      updateProject: (change) => edit(change, {}, `project ${Object.keys(change).join()}`),
+      updateProject: (change) => {
+        const isGone = change.presenter === null && get().selectedItem === PRESENTER_ITEM;
+        edit(change, isGone ? { selectedItem: null } : {}, `project ${Object.keys(change).join()}`);
+      },
       setCleared: (isCleared) => set({ isCleared }),
       select: (selectedId) => {
         settle();
@@ -212,6 +221,28 @@ export function createEditorStore(initial: Project) {
           {},
           change && `${sceneId} ${item} ${Object.keys(change).join()}`,
         );
+      },
+      placePresenterEverywhere: (sceneId) => {
+        const { scenes } = get().project;
+        const style = scenes.find(({ id }) => id === sceneId)?.styles[PRESENTER_ITEM];
+        edit({
+          scenes: scenes.map((scene) => {
+            const styles = withoutStyle(scene.styles, PRESENTER_ITEM);
+            return { ...scene, styles: style ? { ...styles, [PRESENTER_ITEM]: style } : styles };
+          }),
+        });
+      },
+      setPresenterCorner: (corner) => {
+        const { scenes, presenter } = get().project;
+        if (!presenter) return;
+        edit({
+          presenter: { ...presenter, corner },
+          scenes: scenes.map((scene) => {
+            const style = scene.styles[PRESENTER_ITEM];
+            if (!style) return scene;
+            return { ...scene, styles: { ...scene.styles, [PRESENTER_ITEM]: { ...style, x: 0, y: 0 } } };
+          }),
+        });
       },
       addLayer: (sceneId, layer) => {
         get().selectItem(null);

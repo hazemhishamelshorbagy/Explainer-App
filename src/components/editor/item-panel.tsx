@@ -23,7 +23,7 @@ import { DEFAULT_STYLE, type ItemStyle, type Scene } from "@/core/project";
 import { FPS, sceneFrames } from "@/core/timeline";
 import { fonts } from "@/scene-kit/theme";
 import type { EditableItem } from "./items";
-import { distanceToMiddle } from "./on-screen";
+import { middlePlace } from "./on-screen";
 import { useEditor } from "./store";
 import { Swatches } from "./swatches";
 
@@ -94,6 +94,7 @@ export function ItemPanel({ scene, item, details }: { scene: Scene; item: string
   const styleItem = useEditor((state) => state.styleItem);
   const selectItem = useEditor((state) => state.selectItem);
   const removeItem = useEditor((state) => state.removeItem);
+  const placeEverywhere = useEditor((state) => state.placePresenterEverywhere);
   const updateLayer = useEditor((state) => state.updateLayer);
   const duplicateLayer = useEditor((state) => state.duplicateLayer);
   const reorderLayer = useEditor((state) => state.reorderLayer);
@@ -104,12 +105,13 @@ export function ItemPanel({ scene, item, details }: { scene: Scene; item: string
   const style = saved ?? DEFAULT_STYLE;
   const { kind, layer } = details;
   const is3D = kind === "3d";
+  const isPresenter = kind === "presenter";
   const isTraveler = item === "3d.traveler";
   const seconds = sceneFrames(scene) / FPS;
   const change = (next: Partial<ItemStyle>) => styleItem(scene.id, item, next);
   const center = (axis: "x" | "y") => {
-    const distance = distanceToMiddle(format, scene.id, item);
-    if (distance) change({ [axis]: Math.round(style[axis] + distance[axis]) });
+    const middle = middlePlace(format, scene.id, item, style);
+    if (middle) change({ [axis]: middle[axis] });
   };
   const order = layer ? scene.layers.indexOf(layer) : -1;
 
@@ -166,7 +168,7 @@ export function ItemPanel({ scene, item, details }: { scene: Scene; item: string
         </>
       )}
 
-      {kind !== "image" && (
+      {kind !== "image" && !isPresenter && (
         <Swatches label="Color" value={style.color} resetLabel="Original" onChange={(color) => change({ color })} />
       )}
       {kind === "text" && (
@@ -220,7 +222,7 @@ export function ItemPanel({ scene, item, details }: { scene: Scene; item: string
           onChange={(scale) => change({ scale })}
         />
       </Row>
-      {!isTraveler && (
+      {!isTraveler && !isPresenter && (
         <Row label="Rotate">
           <SliderInput
             min={-180}
@@ -232,7 +234,7 @@ export function ItemPanel({ scene, item, details }: { scene: Scene; item: string
         </Row>
       )}
 
-      {!is3D && (
+      {!is3D && !isPresenter && (
         <>
           <Row label="Opacity">
             <SliderInput
@@ -295,16 +297,31 @@ export function ItemPanel({ scene, item, details }: { scene: Scene; item: string
               onChange={(until) => change({ until: Math.min(1, Math.max(until, style.from + 0.1 / seconds)) })}
             />
           </Row>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => center("x")}>
-              <AlignCenterVertical aria-hidden className="size-4" />
-              Center across
-            </Button>
-            <Button onClick={() => center("y")}>
-              <AlignCenterHorizontal aria-hidden className="size-4" />
-              Center down
-            </Button>
-          </div>
+        </>
+      )}
+
+      {!is3D && (
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => center("x")}>
+            <AlignCenterVertical aria-hidden className="size-4" />
+            Center across
+          </Button>
+          <Button onClick={() => center("y")}>
+            <AlignCenterHorizontal aria-hidden className="size-4" />
+            Center down
+          </Button>
+        </div>
+      )}
+      {isPresenter && (
+        <>
+          <Button onClick={() => placeEverywhere(scene.id)}>
+            <Copy aria-hidden className="size-4" />
+            Use this place in every scene
+          </Button>
+          <p className="text-xs leading-relaxed text-muted">
+            Drag it anywhere on the video. Each scene can have its own place, and the presenter glides from one to the
+            next. Delete hides it in this scene only.
+          </p>
         </>
       )}
 

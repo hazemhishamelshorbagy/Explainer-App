@@ -93,6 +93,8 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 
 **The presenter speaks without AI.** `src/core/speech.ts` turns each recording into one mouth shape per frame: loudness opens it, sharpness of the sound widens it. The editor reads recordings in the browser. A picture is animated by stretching its own pixels around the mouth, eyes and chin (`src/video/puppet.ts`), so it keeps its style. For a render the server reads them and passes the shapes along, so the render browser needs no extra access.
 
+**The presenter can stand anywhere.** Its place in a scene is the style `@presenter`, so dragging, resizing and undo work as for any item. Its `x` and `y` are shares of the way from its corner to the opposite one (`src/video/presenter-place.ts`). That keeps the middle in the middle in every format, and it never leaves the video.
+
 **Feelings are rules, not AI.** `src/core/feelings.ts` gives each sentence a feeling from its punctuation and a short list of words, and finds the strongest moments of the voice. `src/video/acting.ts` turns both into eyebrows, smile, eyes and head moves, plus small movements that vary but are the same in every render. `bend` in `puppet.ts` says how far each point of a picture moves for that. A test checks that no expression folds the picture over itself. A scene can also fix its feeling (`feeling`).
 
 **Images are checked by content.** The server looks at the bytes, not the file name, and serves images with a policy that stops scripts inside an SVG.

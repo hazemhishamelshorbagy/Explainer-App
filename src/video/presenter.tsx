@@ -1,5 +1,5 @@
 import { useContext, useMemo } from "react";
-import { spring, useCurrentFrame } from "remotion";
+import { Easing, interpolate, spring, useCurrentFrame } from "remotion";
 import { findStresses, timeFeelings } from "@/core/feelings";
 import type { Presenter } from "@/core/project";
 import { CLOSED_MOUTH, type Mouth } from "@/core/speech";
@@ -9,10 +9,11 @@ import { usePalette } from "@/scene-kit/theme";
 import { act } from "./acting";
 import { FileQueryContext } from "./file-query";
 import { Figure } from "./figure";
+import { placePresenter, PRESENTER_ITEM } from "./presenter-place";
 
-const SIZE = 260;
+const GLIDE_FRAMES = 18;
 const NO_VOICE: Mouth[] = [];
-/** Your cartoon, in one corner for the whole video, so it doesn't slide away with the scenes. */
+/** Your cartoon, on top of the scenes, so it doesn't slide away with them. It glides to its place in each one. */
 export function PresenterOverlay({
   presenter,
   timeline,
@@ -25,7 +26,7 @@ export function PresenterOverlay({
   imageBaseUrl: string;
 }) {
   const frame = useCurrentFrame();
-  const { unit, content } = useStage();
+  const stage = useStage();
   const palette = usePalette();
   const fileQuery = useContext(FileQueryContext);
   const index = timeline.findLastIndex(({ from }) => from <= frame);
@@ -45,21 +46,32 @@ export function PresenterOverlay({
 
   const hiddenBefore = timeline.slice(0, index).findLastIndex(({ scene }) => !scene.showPresenter);
   const enter = spring({ frame: frame - timeline[hiddenBefore + 1].from, fps: FPS, config: { damping: 14 } });
-  const width = SIZE * unit * presenter.size;
-  const height = (width * 270) / 240;
-  const [vertical, horizontal] = presenter.corner.split("-");
+  const place = placePresenter(stage, presenter, scene.styles[PRESENTER_ITEM]);
+  const before = timeline[index - 1]?.scene;
+  const last = before?.showPresenter ? placePresenter(stage, presenter, before.styles[PRESENTER_ITEM]) : place;
+  const glide = interpolate(at, [0, GLIDE_FRAMES], [0, 1], {
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
+  const between = (side: "left" | "top" | "width" | "height") => last[side] + (place[side] - last[side]) * glide;
   return (
     <div
+      data-item={PRESENTER_ITEM}
+      data-scene={scene.id}
+      // For the editor: what dragging it one design pixel changes, and from where.
+      data-place={JSON.stringify({
+        x: place.x,
+        y: place.y,
+        travelX: place.travel.x / stage.unit,
+        travelY: place.travel.y / stage.unit,
+      })}
       style={{
         position: "absolute",
-        left: horizontal === "left" ? content.left : content.left + content.width - width,
-        // The caption sits right below `content`, so the two never overlap.
-        top: vertical === "top" ? content.top : content.top + content.height - height,
-        width,
-        height,
+        left: between("left"),
+        top: between("top"),
+        width: between("width"),
+        height: between("height"),
         transform: `scale(${enter})`,
-        transformOrigin: `${horizontal} ${vertical}`,
-        pointerEvents: "none",
       }}
     >
       <Figure

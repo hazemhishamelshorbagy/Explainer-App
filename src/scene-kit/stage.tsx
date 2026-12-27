@@ -15,9 +15,7 @@ const CAPTION_BAND = 190;
  * Where a scene may draw. Sizes multiplied by `unit` look the same in every
  * format, and `content` already leaves out the platform's buttons and captions.
  */
-export function useStage() {
-  const format = useContext(FormatContext);
-  if (!format) throw new Error("useStage must be used inside a scene");
+export function measureStage(format: FormatPreset) {
   const { width, height, safeArea } = format;
   const isWide = width > height;
   const unit = designUnit(format);
@@ -36,6 +34,14 @@ export function useStage() {
       height: height - safeArea.top - safeArea.bottom - captionBand,
     },
   };
+}
+
+export type StageInfo = ReturnType<typeof measureStage>;
+
+export function useStage(): StageInfo {
+  const format = useContext(FormatContext);
+  if (!format) throw new Error("useStage must be used inside a scene");
+  return measureStage(format);
 }
 
 /** The background picked for this scene, or the look's own. */

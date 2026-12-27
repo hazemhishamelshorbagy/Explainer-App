@@ -3,9 +3,10 @@ import { resolveValue } from "@/scene-kit/fields";
 import { getSceneDefinition } from "@/scene-kit/registry";
 import { PLACES, SCENERY, type PlaceId } from "@/video/city/map";
 import { MODELS } from "@/video/city/models";
+import { PRESENTER_ITEM } from "@/video/presenter-place";
 
 export interface EditableItem {
-  kind: "text" | "image" | "icon" | "shape" | "3d";
+  kind: "text" | "image" | "icon" | "shape" | "3d" | "presenter";
   label: string;
   /** Null when there is no text to edit. */
   text: string | null;
@@ -30,6 +31,11 @@ function describe3D(scene: Scene, id: string): string | undefined {
 export function describeItem(scene: Scene, item: string): EditableItem | null {
   if (item === "@caption") {
     return { ...base, label: "Caption", text: scene.caption, multiline: true, write: (caption) => ({ caption }) };
+  }
+
+  if (item === PRESENTER_ITEM) {
+    if (!scene.showPresenter) return null;
+    return { ...base, kind: "presenter", label: "Presenter", write: () => ({ showPresenter: false }) };
   }
 
   const [name, part] = item.split(".");

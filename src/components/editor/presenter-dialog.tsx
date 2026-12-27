@@ -171,6 +171,7 @@ function Talking({ presenter, theme, scene }: { presenter: Presenter; theme: str
 export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps; onClose: () => void }) {
   const updateProject = useEditor((state) => state.updateProject);
   const updateScene = useEditor((state) => state.updateScene);
+  const setCorner = useEditor((state) => state.setPresenterCorner);
   const selectedId = useEditor((state) => state.selectedId);
   const { presenter } = video;
   const entry = buildTimeline(video.scenes).find(({ scene }) => scene.id === selectedId);
@@ -185,7 +186,7 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
           <Talking presenter={lastLook} theme={video.theme} />
         </div>
         <p className="mt-4 text-sm text-muted">
-          A cartoon of you in the corner of the video. Its mouth moves with your voice, in any language.
+          A cartoon of you that you can put anywhere on the video. Its mouth moves with your voice, in any language.
         </p>
         <Button variant="primary" className="mt-4" onClick={() => updateProject({ presenter: lastLook })}>
           Add the presenter
@@ -289,10 +290,13 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
           )}
           <div className="grid grid-cols-2 gap-4 border-t border-border pt-4">
             <Select
-              label="Corner"
+              label="Corner, in every scene"
               options={CORNERS}
               value={presenter.corner}
-              onChange={(corner) => change({ corner })}
+              onChange={(corner) => {
+                rememberLook({ ...presenter, corner });
+                setCorner(corner);
+              }}
             />
             <LabeledField label="Size">
               {({ id }) => (
@@ -308,6 +312,9 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
               )}
             </LabeledField>
           </div>
+          <p className="text-xs text-muted">
+            Want it somewhere else? Close this window and drag the presenter on the video.
+          </p>
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input
               type="checkbox"
