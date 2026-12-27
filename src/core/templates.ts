@@ -98,6 +98,92 @@ export const TEMPLATES: readonly Template[] = [
     ],
   },
   {
+    id: "payment-gateway-3d",
+    name: "What is a payment gateway",
+    description:
+      "A 50-second explainer in plain words: who sees your card number, what the shop gets instead, and who asks the bank.",
+    createScenes: () => [
+      createScene("city", {
+        ...spoken("You're buying shoes online. You type your card number, and tap Pay. Can the shop see that number?"),
+        seconds: 7,
+        sounds: [sound("Click", 0.3, 0.6)],
+        values: {
+          headline: "Who sees your card number?",
+          from: "phone",
+          to: "phone",
+          ending: "glow",
+          label: "Pay $40",
+        },
+      }),
+      createScene("city", {
+        ...spoken(
+          "Usually, it can't. Your card goes straight to a payment gateway. Think of the card machine on a shop counter, but for the internet.",
+        ),
+        seconds: 9,
+        sounds: drive(),
+        values: {
+          headline: "Meet the payment gateway",
+          from: "phone",
+          to: "gateway",
+          ending: "success",
+          label: "Card locked away",
+        },
+      }),
+      createScene("comparison", {
+        ...spoken(
+          "The gateway locks your card away, and gives the shop a ticket instead. Like a coat check: the ticket only works there, so it's no use to a thief.",
+        ),
+        seconds: 10,
+        sounds: [sound("Pop", 0.04, 0.3), sound("Ding", 0.42, 0.3)],
+        showPresenter: false,
+        values: {
+          wrongTitle: "The shop doesn't get your card",
+          wrongPoints: ["The number works in other shops", "A thief could spend with it"],
+          rightTitle: "It gets a ticket",
+          rightPoints: ["It only works for this shop", "Engineers call it a token"],
+        },
+      }),
+      createScene("city", {
+        ...spoken("Next, the gateway asks your bank two questions. Is this card real? And is there enough money?"),
+        seconds: 7.5,
+        sounds: drive(),
+        values: {
+          headline: "Two questions for the bank",
+          from: "gateway",
+          to: "bank",
+          ending: "success",
+          label: "Yes and yes",
+        },
+      }),
+      createScene("city", {
+        ...spoken(
+          "The bank says yes, and the good news drives back: paid! If the bank says no, the payment simply stops.",
+        ),
+        seconds: 8,
+        sounds: [sound("Whoosh", 0.1, 0.25), sound("Success", 0.58, 0.4)],
+        values: {
+          headline: "The answer comes back",
+          from: "bank",
+          to: "phone",
+          shot: "overview",
+          ending: "success",
+          label: "Paid",
+        },
+      }),
+      createScene("title", {
+        ...spoken(
+          "So a payment gateway is a trusted messenger between you, the shop and the bank. The shop gets paid, without holding your card.",
+        ),
+        seconds: 8,
+        values: {
+          kicker: "Payment gateway",
+          title: "The trusted messenger for your money",
+          subtitle: "Between you, the shop and the bank",
+        },
+      }),
+    ],
+  },
+  {
     id: "idempotency-2d",
     name: "Why you never get charged twice",
     description: "A flat 2D explainer that uses every 2D look: title, request flow, code and right vs wrong.",
