@@ -13,6 +13,7 @@ const defaultProps: ExplainerVideoProps = {
   soundBaseUrl: "",
   theme: "fresh",
   music: null,
+  presenter: null,
 };
 
 function Root() {

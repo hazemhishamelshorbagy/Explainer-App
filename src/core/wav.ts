@@ -40,3 +40,13 @@ export function wavDurationMs(bytes: ArrayBuffer): number | null {
   if (byteRate === 0 || dataBytes === 0 || dataBytes > bytes.byteLength - HEADER_BYTES) return null;
   return (dataBytes / byteRate) * 1000;
 }
+
+/** The samples of a WAV file made by `encodeWav`, or null if the bytes are anything else. */
+export function readWav(bytes: ArrayBuffer): { samples: Float32Array; sampleRate: number } | null {
+  if (wavDurationMs(bytes) === null) return null;
+  const view = new DataView(bytes);
+  if (view.getUint16(20, true) !== 1 || view.getUint16(22, true) !== 1 || view.getUint16(34, true) !== 16) return null;
+  const samples = new Float32Array(Math.floor(view.getUint32(40, true) / 2));
+  for (let i = 0; i < samples.length; i++) samples[i] = view.getInt16(HEADER_BYTES + i * 2, true) / 32768;
+  return { samples, sampleRate: view.getUint32(24, true) };
+}

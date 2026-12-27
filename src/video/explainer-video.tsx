@@ -4,6 +4,7 @@ import { timeCaption } from "@/core/captions";
 import { getFormat, type FormatId } from "@/core/formats";
 import type { Music, Project, Scene } from "@/core/project";
 import { createMusicVolume } from "@/core/sounds";
+import type { Mouth } from "@/core/speech";
 import { buildTimeline, FPS, totalFrames, type TimelineEntry } from "@/core/timeline";
 import { EditingContext } from "@/scene-kit/editing";
 import { getSceneDefinition } from "@/scene-kit/registry";
@@ -13,12 +14,16 @@ import { fonts, getPalette, PaletteContext, usePalette } from "@/scene-kit/theme
 import { FileQueryContext } from "./file-query";
 import { useVideoFonts } from "./fonts";
 import { Layers } from "./layers";
+import { PresenterOverlay } from "./presenter";
 import { Transition, TRANSITION_FRAMES } from "./transition";
 
 export interface ExplainerVideoProps extends Record<string, unknown> {
   scenes: Project["scenes"];
   theme: Project["theme"];
   music: Project["music"];
+  presenter: Project["presenter"];
+  /** Mouth shapes of each recording, by file name. The presenter speaks with them. */
+  mouths?: Record<string, Mouth[]>;
   formatId: FormatId;
   /** Where voice clips are served from. Clip file names are appended to it. */
   audioBaseUrl: string;
@@ -122,6 +127,7 @@ function BackgroundMusic({ music, scenes, soundBaseUrl }: { music: Music; scenes
 
 /** The whole video. The live preview and the MP4 render both draw this component. */
 export function ExplainerVideo(props: ExplainerVideoProps) {
+  const { presenter, mouths = {} } = props;
   const { scenes, formatId, theme, music, audioBaseUrl, imageBaseUrl, soundBaseUrl, fileQuery = "" } = props;
   useVideoFonts();
   const colors = useMemo(() => getPalette(theme), [theme]);
@@ -160,6 +166,7 @@ export function ExplainerVideo(props: ExplainerVideoProps) {
                 </Fragment>
               );
             })}
+            {presenter && <PresenterOverlay presenter={presenter} timeline={timeline} mouths={mouths} />}
             {music && <BackgroundMusic music={music} scenes={scenes} soundBaseUrl={soundBaseUrl} />}
           </AbsoluteFill>
         </FileQueryContext.Provider>

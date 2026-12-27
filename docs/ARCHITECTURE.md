@@ -77,6 +77,8 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 
 **The cloned voice** is such a provider. `src/server/voice-engine.ts` starts `voice-engine/engine.py` when it is first needed and sends it one JSON line per text, so the models load once. It stops after 10 idle minutes to free memory. Cancelling restarts it, because the model can't be interrupted. English (Chatterbox) and Egyptian Arabic (VoiceTut) need different versions of the same libraries, so each has its own Python, in `data/voice/engine` and `data/voice/egyptian`. When one starts, the other stops if it has nothing to do. VoiceTut also needs the exact text of the sample, which is `passage` in `src/core/cloned-voice.ts`. Arabic text first goes through `src/core/spoken-arabic.ts`, which spells out numbers, symbols and known English terms the way Egyptians say them. To teach it a word, add it to `ENGLISH` there.
 
+**A hair style or beard for the presenter:** add its name to `HAIR_STYLES` or `FACIAL_HAIR` in `src/core/project.ts`. TypeScript then asks for its label in `presenter-dialog.tsx` and its drawing in `src/video/character.tsx`.
+
 **A stop in the city:** add it to `src/video/city/map.ts` and draw its building in `buildings.tsx`.
 
 **A server:** implement `Storage` from `src/server/storage.ts` and swap the export. The render queue also has to move out of memory, `renderMedia` can be replaced by a hosted Remotion renderer, and the local-only guard has to go. Before that, add accounts for several people with their own videos and voice samples, https with a `secure` cookie, and a limit on wrong passwords per person instead of for everyone.
@@ -86,6 +88,8 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 **Audio is always converted to WAV.** Browser recordings (WebM) don't store their length, and the scene length depends on it. WAV makes the length exact and seeking reliable. The server reads the length from the file instead of trusting the browser.
 
 **The editor loads its own project.** It doesn't get it from the page, because the browser remembers pages for its Back button. An editor opened from an old copy would save old scenes over new ones. Pages also wait for saves still in progress before reading (`src/components/pending-saves.ts`).
+
+**The presenter speaks without AI.** `src/core/speech.ts` turns each recording into one mouth shape per frame: loudness opens it, sharpness of the sound widens it. The editor reads recordings in the browser. For a render the server reads them and passes the shapes along, so the render browser needs no extra access.
 
 **Images are checked by content.** The server looks at the bytes, not the file name, and serves images with a policy that stops scripts inside an SVG.
 

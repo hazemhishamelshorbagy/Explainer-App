@@ -82,6 +82,23 @@ export const soundSchema = z.object({
 
 export const musicSchema = soundSchema.omit({ id: true, at: true });
 
+export const HAIR_STYLES = ["short", "side", "curly", "long", "scarf", "bald"] as const;
+export const FACIAL_HAIR = ["none", "stubble", "beard", "mustache"] as const;
+export const CORNERS = ["bottom-right", "bottom-left", "top-right", "top-left"] as const;
+
+/** The cartoon person who tells the story. */
+export const presenterSchema = z.object({
+  skin: colorSchema,
+  hair: z.enum(HAIR_STYLES),
+  /** Also the color of the beard, or of the headscarf. */
+  hairColor: colorSchema,
+  facialHair: z.enum(FACIAL_HAIR),
+  glasses: z.boolean(),
+  shirt: colorSchema,
+  corner: z.enum(CORNERS),
+  size: z.number().min(0.5).max(2),
+});
+
 /** Something extra placed in the 3D city. Moves and colors live in the scene's styles. */
 export const cityObjectSchema = z.object({ id: idSchema, model: z.string().max(40), x: z.number(), z: z.number() });
 
@@ -104,6 +121,8 @@ export const sceneSchema = z.object({
   background: colorSchema.nullable().default(null),
   /** How this scene replaces the one before it. */
   transition: z.enum(TRANSITIONS).default("cut"),
+  /** Only matters when the video has a presenter. */
+  showPresenter: z.boolean().default(true),
   /** Length used until a voice clip exists. After that, the clip decides. */
   seconds: z.number().min(1).max(120),
   clip: voiceClipSchema.nullable(),
@@ -119,6 +138,7 @@ export const projectSchema = z.object({
   /** Id of a color theme in src/scene-kit/theme.ts. */
   theme: z.string().max(40).default("fresh"),
   music: musicSchema.nullable().default(null),
+  presenter: presenterSchema.nullable().default(null),
 });
 
 export type VoiceClip = z.infer<typeof voiceClipSchema>;
@@ -128,6 +148,17 @@ export const DEFAULT_STYLE: ItemStyle = itemStyleSchema.parse({ x: 0, y: 0, scal
 export type Layer = z.infer<typeof layerSchema>;
 export type SceneSound = z.infer<typeof soundSchema>;
 export type Music = z.infer<typeof musicSchema>;
+export type Presenter = z.infer<typeof presenterSchema>;
+export const DEFAULT_PRESENTER: Presenter = {
+  skin: "#dba47a",
+  hair: "short",
+  hairColor: "#1d1a1f",
+  facialHair: "none",
+  glasses: false,
+  shirt: "#5aa9f0",
+  corner: "bottom-right",
+  size: 1,
+};
 export type CityObject = z.infer<typeof cityObjectSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
 export type Project = z.infer<typeof projectSchema>;
@@ -145,6 +176,7 @@ export function createScene(type: string, overrides: Partial<Omit<Scene, "id" | 
     objects: [],
     background: null,
     transition: "cut",
+    showPresenter: true,
     seconds: 5,
     clip: null,
     ...overrides,
@@ -162,5 +194,6 @@ export function createProject(name: string, scenes: Scene[]): Project {
     scenes,
     theme: "fresh",
     music: null,
+    presenter: null,
   };
 }

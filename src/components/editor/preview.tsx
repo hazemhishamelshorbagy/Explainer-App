@@ -2,7 +2,7 @@
 
 import { Player, type PlayerRef } from "@remotion/player";
 import clsx from "clsx";
-import { Boxes, ImagePlus, Shapes, Type, Volume2 } from "lucide-react";
+import { Boxes, ImagePlus, Shapes, Smile, Type, Volume2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { api } from "@/core/api";
@@ -13,8 +13,10 @@ import { ExplainerVideo, type ExplainerVideoProps } from "@/video/explainer-vide
 import { PLACES, type PlaceId } from "@/video/city/map";
 import { CityObjectPicker, ShapePicker } from "./add-dialogs";
 import { ImagePicker } from "./image-picker";
+import { PresenterDialog } from "./presenter-dialog";
 import { SoundDialog } from "./sound-dialog";
 import { useEditor } from "./store";
+import { useMouths } from "./use-mouths";
 import { Timeline } from "./timeline";
 import { VideoCanvas } from "./video-canvas";
 
@@ -33,7 +35,9 @@ export function Preview() {
   const updateProject = useEditor((state) => state.updateProject);
   const theme = useEditor((state) => state.project.theme);
   const music = useEditor((state) => state.project.music);
-  const [adding, setAdding] = useState<"image" | "shape" | "sound" | "object" | null>(null);
+  const presenter = useEditor((state) => state.project.presenter);
+  const mouths = useMouths(projectId, scenes, presenter !== null);
+  const [adding, setAdding] = useState<"image" | "shape" | "sound" | "object" | "presenter" | null>(null);
   const scene = scenes.find(({ id }) => id === selectedId);
   const format = getFormat(formatId);
   const total = totalFrames(scenes);
@@ -44,11 +48,13 @@ export function Preview() {
       formatId,
       theme,
       music,
+      presenter,
+      mouths,
       audioBaseUrl: api.audioBaseUrl(projectId),
       imageBaseUrl: api.imageBaseUrl,
       soundBaseUrl: api.soundBaseUrl,
     }),
-    [scenes, formatId, theme, music, projectId],
+    [scenes, formatId, theme, music, presenter, mouths, projectId],
   );
 
   const latestScenes = useRef(scenes);
@@ -148,6 +154,10 @@ export function Preview() {
             <Volume2 aria-hidden className="size-4 lg:size-5" />
             Sound
           </Button>
+          <Button className={toolClass} onClick={() => setAdding("presenter")}>
+            <Smile aria-hidden className="size-4 lg:size-5" />
+            Presenter
+          </Button>
           {scene?.type === "city" && (
             <Button className={toolClass} onClick={() => setAdding("object")}>
               <Boxes aria-hidden className="size-4 lg:size-5" />
@@ -186,6 +196,7 @@ export function Preview() {
       )}
       {adding === "shape" && <ShapePicker onClose={() => setAdding(null)} onPick={add} />}
       {adding === "object" && <CityObjectPicker onClose={() => setAdding(null)} onPick={addObject} />}
+      {adding === "presenter" && <PresenterDialog video={inputProps} onClose={() => setAdding(null)} />}
       {adding === "sound" && (
         <SoundDialog
           onClose={() => setAdding(null)}

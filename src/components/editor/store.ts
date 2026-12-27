@@ -47,7 +47,7 @@ export interface EditorState {
   canRedo: boolean;
   undo(): void;
   redo(): void;
-  updateProject(change: Partial<Pick<Project, "name" | "theme" | "music">>): void;
+  updateProject(change: Partial<Pick<Project, "name" | "theme" | "music" | "presenter">>): void;
   setCleared(isCleared: boolean): void;
   select(sceneId: string): void;
   selectItem(target: { sceneId: string; item: string } | null): void;

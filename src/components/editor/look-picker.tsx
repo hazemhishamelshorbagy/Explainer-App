@@ -21,6 +21,7 @@ const examples = sceneDefinitions.map((definition) => ({
     soundBaseUrl: "",
     theme: "fresh",
     music: null,
+    presenter: null,
   } satisfies ExplainerVideoProps,
 }));
 

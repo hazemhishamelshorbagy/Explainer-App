@@ -1,10 +1,11 @@
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { makeCancelSignal, renderMedia, selectComposition } from "@remotion/renderer";
 import { getFormat, type FormatId } from "@/core/formats";
 import type { Project } from "@/core/project";
 import { isActive, type RenderJob } from "@/core/render-job";
 import { COMPOSITION_ID } from "@/video/composition";
+import { readMouths } from "@/core/speech";
 import type { ExplainerVideoProps } from "@/video/explainer-video";
 import { bundleVideo } from "./bundle-video";
 import { rendererKey } from "./renderer-key";
@@ -15,6 +16,17 @@ interface QueuedJob {
   props: ExplainerVideoProps;
   cancel: () => void;
   cancelSignal: ReturnType<typeof makeCancelSignal>["cancelSignal"];
+}
+
+/** The render browser may play recordings but not read them, so their mouth shapes are worked out here. */
+async function readAllMouths(projectId: string, { scenes, presenter }: ExplainerVideoProps) {
+  if (!presenter) return {};
+  const files = scenes.flatMap(({ clip }) => (clip ? [clip.file] : []));
+  const read = async (file: string) => {
+    const bytes = await readFile(storage.audioPath(projectId, file));
+    return [file, readMouths(new Uint8Array(bytes).buffer)] as const;
+  };
+  return Object.fromEntries(await Promise.all(files.map(read)));
 }
 
 /**
@@ -49,6 +61,7 @@ class RenderQueue {
         scenes: project.scenes,
         theme: project.theme,
         music: project.music,
+        presenter: project.presenter,
         formatId,
         audioBaseUrl: `${origin}/api/projects/${project.id}/audio`,
         imageBaseUrl: `${origin}/api/images`,
@@ -98,7 +111,7 @@ class RenderQueue {
 
       const shared = {
         serveUrl,
-        inputProps: props,
+        inputProps: { ...props, mouths: await readAllMouths(job.projectId, props) },
         // Leave unset to let Remotion download its own browser on first use.
         browserExecutable: process.env.REMOTION_BROWSER_EXECUTABLE || null,
         // How the hidden browser draws 3D: the graphics card where there is
