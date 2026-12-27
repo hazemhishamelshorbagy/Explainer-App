@@ -82,19 +82,29 @@ export const soundSchema = z.object({
 
 export const musicSchema = soundSchema.omit({ id: true, at: true });
 
-export const HAIR_STYLES = ["short", "side", "curly", "long", "scarf", "bald"] as const;
-export const FACIAL_HAIR = ["none", "stubble", "beard", "mustache"] as const;
+export const HAIR_STYLES = ["short", "waves", "side", "curly", "long", "scarf", "bald"] as const;
+export const FACIAL_HAIR = ["none", "shadow", "stubble", "beard", "mustache"] as const;
+export const FACES = ["oval", "full"] as const;
+export const BROWS = ["thin", "thick"] as const;
+export const NOSES = ["small", "broad"] as const;
+export const OUTFITS = ["tshirt", "blazer", "hoodie"] as const;
 export const CORNERS = ["bottom-right", "bottom-left", "top-right", "top-left"] as const;
 
 /** The cartoon person who tells the story. */
 export const presenterSchema = z.object({
   skin: colorSchema,
+  face: z.enum(FACES).default("oval"),
+  brows: z.enum(BROWS).default("thin"),
+  nose: z.enum(NOSES).default("small"),
   hair: z.enum(HAIR_STYLES),
   /** Also the color of the beard, or of the headscarf. */
   hairColor: colorSchema,
   facialHair: z.enum(FACIAL_HAIR),
   glasses: z.boolean(),
+  outfit: z.enum(OUTFITS).default("tshirt"),
   shirt: colorSchema,
+  /** Color of the blazer or hoodie worn over the shirt. */
+  jacket: colorSchema.default("#c9b899"),
   corner: z.enum(CORNERS),
   size: z.number().min(0.5).max(2),
 });
@@ -151,11 +161,16 @@ export type Music = z.infer<typeof musicSchema>;
 export type Presenter = z.infer<typeof presenterSchema>;
 export const DEFAULT_PRESENTER: Presenter = {
   skin: "#dba47a",
+  face: "oval",
+  brows: "thin",
+  nose: "small",
   hair: "short",
   hairColor: "#1d1a1f",
   facialHair: "none",
   glasses: false,
+  outfit: "tshirt",
   shirt: "#5aa9f0",
+  jacket: "#c9b899",
   corner: "bottom-right",
   size: 1,
 };

@@ -3,16 +3,21 @@
 import { Thumbnail } from "@remotion/player";
 import { Button, Dialog, LabeledField, SliderInput } from "@/components/ui";
 import { getFormat } from "@/core/formats";
-import { DEFAULT_PRESENTER, type Presenter } from "@/core/project";
+import { DEFAULT_PRESENTER, presenterSchema, type Presenter } from "@/core/project";
 import { buildTimeline, FPS, totalFrames } from "@/core/timeline";
 import { getPalette } from "@/scene-kit/theme";
 import { Character } from "@/video/character";
 import { ExplainerVideo, type ExplainerVideoProps } from "@/video/explainer-video";
 import { useEditor } from "./store";
 
-const SKINS = ["#f7d9c0", "#efc09a", "#dba47a", "#bd8258", "#93603d", "#5f3c28"];
+const FACE: Record<Presenter["face"], string> = { oval: "Oval", full: "Full" };
+const BROWS: Record<Presenter["brows"], string> = { thin: "Thin", thick: "Thick" };
+const NOSE: Record<Presenter["nose"], string> = { small: "Small", broad: "Broad" };
+const OUTFIT: Record<Presenter["outfit"], string> = { tshirt: "T-shirt", blazer: "Blazer and shirt", hoodie: "Hoodie" };
+const SKINS = ["#f7d9c0", "#efc09a", "#dba47a", "#cf9b76", "#93603d", "#5f3c28"];
 const HAIR_COLORS = ["#1d1a1f", "#3f2a20", "#75492b", "#c08a4a", "#8d8f98", "#a9443a"];
-const SHIRTS = ["#ff7a59", "#5aa9f0", "#1f9d6f", "#a996ec", "#ffffff", "#1f2a44"];
+const JACKETS = ["#c9b899", "#1f2a44", "#55617d", "#7c2036", "#34504a", "#1d1a1f"];
+const SHIRTS = ["#b5d8ee", "#ff7a59", "#5aa9f0", "#1f9d6f", "#a996ec", "#ffffff", "#1f2a44"];
 const CORNERS: Record<Presenter["corner"], string> = {
   "bottom-right": "Bottom right",
   "bottom-left": "Bottom left",
@@ -21,6 +26,7 @@ const CORNERS: Record<Presenter["corner"], string> = {
 };
 const HAIR: Record<Presenter["hair"], string> = {
   short: "Short",
+  waves: "Short and wavy",
   side: "Side part",
   curly: "Curly",
   long: "Long",
@@ -29,10 +35,30 @@ const HAIR: Record<Presenter["hair"], string> = {
 };
 const FACIAL_HAIR: Record<Presenter["facialHair"], string> = {
   none: "None",
+  shadow: "Shaved, with a shadow",
   stubble: "Light beard",
   beard: "Full beard",
   mustache: "Mustache",
 };
+
+const LAST_LOOK = "explainer-presenter";
+
+/** The presenter made last in this browser, so a new video starts with the same person. */
+function readLastLook(): Presenter {
+  try {
+    return presenterSchema.parse(JSON.parse(localStorage.getItem(LAST_LOOK) ?? ""));
+  } catch {
+    return DEFAULT_PRESENTER; // none yet, or storage is turned off
+  }
+}
+
+function rememberLook(presenter: Presenter): void {
+  try {
+    localStorage.setItem(LAST_LOOK, JSON.stringify(presenter));
+  } catch {
+    // Storage is turned off. The video itself is still saved.
+  }
+}
 
 function Select<T extends string>({
   label,
@@ -108,22 +134,28 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
   const format = getFormat(video.formatId);
   const colors = getPalette(video.theme);
 
-  if (!presenter || !entry)
+  if (!presenter || !entry) {
+    const lastLook = readLastLook();
     return (
       <Dialog title="Cartoon presenter" onClose={onClose}>
         <div className="mx-auto w-44">
-          <Character presenter={DEFAULT_PRESENTER} background={colors.sun} ring={colors.ink} />
+          <Character presenter={lastLook} background={colors.sun} ring={colors.ink} />
         </div>
         <p className="mt-4 text-sm text-muted">
           A cartoon of you in the corner of the video. Its mouth moves with your voice, in any language.
         </p>
-        <Button variant="primary" className="mt-4" onClick={() => updateProject({ presenter: DEFAULT_PRESENTER })}>
+        <Button variant="primary" className="mt-4" onClick={() => updateProject({ presenter: lastLook })}>
           Add the presenter
         </Button>
       </Dialog>
     );
+  }
 
-  const change = (part: Partial<Presenter>) => updateProject({ presenter: { ...presenter, ...part } });
+  const change = (part: Partial<Presenter>) => {
+    const changed = { ...presenter, ...part };
+    rememberLook(changed);
+    updateProject({ presenter: changed });
+  };
   return (
     <Dialog title="Cartoon presenter" onClose={onClose} className="max-w-3xl">
       <div className="grid gap-6 sm:grid-cols-[14rem_1fr]">
@@ -142,6 +174,11 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
         </div>
         <div className="space-y-4">
           <Colors label="Skin" colors={SKINS} value={presenter.skin} onChange={(skin) => change({ skin })} />
+          <div className="grid grid-cols-3 gap-4">
+            <Select label="Face" options={FACE} value={presenter.face} onChange={(face) => change({ face })} />
+            <Select label="Eyebrows" options={BROWS} value={presenter.brows} onChange={(brows) => change({ brows })} />
+            <Select label="Nose" options={NOSE} value={presenter.nose} onChange={(nose) => change({ nose })} />
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <Select label="Hair" options={HAIR} value={presenter.hair} onChange={(hair) => change({ hair })} />
             <Select
@@ -157,7 +194,16 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
             value={presenter.hairColor}
             onChange={(hairColor) => change({ hairColor })}
           />
+          <Select label="Clothes" options={OUTFIT} value={presenter.outfit} onChange={(outfit) => change({ outfit })} />
           <Colors label="Shirt" colors={SHIRTS} value={presenter.shirt} onChange={(shirt) => change({ shirt })} />
+          {presenter.outfit !== "tshirt" && (
+            <Colors
+              label={presenter.outfit === "blazer" ? "Blazer color" : "Hoodie color"}
+              colors={JACKETS}
+              value={presenter.jacket}
+              onChange={(jacket) => change({ jacket })}
+            />
+          )}
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input
               type="checkbox"

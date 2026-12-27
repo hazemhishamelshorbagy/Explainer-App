@@ -1,6 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createProject, createScene, DEFAULT_PRESENTER, FACIAL_HAIR, HAIR_STYLES, projectSchema } from "@/core/project";
+import {
+  BROWS,
+  createProject,
+  createScene,
+  DEFAULT_PRESENTER,
+  FACES,
+  FACIAL_HAIR,
+  HAIR_STYLES,
+  NOSES,
+  OUTFITS,
+  presenterSchema,
+  projectSchema,
+} from "@/core/project";
 import { readMouths } from "@/core/speech";
 import { encodeWav, readWav } from "@/core/wav";
 import { Character } from "@/video/character";
@@ -51,10 +63,24 @@ describe("presenter", () => {
     expect(opened.scenes[0].showPresenter).toBe(true);
   });
 
-  it("draws every hair style and beard differently", () => {
+  it("draws every choice differently", () => {
     const draw = (part: object) =>
       renderToStaticMarkup(<Character presenter={{ ...DEFAULT_PRESENTER, ...part }} background="#fff" ring="#000" />);
-    expect(new Set(HAIR_STYLES.map((hair) => draw({ hair }))).size).toBe(HAIR_STYLES.length);
-    expect(new Set(FACIAL_HAIR.map((facialHair) => draw({ facialHair }))).size).toBe(FACIAL_HAIR.length);
+    const choices = {
+      hair: HAIR_STYLES,
+      facialHair: FACIAL_HAIR,
+      face: FACES,
+      brows: BROWS,
+      nose: NOSES,
+      outfit: OUTFITS,
+    };
+    for (const [name, options] of Object.entries(choices))
+      expect(new Set(options.map((option) => draw({ [name]: option }))).size, name).toBe(options.length);
+  });
+
+  it("still opens one saved before faces and clothes could be chosen", () => {
+    const old = { ...DEFAULT_PRESENTER } as Record<string, unknown>;
+    for (const name of ["face", "brows", "nose", "outfit", "jacket"]) delete old[name];
+    expect(presenterSchema.parse(old)).toEqual(DEFAULT_PRESENTER);
   });
 });
