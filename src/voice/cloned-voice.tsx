@@ -13,7 +13,14 @@ const POLL_MS = 2000;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Work in progress by scene. It lives outside the button, so you can edit other scenes meanwhile. */
-const useSpeech = create<Record<string, SpeechJob | undefined>>(() => ({}));
+export const useSpeech = create<Record<string, SpeechJob | undefined>>(() => ({}));
+
+export const isSpeaking = (sceneId: string) => useSpeech.getState()[sceneId] !== undefined;
+
+export async function cancelSpeech(sceneId: string) {
+  const job = useSpeech.getState()[sceneId];
+  if (job) await api.cancelSpeech(job.id).catch(() => {}); // it may have just finished
+}
 
 export async function speak(sceneId: string, text: string): Promise<Blob | null> {
   try {

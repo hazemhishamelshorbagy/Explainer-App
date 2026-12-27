@@ -102,6 +102,7 @@ Optional, and the only part that uses AI. Free models read each scene's text in 
 2. Run `npm run voice:setup` once. After an update that changes the voice, run it again: it only adds what is missing. The voice models alone are about 6 GB. If it stops, run it again.
 3. In a scene, press **My cloned voice** and read the short text to record a sample, once per language. Pick a quiet room: the Arabic voice cleans steady noise from the sample, but a clean recording is still better. Record only your own voice.
 4. From then on, **My cloned voice** speaks the scene. Press it again for another take. In Arabic, numbers and common English terms are spelled out for the voice, while the caption stays as you wrote it.
+5. To do the whole video at once, press **Clone all** above the scenes. It speaks them one after another while you keep working.
 
 It works without a graphics card, slowly: on a 4-core machine, 10 seconds of speech took about 30 seconds in English and 40 in Arabic. Loading the model the first time adds about half a minute. Arabic needed about 5 GB of memory. An NVIDIA card is used when there is one: when the voice starts, the terminal says whether it runs on the graphics card or the processor. The English model marks its audio with an inaudible watermark that says it was generated.
 

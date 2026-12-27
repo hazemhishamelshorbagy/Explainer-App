@@ -13,11 +13,13 @@ export function ClonedVoiceDialog({
   language,
   onClose,
   onSpeak,
+  speakLabel = "Make this scene's voice",
 }: {
   language: VoiceLanguage;
   onClose: () => void;
   /** Makes the scene's voice, once there's a sample in its language. */
   onSpeak?: () => void;
+  speakLabel?: string;
 }) {
   const [status, setStatus] = useState<VoiceStatus | null>(null);
   const [selected, setSelected] = useState(language);
@@ -118,7 +120,7 @@ export function ClonedVoiceDialog({
             {status.samples[selected] &&
               (onSpeak && selected === language ? (
                 <Button variant="primary" disabled={isBusy} onClick={onSpeak}>
-                  Make this scene&apos;s voice
+                  {speakLabel}
                 </Button>
               ) : (
                 <Button onClick={onClose}>Done</Button>

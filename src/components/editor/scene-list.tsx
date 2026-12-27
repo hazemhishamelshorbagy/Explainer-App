@@ -17,14 +17,17 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
-import { Copy, GripVertical, Mic, MicOff, Plus, Trash2 } from "lucide-react";
+import { Copy, GripVertical, LoaderCircle, Mic, MicOff, Plus, Trash2 } from "lucide-react";
 import { Button, IconButton } from "@/components/ui";
 import { isVoiceOld, type Scene } from "@/core/project";
 import { formatDuration, sceneFrames } from "@/core/timeline";
 import { getSceneDefinition } from "@/scene-kit/registry";
+import { useSpeech } from "@/voice/cloned-voice";
+import { CloneAll } from "./clone-all";
 import { useEditor } from "./store";
 
 function SceneRow({ scene, index, canDelete }: { scene: Scene; index: number; canDelete: boolean }) {
+  const isSpeaking = useSpeech((jobs) => jobs[scene.id] !== undefined);
   const selected = useEditor((state) => state.selectedId === scene.id);
   const select = useEditor((state) => state.select);
   const duplicate = useEditor((state) => state.duplicateScene);
@@ -65,7 +68,11 @@ function SceneRow({ scene, index, canDelete }: { scene: Scene; index: number; ca
         </span>
         <span className="mt-1 flex items-center gap-1.5 text-xs text-muted tabular-nums">
           {getSceneDefinition(scene.type)?.name ?? "Missing look"}, {formatDuration(sceneFrames(scene))}
-          {scene.clip &&
+          {isSpeaking && (
+            <LoaderCircle role="img" aria-label="Making the voice" className="size-3.5 animate-spin text-accent" />
+          )}
+          {!isSpeaking &&
+            scene.clip &&
             (isVoiceOld(scene) ? (
               <MicOff role="img" aria-label="The voice says the old text" className="size-3.5 text-danger" />
             ) : (
@@ -105,6 +112,7 @@ export function SceneList() {
 
   return (
     <section aria-label="Scenes" className="flex flex-col gap-3 p-4 lg:min-h-0 lg:overflow-y-auto">
+      <CloneAll />
       <DndContext id="scenes" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={scenes} strategy={verticalListSortingStrategy}>
           <ol className="space-y-2">

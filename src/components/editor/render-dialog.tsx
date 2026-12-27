@@ -7,9 +7,9 @@ import { api } from "@/core/api";
 import { FORMATS, getFormat, type FormatId } from "@/core/formats";
 import { isActive, type RenderJob } from "@/core/render-job";
 import { isVoiceOld } from "@/core/project";
-import { clonedVoice, speak } from "@/voice/cloned-voice";
+import { clonedVoice } from "@/voice/cloned-voice";
 import { useEditor } from "./store";
-import { useSaveVoice } from "./use-save-voice";
+import { useMakeVoices, useVoiceBatch } from "./use-make-voices";
 
 const POLL_MS = 1000;
 
@@ -62,12 +62,11 @@ export function RenderDialog({ onClose }: { onClose: () => void }) {
   const previewFormat = useEditor((state) => state.formatId);
   const flush = useEditor((state) => state.flush);
   const scenes = useEditor((state) => state.project.scenes);
-  const saveVoice = useSaveVoice();
+  const makeVoices = useMakeVoices();
   const silentScenes = scenes.filter((scene) => !scene.clip).length;
   const oldScenes = scenes.filter(isVoiceOld);
   const updatable = oldScenes.filter(({ clip, narration }) => clip?.provider === clonedVoice.id && narration.trim());
-  /** Which voice is being updated: 1 of 3. */
-  const [updating, setUpdating] = useState<{ number: number; total: number } | null>(null);
+  const { progress: updating, error: voiceError } = useVoiceBatch();
   const [selected, setSelected] = useState<FormatId[]>([previewFormat]);
   const [jobs, setJobs] = useState<RenderJob[]>([]);
   const [starting, setStarting] = useState(false);
@@ -99,21 +98,6 @@ export function RenderDialog({ onClose }: { onClose: () => void }) {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "That didn't work.");
     }
-  }
-
-  async function updateVoices() {
-    setError(null);
-    try {
-      for (const [index, { id, narration }] of updatable.entries()) {
-        setUpdating({ number: index + 1, total: updatable.length });
-        const audio = await speak(id, narration.trim());
-        if (!audio) break; // cancelled
-        await saveVoice(id, clonedVoice.id, narration, audio);
-      }
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "The voice couldn't be made.");
-    }
-    setUpdating(null);
   }
 
   async function start() {
@@ -169,7 +153,7 @@ export function RenderDialog({ onClose }: { onClose: () => void }) {
           </p>
           {updatable.length < oldScenes.length && <p>A voice you recorded yourself has to be recorded again.</p>}
           {(updatable.length > 0 || updating) && (
-            <Button onClick={() => void updateVoices()} disabled={updating !== null}>
+            <Button onClick={() => void makeVoices(updatable.map(({ id }) => id))} disabled={updating !== null}>
               {updating
                 ? `Making voice ${updating.number} of ${updating.total}…`
                 : `Update my cloned voice in ${updatable.length === 1 ? "it" : `${updatable.length} scenes`}`}
@@ -185,9 +169,9 @@ export function RenderDialog({ onClose }: { onClose: () => void }) {
       >
         Render {selected.length > 1 ? `${selected.length} videos` : "video"}
       </Button>
-      {error && (
+      {(error ?? voiceError) && (
         <p role="alert" className="mt-3 text-sm text-danger">
-          {error}
+          {error ?? voiceError}
         </p>
       )}
       {jobs.length > 0 && (
