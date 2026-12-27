@@ -60,6 +60,22 @@ describe("the face", () => {
     }
   });
 
+  it("keeps the pupils round in every feeling", () => {
+    const rig = guessRig(1024, 1024);
+    const eye = rig.eyes[0];
+    const radius = eye.width * 0.2;
+    // Only the eyes and eyebrows: turning the head may narrow the whole face a little.
+    for (const feeling of FEELINGS)
+      for (const lookX of [-0.7, 0, 0.7]) {
+        const face = { ...actAt(40, feeling), turn: 0, nod: 0, lookX };
+        const at = (dx: number, dy: number) =>
+          bend(rig, { ...face, wide: 0.5 }, { x: eye.x + eye.width * 0.1 + dx, y: eye.y + dy });
+        const width = at(radius, 0).x - at(-radius, 0).x;
+        const height = at(0, radius).y - at(0, -radius).y;
+        expect(Math.abs(width / height - 1), `${feeling}, looking ${lookX}`).toBeLessThan(0.08);
+      }
+  });
+
   it("never folds the picture over itself, however strong the expression", () => {
     const rig = guessRig(1024, 1024);
     const parts = ["brows", "oneBrow", "innerBrows", "smile", "eyes", "lookX", "lookY", "turn", "nod"] as const;

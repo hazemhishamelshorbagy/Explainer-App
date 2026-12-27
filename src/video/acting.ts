@@ -118,8 +118,8 @@ export function act({
   }
   const look = wander(frame, "look", 47, 4);
   // Mostly into the camera, with short looks away.
-  const away = Math.abs(look) > 0.55 ? look : 0;
-  face.lookX += away * 0.8;
+  const away = Math.abs(look) > 0.75 ? look : 0;
+  face.lookX += away * 0.7;
   face.lookY += Math.abs(away) * wander(frame, "look-y", 47, 4) * 0.5;
   face.turn += wander(frame, "turn", 71, 26) * 0.55 + away * 0.15;
   face.nod += wander(frame, "nod", 53, 24) * 0.25;

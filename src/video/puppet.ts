@@ -33,19 +33,28 @@ export function bend(rig: PuppetRig, pose: Expression & Pick<Mouth, "wide">, { x
     const up = (eye.y - y) / wide;
     const inner = 1 - between(side, -0.75, 0.55);
     const raise =
-      pose.brows * 0.2 + Math.max(0, pose.oneBrow * outward) * 0.2 + pose.innerBrows * (0.27 * inner - 0.06);
-    const height = Math.max(-0.14, Math.min(0.3, raise));
-    // Lowered eyebrows push the eyelids down with them. Raised ones leave the eyes alone.
-    const brow = around(up - 0.66, 0.34, up > 0.66 ? 1.05 : height < 0 ? 0.6 : 0.52) * around(side, 0.72, 1.12);
+      pose.brows * 0.13 + Math.max(0, pose.oneBrow * outward) * 0.13 + pose.innerBrows * (0.26 * inner - 0.08);
+    const height = Math.max(-0.05, Math.min(0.19, raise));
+    // 1 on the lashes, about 1.4 on the fold above them and 2 under the eyebrow. Only the plain skin
+    // between the last two stretches, so the eyebrows never pull the eye out of shape. Lowered ones
+    // need more room, or the skin would fold.
+    const fromEye = Math.hypot(side / 0.5, up / 0.25);
+    const brow =
+      (height > 0 ? between(fromEye, 1.52, 1.85) : between(fromEye, 1.1, 1.95)) *
+      between(up, -0.1, 0.24) *
+      around(up - 0.66, 0.34, 1.05) *
+      around(side, 0.72, 1.12);
     dy -= brow * wide * height;
 
-    const iris = around(side, 0.2, 0.5) * around(up, 0.2, 0.42);
-    dx += pose.lookX * wide * 0.1 * iris;
-    dy += pose.lookY * wide * 0.04 * iris;
-    // Wide eyes open both ways. Narrow ones are pushed up by the cheeks.
-    const lids = around(side, 0.3, 0.62);
-    if (pose.eyes > 0) dy -= pose.eyes * up * wide * 0.3 * lids * around(up, 0.25, 0.5);
-    else dy += pose.eyes * wide * 0.1 * lids * around(up + 0.32, 0.12, up > -0.32 ? 0.3 : 0.55);
+    // The whole eye moves or grows as one piece, so the pupil stays round.
+    const iris = around(side + 0.1, 0.25, 0.48) * around(up, 0.24, 0.38);
+    dx += pose.lookX * wide * 0.075 * iris;
+    dy += pose.lookY * wide * 0.02 * iris;
+    if (pose.eyes > 0) {
+      const grow = pose.eyes * 0.1 * (1 - between(Math.hypot(side / 0.5, up / 0.27), 1.1, 1.9));
+      dx += (x - eye.x) * grow;
+      dy += (y - eye.y) * grow;
+    } else dy += pose.eyes * wide * 0.055 * around(side, 0.3, 0.62) * around(up + 0.34, 0.1, up > -0.34 ? 0.24 : 0.5);
   }
 
   const across = (x - mouth.x) / (size / 2);
@@ -70,9 +79,15 @@ function moveRig(rig: PuppetRig, pose: Pose): PuppetRig {
     mouth: { x: (left.x + right.x) / 2, y, width: right.x - left.x, curve: middle.y - y },
     eyes: eyes.map((eye) => {
       const still = { ...pose, lookX: 0, lookY: 0 };
-      const top = bend(rig, still, { x: eye.x, y: eye.y - eye.height / 2 });
-      const bottom = bend(rig, still, { x: eye.x, y: eye.y + eye.height / 2 });
-      return { ...eye, x: top.x, y: (top.y + bottom.y) / 2, height: bottom.y - top.y };
+      const at = (dx: number, dy: number) =>
+        bend(rig, still, { x: eye.x + (dx * eye.width) / 2, y: eye.y + (dy * eye.height) / 2 });
+      const [top, bottom, left, right] = [at(0, -1), at(0, 1), at(-1, 0), at(1, 0)];
+      return {
+        x: (left.x + right.x) / 2,
+        y: (top.y + bottom.y) / 2,
+        width: right.x - left.x,
+        height: bottom.y - top.y,
+      };
     }),
     chin: bend(rig, pose, { x: mouth.x, y: chin }).y,
   };
@@ -82,7 +97,7 @@ function moveRig(rig: PuppetRig, pose: Pose): PuppetRig {
 function drawBent(target: CanvasRenderingContext2D, picture: CanvasImageSource, rig: PuppetRig, pose: Pose) {
   const { mouth, eyes, chin, width, height } = rig;
   target.drawImage(picture, 0, 0, width, height);
-  const tile = Math.max(4, Math.round(mouth.width / 18));
+  const tile = Math.max(4, Math.round(mouth.width / 22));
   const eye = eyes[0] ?? { y: mouth.y - mouth.width, width: mouth.width / 2 };
   const left = Math.max(0, Math.floor(mouth.x - mouth.width * 1.2));
   const top = Math.max(0, Math.floor(eye.y - eye.width * 1.8));
@@ -93,20 +108,43 @@ function drawBent(target: CanvasRenderingContext2D, picture: CanvasImageSource, 
       bend(rig, pose, { x: left + column * tile, y: top + row * tile }),
     ),
   );
+  const drawTile = (x: number, y: number, size: number, [a, b, c, d]: Point[]) => {
+    const still = [a, b, c, d].every(
+      (to, i) => Math.abs(to.x - x - (i % 2) * size) < 0.02 && Math.abs(to.y - y - (i > 1 ? size : 0)) < 0.02,
+    );
+    if (still) return;
+    // A slanted tile only fits three of its corners. Where the fourth is off, smaller tiles leave no gaps.
+    const gap = Math.hypot(a.x + d.x - b.x - c.x, a.y + d.y - b.y - c.y);
+    if (gap > 0.3 && size > 1.5) {
+      const half = size / 2;
+      const [north, west, middle, east, south] = [
+        [half, 0],
+        [0, half],
+        [half, half],
+        [size, half],
+        [half, size],
+      ].map(([dx, dy]) => bend(rig, pose, { x: x + dx, y: y + dy }));
+      drawTile(x, y, half, [a, north, west, middle]);
+      drawTile(x + half, y, half, [north, b, middle, east]);
+      drawTile(x, y + half, half, [west, middle, c, south]);
+      drawTile(x + half, y + half, half, [middle, east, south, d]);
+      return;
+    }
+    target.setTransform((b.x - a.x) / size, (b.y - a.y) / size, (c.x - a.x) / size, (c.y - a.y) / size, a.x, a.y);
+    // A little more than the tile hides the seams.
+    const w = Math.min(size + 0.7, width - x);
+    const h = Math.min(size + 0.7, height - y);
+    target.drawImage(picture, x, y, w, h, 0, 0, w, h);
+  };
   target.save();
   for (let row = 0; row < rows; row++)
-    for (let column = 0; column < columns; column++) {
-      const x = left + column * tile;
-      const y = top + row * tile;
-      const [a, b, c] = [corners[row][column], corners[row][column + 1], corners[row + 1][column]];
-      if (Math.max(...[a, b, c].map((to, i) => Math.abs(to.x - x - (i === 1 ? tile : 0)))) < 0.02)
-        if (Math.max(...[a, b, c].map((to, i) => Math.abs(to.y - y - (i === 2 ? tile : 0)))) < 0.02) continue;
-      target.setTransform((b.x - a.x) / tile, (b.y - a.y) / tile, (c.x - a.x) / tile, (c.y - a.y) / tile, a.x, a.y);
-      // One pixel more than the tile hides the seams.
-      const w = Math.min(tile + 1, width - x);
-      const h = Math.min(tile + 1, height - y);
-      target.drawImage(picture, x, y, w, h, 0, 0, w, h);
-    }
+    for (let column = 0; column < columns; column++)
+      drawTile(left + column * tile, top + row * tile, tile, [
+        corners[row][column],
+        corners[row][column + 1],
+        corners[row + 1][column],
+        corners[row + 1][column + 1],
+      ]);
   target.restore();
 }
 
@@ -182,29 +220,57 @@ function drawFace(target: CanvasRenderingContext2D, picture: CanvasImageSource, 
     target.stroke();
   }
 
-  if (pose.blink > 0.02) {
-    for (const eye of eyes) {
-      const lash = eye.height * 0.16;
-      const lids: [number, number][] = [];
-      for (let x = Math.ceil(eye.x - eye.width / 2); x <= eye.x + eye.width / 2; x++) {
-        const arc = Math.sqrt(Math.max(0, 1 - ((x - eye.x) / (eye.width / 2)) ** 2));
-        const corner = eye.y + eye.height * 0.18;
-        const top = corner - eye.height * 0.68 * arc;
-        const bottom = corner + eye.height * 0.32 * arc;
-        const lid = top + (bottom - lash * 0.6 - top) * pose.blink;
-        const skin = eye.height * 0.09;
-        column(target, picture, x, [top - skin, top - 1], [top - skin, lid]);
-        lids.push([x, lid]);
-      }
-      target.beginPath();
-      lids.forEach(([x, y]) => target.lineTo(x, y));
-      target.strokeStyle = INK;
-      target.lineWidth = lash;
-      target.lineCap = "round";
-      target.lineJoin = "round";
-      target.stroke();
-    }
-  }
+  if (pose.blink > 0.02) for (const eye of eyes) closeEye(target, picture, eye, pose.blink);
+}
+
+/** Lowers the eyelid over the eye: plain skin with the lashes on its edge. */
+function closeEye(
+  target: CanvasRenderingContext2D,
+  picture: CanvasImageSource,
+  eye: PuppetRig["eyes"][number],
+  blink: number,
+) {
+  const half = eye.width * 0.475;
+  const lash = eye.width * 0.065;
+  const corner = eye.y + eye.height * 0.16;
+  const steps = Array.from({ length: 41 }, (_, i) => i / 20 - 1);
+  const arc = (t: number) => Math.max(0, 1 - t * t) ** 0.62;
+  const open = (t: number) => corner - eye.height * 0.62 * arc(t);
+  const closed = (t: number) => corner + eye.height * 0.3 * arc(t);
+  const lid = (t: number) => open(t) + (closed(t) - open(t)) * blink;
+  const outline = (from: (t: number) => number, to: (t: number) => number) => {
+    target.beginPath();
+    for (const t of steps) target.lineTo(eye.x + t * half, from(t));
+    for (const t of steps.toReversed()) target.lineTo(eye.x + t * half, to(t));
+    target.closePath();
+  };
+
+  target.save();
+  // A little wider and rounder than the lid, to cover the drawn lashes completely.
+  const cover = (t: number) => Math.max(0, 1 - (t * 0.97) ** 2) ** 0.42;
+  outline((t) => corner - (eye.height * 0.62 + lash * 0.9) * cover(t), lid);
+  target.clip();
+  // The clean skin just above the lashes, spread over the whole lid.
+  const skin = { x: eye.x - eye.width * 0.04, y: open(0) - eye.width * 0.075 };
+  target.drawImage(
+    picture,
+    skin.x,
+    skin.y,
+    eye.width * 0.08,
+    eye.width * 0.02,
+    eye.x - half - 2,
+    eye.y - eye.height,
+    half * 2 + 4,
+    eye.height * 2,
+  );
+  target.restore();
+  // Thick in the middle and thin at the corners, like the drawn ones.
+  outline(
+    (t) => lid(t) - lash * 0.5 * arc(t),
+    (t) => lid(t) + lash * 0.5 * arc(t),
+  );
+  target.fillStyle = INK;
+  target.fill();
 }
 
 /** Keeps only what is above `edge` (or below it), fading out over `fade` pixels. */
