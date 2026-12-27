@@ -201,7 +201,13 @@ export function Timeline({ player }: { player: RefObject<PlayerRef | null> }) {
   useEffect(() => {
     const current = player.current;
     if (!current) return;
-    const onFrame = () => setFrame(current.getCurrentFrame());
+    // The player reports a frame while React is still finishing it. Updating right then makes a
+    // slow computer chain one update to the next without a break, which React takes for an endless loop.
+    let request = 0;
+    const onFrame = () => {
+      cancelAnimationFrame(request);
+      request = requestAnimationFrame(() => setFrame(current.getCurrentFrame()));
+    };
     const onPlay = () => setPlaying(true);
     const onStop = () => setPlaying(false);
     current.addEventListener("frameupdate", onFrame);
@@ -209,6 +215,7 @@ export function Timeline({ player }: { player: RefObject<PlayerRef | null> }) {
     current.addEventListener("pause", onStop);
     current.addEventListener("ended", onStop);
     return () => {
+      cancelAnimationFrame(request);
       current.removeEventListener("frameupdate", onFrame);
       current.removeEventListener("play", onPlay);
       current.removeEventListener("pause", onStop);
