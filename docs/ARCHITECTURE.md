@@ -89,7 +89,7 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 
 **The editor loads its own project.** It doesn't get it from the page, because the browser remembers pages for its Back button. An editor opened from an old copy would save old scenes over new ones. Pages also wait for saves still in progress before reading (`src/components/pending-saves.ts`).
 
-**The presenter speaks without AI.** `src/core/speech.ts` turns each recording into one mouth shape per frame: loudness opens it, sharpness of the sound widens it. The editor reads recordings in the browser. For a render the server reads them and passes the shapes along, so the render browser needs no extra access.
+**The presenter speaks without AI.** `src/core/speech.ts` turns each recording into one mouth shape per frame: loudness opens it, sharpness of the sound widens it. The editor reads recordings in the browser. A picture is animated by stretching its own pixels around the mouth, eyes and chin (`src/video/puppet.ts`), so it keeps its style. For a render the server reads them and passes the shapes along, so the render browser needs no extra access.
 
 **Images are checked by content.** The server looks at the bytes, not the file name, and serves images with a policy that stops scripts inside an SVG.
 

@@ -90,6 +90,18 @@ export const NOSES = ["small", "broad"] as const;
 export const OUTFITS = ["tshirt", "blazer", "hoodie"] as const;
 export const CORNERS = ["bottom-right", "bottom-left", "top-right", "top-left"] as const;
 
+const point = { x: z.number(), y: z.number() };
+
+/** Where the moving parts are, in pixels of the picture. */
+export const puppetRigSchema = z.object({
+  width: z.number().positive(),
+  height: z.number().positive(),
+  /** `x` and `y` are halfway between the corners. `curve` is how far the middle of the lips hangs below them. */
+  mouth: z.object({ ...point, width: z.number().positive(), curve: z.number() }),
+  eyes: z.array(z.object({ ...point, width: z.number().positive(), height: z.number().positive() })).max(2),
+  chin: z.number(),
+});
+
 /** The cartoon person who tells the story. */
 export const presenterSchema = z.object({
   skin: colorSchema,
@@ -105,6 +117,8 @@ export const presenterSchema = z.object({
   shirt: colorSchema,
   /** Color of the blazer or hoodie worn over the shirt. */
   jacket: colorSchema.default("#c9b899"),
+  /** Your own cartoon. The choices above only matter without one. */
+  picture: z.object({ file: imageFileSchema, rig: puppetRigSchema }).nullable().default(null),
   corner: z.enum(CORNERS),
   size: z.number().min(0.5).max(2),
 });
@@ -158,6 +172,7 @@ export const DEFAULT_STYLE: ItemStyle = itemStyleSchema.parse({ x: 0, y: 0, scal
 export type Layer = z.infer<typeof layerSchema>;
 export type SceneSound = z.infer<typeof soundSchema>;
 export type Music = z.infer<typeof musicSchema>;
+export type PuppetRig = z.infer<typeof puppetRigSchema>;
 export type Presenter = z.infer<typeof presenterSchema>;
 export const DEFAULT_PRESENTER: Presenter = {
   skin: "#dba47a",
@@ -171,6 +186,7 @@ export const DEFAULT_PRESENTER: Presenter = {
   outfit: "tshirt",
   shirt: "#5aa9f0",
   jacket: "#c9b899",
+  picture: null,
   corner: "bottom-right",
   size: 1,
 };

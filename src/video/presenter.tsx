@@ -1,10 +1,12 @@
+import { useContext } from "react";
 import { random, spring, useCurrentFrame } from "remotion";
 import type { Presenter } from "@/core/project";
 import { CLOSED_MOUTH, type Mouth } from "@/core/speech";
 import { FPS, type TimelineEntry } from "@/core/timeline";
 import { useStage } from "@/scene-kit/stage";
 import { usePalette } from "@/scene-kit/theme";
-import { Character } from "./character";
+import { FileQueryContext } from "./file-query";
+import { Figure } from "./figure";
 
 const SIZE = 260;
 const BLINK_EVERY = 100;
@@ -21,14 +23,17 @@ export function PresenterOverlay({
   presenter,
   timeline,
   mouths,
+  imageBaseUrl,
 }: {
   presenter: Presenter;
   timeline: TimelineEntry[];
   mouths: Record<string, Mouth[]>;
+  imageBaseUrl: string;
 }) {
   const frame = useCurrentFrame();
   const { unit, content } = useStage();
   const palette = usePalette();
+  const fileQuery = useContext(FileQueryContext);
   const index = timeline.findLastIndex(({ from }) => from <= frame);
   if (!timeline[index]?.scene.showPresenter) return null;
 
@@ -58,7 +63,8 @@ export function PresenterOverlay({
         pointerEvents: "none",
       }}
     >
-      <Character
+      <Figure
+        pictureUrl={(file) => `${imageBaseUrl}/${file}${fileQuery}`}
         presenter={presenter}
         background={palette.sun}
         ring={palette.ink}

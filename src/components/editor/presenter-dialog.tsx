@@ -1,13 +1,19 @@
 "use client";
 
 import { Thumbnail } from "@remotion/player";
+import { ImagePlus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button, Dialog, LabeledField, SliderInput } from "@/components/ui";
+import { api } from "@/core/api";
 import { getFormat } from "@/core/formats";
 import { DEFAULT_PRESENTER, presenterSchema, type Presenter } from "@/core/project";
 import { buildTimeline, FPS, totalFrames } from "@/core/timeline";
 import { getPalette } from "@/scene-kit/theme";
-import { Character } from "@/video/character";
+import { Figure } from "@/video/figure";
+import { guessRig } from "@/video/puppet";
 import { ExplainerVideo, type ExplainerVideoProps } from "@/video/explainer-video";
+import { ImagePicker } from "./image-picker";
+import { PuppetSetup } from "./puppet-setup";
 import { useEditor } from "./store";
 
 const FACE: Record<Presenter["face"], string> = { oval: "Oval", full: "Full" };
@@ -124,6 +130,28 @@ function Colors({
   );
 }
 
+/** The presenter pretending to talk, to check how the face moves. */
+function Talking({ presenter, theme }: { presenter: Presenter; theme: string }) {
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setFrame((current) => current + 1), 50);
+    return () => clearInterval(timer);
+  }, []);
+  const colors = getPalette(theme);
+  const open = Math.max(0, Math.sin(frame / 2.6) * Math.sin(frame / 17));
+  return (
+    <Figure
+      presenter={presenter}
+      pictureUrl={(file) => `${api.imageBaseUrl}/${file}`}
+      background={colors.sun}
+      ring={colors.ink}
+      mouth={{ open, wide: 0.5 }}
+      blink={Math.max(0, 1 - Math.abs((frame % 60) - 50) / 3)}
+    />
+  );
+}
+
 /** Makes the cartoon look like you. Every change is saved right away, like the rest of the editor. */
 export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps; onClose: () => void }) {
   const updateProject = useEditor((state) => state.updateProject);
@@ -132,14 +160,14 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
   const { presenter } = video;
   const entry = buildTimeline(video.scenes).find(({ scene }) => scene.id === selectedId);
   const format = getFormat(video.formatId);
-  const colors = getPalette(video.theme);
+  const [picking, setPicking] = useState(false);
 
   if (!presenter || !entry) {
     const lastLook = readLastLook();
     return (
       <Dialog title="Cartoon presenter" onClose={onClose}>
         <div className="mx-auto w-44">
-          <Character presenter={lastLook} background={colors.sun} ring={colors.ink} />
+          <Talking presenter={lastLook} theme={video.theme} />
         </div>
         <p className="mt-4 text-sm text-muted">
           A cartoon of you in the corner of the video. Its mouth moves with your voice, in any language.
@@ -156,11 +184,20 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
     rememberLook(changed);
     updateProject({ presenter: changed });
   };
+  async function applyPicture(file: string) {
+    setPicking(false);
+    const image = new Image();
+    image.src = `${api.imageBaseUrl}/${file}`;
+    await image.decode();
+    change({ picture: { file, rig: guessRig(image.naturalWidth, image.naturalHeight) } });
+  }
+
+  if (picking) return <ImagePicker onClose={() => setPicking(false)} onPick={(file) => void applyPicture(file)} />;
   return (
     <Dialog title="Cartoon presenter" onClose={onClose} className="max-w-3xl">
       <div className="grid gap-6 sm:grid-cols-[14rem_1fr]">
         <div className="space-y-4">
-          <Character presenter={presenter} background={colors.sun} ring={colors.ink} />
+          <Talking presenter={presenter} theme={video.theme} />
           <Thumbnail
             component={ExplainerVideo}
             inputProps={video}
@@ -173,45 +210,68 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
           />
         </div>
         <div className="space-y-4">
-          <Colors label="Skin" colors={SKINS} value={presenter.skin} onChange={(skin) => change({ skin })} />
-          <div className="grid grid-cols-3 gap-4">
-            <Select label="Face" options={FACE} value={presenter.face} onChange={(face) => change({ face })} />
-            <Select label="Eyebrows" options={BROWS} value={presenter.brows} onChange={(brows) => change({ brows })} />
-            <Select label="Nose" options={NOSE} value={presenter.nose} onChange={(nose) => change({ nose })} />
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => setPicking(true)}>
+              <ImagePlus aria-hidden className="size-4" />
+              {presenter.picture ? "Change my picture" : "Use my own cartoon picture"}
+            </Button>
+            {presenter.picture && <Button onClick={() => change({ picture: null })}>Build one here instead</Button>}
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <Select label="Hair" options={HAIR} value={presenter.hair} onChange={(hair) => change({ hair })} />
-            <Select
-              label="Beard"
-              options={FACIAL_HAIR}
-              value={presenter.facialHair}
-              onChange={(facialHair) => change({ facialHair })}
-            />
-          </div>
-          <Colors
-            label={presenter.hair === "scarf" ? "Headscarf color" : "Hair color"}
-            colors={HAIR_COLORS}
-            value={presenter.hairColor}
-            onChange={(hairColor) => change({ hairColor })}
-          />
-          <Select label="Clothes" options={OUTFIT} value={presenter.outfit} onChange={(outfit) => change({ outfit })} />
-          <Colors label="Shirt" colors={SHIRTS} value={presenter.shirt} onChange={(shirt) => change({ shirt })} />
-          {presenter.outfit !== "tshirt" && (
-            <Colors
-              label={presenter.outfit === "blazer" ? "Blazer color" : "Hoodie color"}
-              colors={JACKETS}
-              value={presenter.jacket}
-              onChange={(jacket) => change({ jacket })}
-            />
+          {presenter.picture ? (
+            <PuppetSetup picture={presenter.picture} onChange={(picture) => change({ picture })} />
+          ) : (
+            <>
+              <Colors label="Skin" colors={SKINS} value={presenter.skin} onChange={(skin) => change({ skin })} />
+              <div className="grid grid-cols-3 gap-4">
+                <Select label="Face" options={FACE} value={presenter.face} onChange={(face) => change({ face })} />
+                <Select
+                  label="Eyebrows"
+                  options={BROWS}
+                  value={presenter.brows}
+                  onChange={(brows) => change({ brows })}
+                />
+                <Select label="Nose" options={NOSE} value={presenter.nose} onChange={(nose) => change({ nose })} />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <Select label="Hair" options={HAIR} value={presenter.hair} onChange={(hair) => change({ hair })} />
+                <Select
+                  label="Beard"
+                  options={FACIAL_HAIR}
+                  value={presenter.facialHair}
+                  onChange={(facialHair) => change({ facialHair })}
+                />
+              </div>
+              <Colors
+                label={presenter.hair === "scarf" ? "Headscarf color" : "Hair color"}
+                colors={HAIR_COLORS}
+                value={presenter.hairColor}
+                onChange={(hairColor) => change({ hairColor })}
+              />
+              <Select
+                label="Clothes"
+                options={OUTFIT}
+                value={presenter.outfit}
+                onChange={(outfit) => change({ outfit })}
+              />
+              <Colors label="Shirt" colors={SHIRTS} value={presenter.shirt} onChange={(shirt) => change({ shirt })} />
+              {presenter.outfit !== "tshirt" && (
+                <Colors
+                  label={presenter.outfit === "blazer" ? "Blazer color" : "Hoodie color"}
+                  colors={JACKETS}
+                  value={presenter.jacket}
+                  onChange={(jacket) => change({ jacket })}
+                />
+              )}
+              <label className="flex items-center gap-2 text-sm font-semibold">
+                <input
+                  type="checkbox"
+                  checked={presenter.glasses}
+                  onChange={(event) => change({ glasses: event.target.checked })}
+                />
+                Glasses
+              </label>
+            </>
           )}
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            <input
-              type="checkbox"
-              checked={presenter.glasses}
-              onChange={(event) => change({ glasses: event.target.checked })}
-            />
-            Glasses
-          </label>
           <div className="grid grid-cols-2 gap-4 border-t border-border pt-4">
             <Select
               label="Corner"

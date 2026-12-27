@@ -166,7 +166,9 @@ export function ExplainerVideo(props: ExplainerVideoProps) {
                 </Fragment>
               );
             })}
-            {presenter && <PresenterOverlay presenter={presenter} timeline={timeline} mouths={mouths} />}
+            {presenter && (
+              <PresenterOverlay presenter={presenter} timeline={timeline} mouths={mouths} imageBaseUrl={imageBaseUrl} />
+            )}
             {music && <BackgroundMusic music={music} scenes={scenes} soundBaseUrl={soundBaseUrl} />}
           </AbsoluteFill>
         </FileQueryContext.Provider>

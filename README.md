@@ -13,7 +13,7 @@ No online account, no paid services, and no AI needed to make a full video. A pa
 - **Work in 3D.** Move the camera through a small city, and add, move, recolor or delete its objects.
 - **Time it.** Every item has a bar on the timeline. Drag it to decide when the item shows.
 - **Add sound.** Your voice, built-in effects, and music that gets quieter while you talk.
-- **Be in it.** A cartoon of you in the corner, whose mouth moves with your voice. Drawn by the app, without AI.
+- **Be in it.** A cartoon of you in the corner, whose mouth moves with your voice. Use your own cartoon picture, or build one in the app.
 - **Set the mood.** Five color themes, and transitions between scenes.
 - **Export for each platform.** Four sizes from the same project.
 
