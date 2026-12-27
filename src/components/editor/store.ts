@@ -203,7 +203,10 @@ export function createEditorStore(initial: Project) {
       updateScene: (sceneId, change) =>
         changeScene(
           sceneId,
-          ({ styles, type }) => {
+          ({ styles, type, clip, narration }) => {
+            // An older clip doesn't know its words. They are the ones written until this change.
+            if (change.narration !== undefined && clip?.text === null)
+              return { ...change, clip: { ...clip, text: narration } };
             if (change.type !== "city" || type === "city") return change;
             // A scene that joins the city gets the city as it is in the other scenes.
             const city = sharedCity(get().project.scenes);

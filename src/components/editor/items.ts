@@ -30,7 +30,10 @@ function describe3D(scene: Scene, id: string): string | undefined {
 /** Finds what a clicked item is and where its text is stored. */
 export function describeItem(scene: Scene, item: string): EditableItem | null {
   if (item === "@caption") {
-    return { ...base, label: "Caption", text: scene.caption, multiline: true, write: (caption) => ({ caption }) };
+    // While the caption shows the script, changing it on the video changes what is said too. Deleting it doesn't.
+    const isScript = scene.caption === scene.narration;
+    const write = (caption: string) => (isScript && caption.trim() ? { caption, narration: caption } : { caption });
+    return { ...base, label: "Caption", text: scene.caption, multiline: true, write };
   }
 
   if (item === PRESENTER_ITEM) {

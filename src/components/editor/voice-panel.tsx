@@ -4,33 +4,24 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { IconButton, LabeledField } from "@/components/ui";
 import { api } from "@/core/api";
-import type { Scene } from "@/core/project";
+import { isVoiceOld, type Scene } from "@/core/project";
 import { voiceProviders } from "@/voice";
-import { toWav } from "@/voice/decode";
 import { useEditor } from "./store";
+import { useSaveVoice } from "./use-save-voice";
 
 type Status = { kind: "idle" } | { kind: "saving" } | { kind: "error"; message: string };
 
 export function VoicePanel({ scene }: { scene: Scene }) {
   const projectId = useEditor((state) => state.project.id);
   const updateScene = useEditor((state) => state.updateScene);
+  const saveVoice = useSaveVoice();
+  const isOld = isVoiceOld(scene);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
-  async function saveAudio(provider: string, audio: Blob) {
+  async function saveAudio(provider: string, audio: Blob, text = scene.narration) {
     setStatus({ kind: "saving" });
-    let wav: Blob;
     try {
-      wav = await toWav(audio);
-    } catch {
-      setStatus({
-        kind: "error",
-        message: "That audio couldn't be read. Try recording again, or use an MP3 or WAV file.",
-      });
-      return;
-    }
-    try {
-      const saved = await api.uploadAudio(projectId, wav);
-      updateScene(scene.id, { clip: { ...saved, provider } });
+      await saveVoice(scene.id, provider, text, audio);
       setStatus({ kind: "idle" });
     } catch (error) {
       setStatus({ kind: "error", message: error instanceof Error ? error.message : "The audio couldn't be saved." });
@@ -54,6 +45,12 @@ export function VoicePanel({ scene }: { scene: Scene }) {
           </IconButton>
         </div>
       )}
+      {isOld && (
+        <p role="status" className="rounded-lg bg-accent-soft p-3 text-sm">
+          <strong>The voice still says the old text.</strong> You changed the words after it was made. Make the voice
+          again below, so the video says the new ones.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {voiceProviders.map(({ id, Control }) => (
           <Control
@@ -61,7 +58,8 @@ export function VoicePanel({ scene }: { scene: Scene }) {
             sceneId={scene.id}
             narration={scene.narration}
             disabled={status.kind === "saving"}
-            onAudio={(audio) => saveAudio(id, audio)}
+            isOld={isOld}
+            onAudio={(audio, text) => saveAudio(id, audio, text)}
             onError={(message) => setStatus({ kind: "error", message })}
           />
         ))}

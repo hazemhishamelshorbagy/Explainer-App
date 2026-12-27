@@ -60,16 +60,27 @@ function SceneSettings({ scene }: { scene: Scene }) {
 
       <LabeledField
         label="Caption on screen"
-        hint="Shown a few words at a time. Leave it empty for no caption."
+        hint="Shown a few words at a time. Changing it here doesn't change the voice. Leave it empty for no caption."
         action={
           scene.caption !== scene.narration && (
-            <button
-              type="button"
-              className="text-xs font-semibold text-accent underline underline-offset-2"
-              onClick={() => updateScene(scene.id, { caption: scene.narration })}
-            >
-              Copy the script
-            </button>
+            <span className="flex gap-3 text-xs font-semibold text-accent">
+              {scene.caption.trim() && (
+                <button
+                  type="button"
+                  className="underline underline-offset-2"
+                  onClick={() => updateScene(scene.id, { narration: scene.caption })}
+                >
+                  Say this text
+                </button>
+              )}
+              <button
+                type="button"
+                className="underline underline-offset-2"
+                onClick={() => updateScene(scene.id, { caption: scene.narration })}
+              >
+                Copy the script
+              </button>
+            </span>
           )
         }
       >

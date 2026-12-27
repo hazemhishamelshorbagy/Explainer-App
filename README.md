@@ -75,7 +75,7 @@ flowchart TD
 1. **New video.** Start from a template or an empty video.
 2. **Write the script.** Split it into scenes. For each one, write what you'll say. The caption follows the script until you change it.
 3. **Pick a look** for each scene, then change it on the video itself. Add your own text, images, shapes, icons, sound effects and 3D objects.
-4. **Record your voice.** Record each scene separately, add an audio file, or use your [cloned voice](#your-cloned-voice). The scene lasts exactly as long as your voice.
+4. **Record your voice.** Record each scene separately, add an audio file, or use your [cloned voice](#your-cloned-voice). The scene lasts exactly as long as your voice. If you change the words later, the scene is marked and **Update my cloned voice** says the new ones. The render window can update all of them at once.
 5. **Set the mood.** Pick a color theme, transitions between scenes, and background music that gets quieter while you talk.
 6. **Preview and fix.** Switch between sizes, play from any scene, drag scenes to reorder them, and re-record only the scene that needs it.
 7. **Render and upload.** Choose one or more sizes, then download the MP4s.

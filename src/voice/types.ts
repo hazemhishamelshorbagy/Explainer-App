@@ -4,9 +4,12 @@ export interface VoiceProviderProps {
   sceneId: string;
   /** What the scene should say. The cloned voice reads this. */
   narration: string;
+  /** The scene's voice says older words than `narration`. */
+  isOld: boolean;
   disabled: boolean;
   /** Hand over finished audio in any format the browser can play. */
-  onAudio: (audio: Blob) => Promise<void>;
+  /** `text` is what the audio says, when it may differ from the script by now. */
+  onAudio: (audio: Blob, text?: string) => Promise<void>;
   onError: (message: string) => void;
 }
 

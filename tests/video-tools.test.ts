@@ -48,7 +48,7 @@ describe("projects saved before these tools existed", () => {
 });
 
 describe("music", () => {
-  const clip = { file: "a.wav", durationMs: 4600, provider: "microphone" }; // 150 frames
+  const clip = { file: "a.wav", durationMs: 4600, provider: "microphone", text: null }; // 150 frames
   const scenes = [
     createScene("title", { seconds: 5 }),
     createScene("title", { clip }),

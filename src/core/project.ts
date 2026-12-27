@@ -11,6 +11,8 @@ export const voiceClipSchema = z.object({
   durationMs: z.number().positive(),
   /** Which voice provider made this clip, e.g. "microphone". */
   provider: z.string().max(64),
+  /** The words it says. Null for a clip made before the app kept them. */
+  text: z.string().max(5000).nullable().default(null),
 });
 
 /** e.g. "company-logo-1a2b3c4d.png" in the shared image library. */
@@ -196,6 +198,10 @@ export const DEFAULT_PRESENTER: Presenter = {
 export type CityObject = z.infer<typeof cityObjectSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
 export type Project = z.infer<typeof projectSchema>;
+
+/** The script changed after this voice was made, so the video would say the old words. */
+export const isVoiceOld = ({ clip, narration }: Pick<Scene, "clip" | "narration">) =>
+  clip !== null && clip.text !== null && clip.text.trim() !== narration.trim();
 
 export function createScene(type: string, overrides: Partial<Omit<Scene, "id" | "type">> = {}): Scene {
   return {

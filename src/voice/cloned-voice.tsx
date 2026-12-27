@@ -15,7 +15,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Work in progress by scene. It lives outside the button, so you can edit other scenes meanwhile. */
 const useSpeech = create<Record<string, SpeechJob | undefined>>(() => ({}));
 
-async function speak(sceneId: string, text: string): Promise<Blob | null> {
+export async function speak(sceneId: string, text: string): Promise<Blob | null> {
   try {
     let job = await api.startSpeech(text, detectLanguage(text));
     while (job.status === "working") {
@@ -51,7 +51,7 @@ function Progress({ job }: { job: SpeechJob }) {
   );
 }
 
-function ClonedVoiceControl({ sceneId, narration, disabled, onAudio, onError }: VoiceProviderProps) {
+function ClonedVoiceControl({ sceneId, narration, isOld, disabled, onAudio, onError }: VoiceProviderProps) {
   const job = useSpeech((jobs) => jobs[sceneId]);
   const [isStarting, setIsStarting] = useState(false);
   /** Opened by the main button, the dialog goes on to make the voice. Opened from settings, it doesn't. */
@@ -66,7 +66,7 @@ function ClonedVoiceControl({ sceneId, narration, disabled, onAudio, onError }: 
       const language = detectLanguage(text);
       if (!installed[language] || !samples[language]) return setDialog("speak");
       const audio = await speak(sceneId, text);
-      if (audio) await onAudio(audio);
+      if (audio) await onAudio(audio, text);
     } catch (error) {
       onError(error instanceof Error ? error.message : "The voice couldn't be made.");
     } finally {
@@ -88,9 +88,13 @@ function ClonedVoiceControl({ sceneId, narration, disabled, onAudio, onError }: 
         </>
       ) : (
         <>
-          <Button onClick={() => void generate()} disabled={disabled || isStarting}>
+          <Button
+            variant={isOld ? "primary" : "secondary"}
+            onClick={() => void generate()}
+            disabled={disabled || isStarting}
+          >
             <AudioLines aria-hidden className="size-4" />
-            My cloned voice
+            {isOld ? "Update my cloned voice" : "My cloned voice"}
           </Button>
           <IconButton label="Set up my cloned voice" onClick={() => setDialog("settings")}>
             <Settings2 aria-hidden className="size-4" />

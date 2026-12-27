@@ -8,7 +8,7 @@ import { field, resolveValues } from "@/scene-kit/fields";
 import { tokenizeLine } from "@/scene-kit/highlight";
 
 describe("timeline", () => {
-  const clip = { file: "a.wav", durationMs: 2000, provider: "microphone" };
+  const clip = { file: "a.wav", durationMs: 2000, provider: "microphone", text: null };
 
   it("uses the recording's length plus a short tail, not the typed seconds", () => {
     expect(sceneFrames({ seconds: 9, clip })).toBe(72);

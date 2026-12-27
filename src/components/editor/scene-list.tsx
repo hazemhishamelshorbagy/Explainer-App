@@ -17,9 +17,9 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
-import { Copy, GripVertical, Mic, Plus, Trash2 } from "lucide-react";
+import { Copy, GripVertical, Mic, MicOff, Plus, Trash2 } from "lucide-react";
 import { Button, IconButton } from "@/components/ui";
-import type { Scene } from "@/core/project";
+import { isVoiceOld, type Scene } from "@/core/project";
 import { formatDuration, sceneFrames } from "@/core/timeline";
 import { getSceneDefinition } from "@/scene-kit/registry";
 import { useEditor } from "./store";
@@ -65,7 +65,12 @@ function SceneRow({ scene, index, canDelete }: { scene: Scene; index: number; ca
         </span>
         <span className="mt-1 flex items-center gap-1.5 text-xs text-muted tabular-nums">
           {getSceneDefinition(scene.type)?.name ?? "Missing look"}, {formatDuration(sceneFrames(scene))}
-          {scene.clip && <Mic role="img" aria-label="Voice recorded" className="size-3.5 text-success" />}
+          {scene.clip &&
+            (isVoiceOld(scene) ? (
+              <MicOff role="img" aria-label="The voice says the old text" className="size-3.5 text-danger" />
+            ) : (
+              <Mic role="img" aria-label="Voice recorded" className="size-3.5 text-success" />
+            ))}
         </span>
       </button>
       <div className="flex flex-col justify-center pr-1">

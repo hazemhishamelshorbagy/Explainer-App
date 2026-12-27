@@ -15,5 +15,5 @@ export const POST = route<RouteContext<"/api/projects/[projectId]/audio">>(async
   if (durationMs === null) throw new HttpError(400, "This isn't a WAV recording.");
   const file = `${crypto.randomUUID()}.wav`;
   await storage.saveAudio(projectId, file, new Uint8Array(bytes));
-  return Response.json({ file, durationMs } satisfies Omit<VoiceClip, "provider">, { status: 201 });
+  return Response.json({ file, durationMs } satisfies Omit<VoiceClip, "provider" | "text">, { status: 201 });
 });
