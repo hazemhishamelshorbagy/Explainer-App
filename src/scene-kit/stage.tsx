@@ -1,13 +1,16 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { designUnit, type FormatPreset } from "@/core/formats";
-import type { Scene } from "@/core/project";
+import type { Presenter, Scene } from "@/core/project";
 import { fonts, usePalette } from "./theme";
 
 export const FormatContext = createContext<FormatPreset | null>(null);
 
 /** The scene being drawn. Lets text and backgrounds apply changes made by hand. */
 export const SceneContext = createContext<Scene | null>(null);
+
+/** The person who tells this video, for looks that leave room for them. A scene can still hide them. */
+export const PresenterContext = createContext<Presenter | null>(null);
 
 const CAPTION_BAND = 190;
 

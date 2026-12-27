@@ -85,7 +85,8 @@ flowchart TD
 | Template | What you get |
 | --- | --- |
 | What happens when you tap Pay | A complete 45-second 3D video in plain words, with captions and sound effects. Add your voice to its six scenes and render |
-| What is a payment gateway | A complete 45-second video, mostly 3D, on who sees your card number, what the shop gets instead, and who asks the bank |
+| What is a payment gateway | A one-minute video for complete beginners, mostly 3D: a trusted messenger carries your card number. With music and a "Follow us" ending |
+| إيه هي بوابة الدفع؟ | The same video in Egyptian Arabic, laid out right to left |
 | Why you never get charged twice | Four 2D scenes that show each kind of look |
 | Fill in the blanks | A ready structure for any topic. Replace the words in [brackets] |
 | Empty video | One title scene |
@@ -124,6 +125,7 @@ It works without a graphics card, slowly: on a 4-core machine, 10 seconds of spe
 | Code typing | Code appears as if typed, then one line lights up |
 | Right vs wrong | The mistake first, then the better way |
 | Big title | One bold sentence |
+| Follow us | The last scene. A Follow button gets tapped, with room for the presenter above it. You can add your page's name |
 | Blank canvas | Just a background for your own text and images |
 
 In the 3D city, start each scene where the last one ended and the cuts look like one continuous camera move.

@@ -9,7 +9,7 @@ import { buildTimeline, FPS, totalFrames, type TimelineEntry } from "@/core/time
 import { EditingContext } from "@/scene-kit/editing";
 import { getSceneDefinition } from "@/scene-kit/registry";
 import { EditableText } from "@/scene-kit/editable-text";
-import { FormatContext, SceneContext, Stage, useStage } from "@/scene-kit/stage";
+import { FormatContext, PresenterContext, SceneContext, Stage, useStage } from "@/scene-kit/stage";
 import { fonts, getPalette, PaletteContext, usePalette } from "@/scene-kit/theme";
 import { FileQueryContext } from "./file-query";
 import { useVideoFonts } from "./fonts";
@@ -135,43 +135,50 @@ export function ExplainerVideo(props: ExplainerVideoProps) {
   return (
     <FormatContext.Provider value={getFormat(formatId)}>
       <PaletteContext.Provider value={colors}>
-        <FileQueryContext.Provider value={fileQuery}>
-          <AbsoluteFill style={{ background: colors.sky }}>
-            {timeline.map(({ scene, from, frames }, index) => {
-              const before = scene.transition === "cut" ? undefined : timeline[index - 1];
-              return (
-                <Fragment key={scene.id}>
-                  {before && (
-                    <Sequence from={from} durationInFrames={Math.min(TRANSITION_FRAMES, frames)}>
-                      <LastPicture entry={before} imageBaseUrl={imageBaseUrl} />
+        <PresenterContext.Provider value={presenter}>
+          <FileQueryContext.Provider value={fileQuery}>
+            <AbsoluteFill style={{ background: colors.sky }}>
+              {timeline.map(({ scene, from, frames }, index) => {
+                const before = scene.transition === "cut" ? undefined : timeline[index - 1];
+                return (
+                  <Fragment key={scene.id}>
+                    {before && (
+                      <Sequence from={from} durationInFrames={Math.min(TRANSITION_FRAMES, frames)}>
+                        <LastPicture entry={before} imageBaseUrl={imageBaseUrl} />
+                      </Sequence>
+                    )}
+                    <Sequence from={from} durationInFrames={frames}>
+                      <Transition kind={before ? scene.transition : "cut"}>
+                        <ScenePicture scene={scene} frames={frames} imageBaseUrl={imageBaseUrl} />
+                      </Transition>
+                      {scene.clip && <Html5Audio src={`${audioBaseUrl}/${scene.clip.file}${fileQuery}`} />}
                     </Sequence>
-                  )}
-                  <Sequence from={from} durationInFrames={frames}>
-                    <Transition kind={before ? scene.transition : "cut"}>
-                      <ScenePicture scene={scene} frames={frames} imageBaseUrl={imageBaseUrl} />
-                    </Transition>
-                    {scene.clip && <Html5Audio src={`${audioBaseUrl}/${scene.clip.file}${fileQuery}`} />}
-                  </Sequence>
-                  {/* Outside the scene's sequence, so a sound may ring on into the next one. */}
-                  {scene.sounds.map((sound) => (
-                    <Sequence
-                      key={sound.id}
-                      from={from + Math.min(frames - 1, Math.round(sound.at * frames))}
-                      durationInFrames={Math.max(1, Math.ceil((sound.durationMs / 1000) * FPS))}
-                      layout="none"
-                    >
-                      <Html5Audio src={`${soundBaseUrl}/${sound.file}${fileQuery}`} volume={sound.volume} />
-                    </Sequence>
-                  ))}
-                </Fragment>
-              );
-            })}
-            {presenter && (
-              <PresenterOverlay presenter={presenter} timeline={timeline} mouths={mouths} imageBaseUrl={imageBaseUrl} />
-            )}
-            {music && <BackgroundMusic music={music} scenes={scenes} soundBaseUrl={soundBaseUrl} />}
-          </AbsoluteFill>
-        </FileQueryContext.Provider>
+                    {/* Outside the scene's sequence, so a sound may ring on into the next one. */}
+                    {scene.sounds.map((sound) => (
+                      <Sequence
+                        key={sound.id}
+                        from={from + Math.min(frames - 1, Math.round(sound.at * frames))}
+                        durationInFrames={Math.max(1, Math.ceil((sound.durationMs / 1000) * FPS))}
+                        layout="none"
+                      >
+                        <Html5Audio src={`${soundBaseUrl}/${sound.file}${fileQuery}`} volume={sound.volume} />
+                      </Sequence>
+                    ))}
+                  </Fragment>
+                );
+              })}
+              {presenter && (
+                <PresenterOverlay
+                  presenter={presenter}
+                  timeline={timeline}
+                  mouths={mouths}
+                  imageBaseUrl={imageBaseUrl}
+                />
+              )}
+              {music && <BackgroundMusic music={music} scenes={scenes} soundBaseUrl={soundBaseUrl} />}
+            </AbsoluteFill>
+          </FileQueryContext.Provider>
+        </PresenterContext.Provider>
       </PaletteContext.Provider>
     </FormatContext.Provider>
   );

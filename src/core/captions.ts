@@ -12,7 +12,7 @@ export function splitCaption(caption: string): string[] {
   let current: string[] = [];
   for (const word of caption.trim().split(/\s+/).filter(Boolean)) {
     current.push(word);
-    const endsPhrase = /[.!?…:;]$/.test(word) || (/,$/.test(word) && current.length >= 3);
+    const endsPhrase = /[.!?…:;؟؛]$/.test(word) || (/[,،]$/.test(word) && current.length >= 3);
     if (endsPhrase || current.length >= MAX_WORDS) {
       chunks.push(current.join(" "));
       current = [];

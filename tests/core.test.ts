@@ -27,6 +27,13 @@ describe("timeline", () => {
 });
 
 describe("captions", () => {
+  it("breaks Arabic captions at Arabic punctuation", () => {
+    expect(splitCaption("الفكرة وصلت؟ تابعنا، وهنشرحلك الفكرة الجاية")).toEqual([
+      "الفكرة وصلت؟",
+      "تابعنا، وهنشرحلك الفكرة الجاية",
+    ]);
+  });
+
   it("breaks at punctuation and never exceeds seven words", () => {
     expect(splitCaption("First, your request drives. It checks who you are before letting you in")).toEqual([
       "First, your request drives.",
@@ -100,6 +107,21 @@ describe("templates", () => {
   it.each(TEMPLATES)("$id produces a project that can be saved", (template) => {
     const project = { version: 1, id: "x", name: "n", createdAt: "", updatedAt: "", scenes: template.createScenes() };
     expect(projectSchema.safeParse(project).success).toBe(true);
+  });
+
+  it("ends both payment gateway videos the same way, with a place for the presenter", () => {
+    const [english, arabic] = ["payment-gateway-3d", "payment-gateway-3d-ar"].map((id) =>
+      TEMPLATES.find((template) => template.id === id)!.createScenes(),
+    );
+    expect(arabic.map(({ type }) => type)).toEqual(english.map(({ type }) => type));
+    for (const scenes of [english, arabic]) {
+      expect(scenes.at(-1)).toMatchObject({ type: "follow", styles: { "@presenter": { x: -0.5, y: -1 } } });
+    }
+    for (const { narration, values } of arabic) {
+      expect(narration).toMatch(/\p{Script=Arabic}/u);
+      const shown = [values.headline, values.label, values.title, values.button].filter(Boolean).join("");
+      expect(shown).not.toMatch(/[a-z]/i);
+    }
   });
 
   it("keeps the 3D demo at 45 seconds", () => {

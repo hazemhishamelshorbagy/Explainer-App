@@ -12,7 +12,8 @@ export async function createProject(templateId: string): Promise<void> {
   await requireSignIn();
   const template = TEMPLATES.find((candidate) => candidate.id === templateId);
   if (!template) throw new Error("Unknown template");
-  const project = newProject(template.id === "empty" ? "Untitled video" : template.name, template.createScenes());
+  const name = template.id === "empty" ? "Untitled video" : template.name;
+  const project = newProject(name, template.createScenes(), template.music);
   await storage.saveProject(project);
   redirect(`/projects/${project.id}`);
 }

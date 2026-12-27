@@ -1,10 +1,12 @@
-import { createScene, type Scene, type SceneSound } from "./project";
-import { BUILTIN_SOUNDS } from "./sounds";
+import { createScene, DEFAULT_STYLE, type Music, type Scene, type SceneSound } from "./project";
+import { BUILTIN_SOUNDS, FREE_MUSIC } from "./sounds";
 
 export interface Template {
   id: string;
   name: string;
   description: string;
+  /** Quiet background music. */
+  music?: Music;
   createScenes: () => Scene[];
 }
 
@@ -15,6 +17,14 @@ const spoken = (narration: string) => ({ narration, caption: narration });
 function sound(name: (typeof BUILTIN_SOUNDS)[number]["name"], at: number, volume: number): SceneSound {
   return { ...BUILTIN_SOUNDS.find((sound) => sound.name === name)!, id: crypto.randomUUID(), at, volume };
 }
+
+function music(name: string): Music {
+  const { file, durationMs } = FREE_MUSIC.find((track) => track.name === name)!;
+  return { file, name, durationMs, volume: 0.25 };
+}
+
+/** Puts the presenter in the space the "Follow us" look keeps for it: the middle, at the top. */
+const FOLLOW_PRESENTER = { "@presenter": { ...DEFAULT_STYLE, x: -0.5, y: -1 } };
 
 /** In a city scene the car leaves at 0.1 and arrives at 0.58. */
 const drive = () => [sound("Whoosh", 0.1, 0.25), sound("Ding", 0.58, 0.3)];
@@ -101,54 +111,57 @@ export const TEMPLATES: readonly Template[] = [
     id: "payment-gateway-3d",
     name: "What is a payment gateway",
     description:
-      "A 45-second explainer in plain words: who sees your card number, what the shop gets instead, and who asks the bank.",
+      "A one-minute explainer for complete beginners: a trusted messenger carries your card number. Ends with Follow us.",
+    music: music("Happy Lofi Day"),
     createScenes: () => [
       createScene("city", {
-        ...spoken("You're buying shoes online. You type your card number, and tap Pay. Can the shop see that number?"),
-        seconds: 7,
+        ...spoken(
+          "Imagine you're buying shoes online. You type your card number, and tap Pay. But wait. Who just got your card number?",
+        ),
+        seconds: 8.5,
         sounds: [sound("Click", 0.3, 0.6)],
         values: {
-          headline: "Who sees your card number?",
+          headline: "Who gets your card number?",
           from: "phone",
           to: "phone",
           ending: "glow",
           label: "Pay $40",
         },
       }),
+      createScene("comparison", {
+        ...spoken(
+          "Giving it to every shop would be risky. It's like giving every shop a key to your house. One shop gets robbed, and the thief has your key. So the shop uses a trusted messenger instead.",
+        ),
+        seconds: 13,
+        sounds: [sound("Pop", 0.04, 0.3), sound("Ding", 0.6, 0.3)],
+        showPresenter: false,
+        values: {
+          wrongTitle: "Give it to every shop",
+          wrongPoints: ["Like handing out your house key", "One robbed shop, and a thief has it"],
+          rightTitle: "Use a trusted messenger",
+          rightPoints: ["Your number stays with him", "The shop only hears yes or no"],
+        },
+      }),
       createScene("city", {
         ...spoken(
-          "Usually, it can't. Your card goes straight to a payment gateway. Think of the card machine on a shop counter, but for the internet.",
+          "That messenger is called a payment gateway. It takes your card number, puts it in a locked envelope, and drives off with it.",
         ),
-        seconds: 9,
+        seconds: 9.5,
         sounds: drive(),
         values: {
-          headline: "Meet the payment gateway",
+          headline: "Meet the messenger: the payment gateway",
           from: "phone",
           to: "gateway",
           ending: "success",
-          label: "Card locked away",
-        },
-      }),
-      createScene("comparison", {
-        ...spoken(
-          "The gateway locks your card away, and gives the shop a ticket instead. Like a coat check: the ticket only works there, so it's no use to a thief.",
-        ),
-        seconds: 10,
-        sounds: [sound("Pop", 0.04, 0.3), sound("Ding", 0.42, 0.3)],
-        showPresenter: false,
-        values: {
-          wrongTitle: "The shop gets your card",
-          wrongPoints: ["The number works in other shops", "A thief could spend with it"],
-          rightTitle: "The shop gets a ticket",
-          rightPoints: ["It only works for this shop", "Engineers call it a token"],
+          label: "Locked envelope",
         },
       }),
       createScene("city", {
-        ...spoken("Next, the gateway asks your bank two questions. Is this card real? And is there enough money?"),
-        seconds: 7.5,
+        ...spoken("It goes to your bank, and asks two simple questions. Is this card real? And is there enough money?"),
+        seconds: 8.5,
         sounds: drive(),
         values: {
-          headline: "Two questions for the bank",
+          headline: "Two questions for your bank",
           from: "gateway",
           to: "bank",
           ending: "success",
@@ -157,9 +170,9 @@ export const TEMPLATES: readonly Template[] = [
       }),
       createScene("city", {
         ...spoken(
-          "The bank says yes, and the good news drives back: paid! If the bank says no, the payment simply stops.",
+          "The bank says yes, and the messenger brings back the answer. Paid! The shop sends your shoes, without ever needing your card number. If the bank says no, you simply don't pay.",
         ),
-        seconds: 8,
+        seconds: 10.5,
         sounds: [sound("Whoosh", 0.1, 0.25), sound("Success", 0.58, 0.4)],
         values: {
           headline: "The answer comes back",
@@ -171,14 +184,104 @@ export const TEMPLATES: readonly Template[] = [
         },
       }),
       createScene("title", {
-        ...spoken(
-          "So a payment gateway is a trusted messenger between you, the shop and the bank. The shop gets paid, without holding your card.",
-        ),
-        seconds: 8,
+        ...spoken("So remember: a payment gateway is a trusted messenger between you, the shop, and your bank."),
+        seconds: 6.5,
         values: {
           kicker: "Payment gateway",
-          title: "The trusted messenger for your money",
-          subtitle: "You, the shop, the bank",
+          title: "A trusted messenger for your money",
+          subtitle: "You, the shop, your bank",
+        },
+      }),
+      createScene("follow", {
+        ...spoken("Was that easy? Follow us, and we'll explain the next idea the same way."),
+        seconds: 5.5,
+        sounds: [sound("Click", 0.5, 0.6), sound("Success", 0.53, 0.3)],
+        styles: FOLLOW_PRESENTER,
+        values: {
+          title: "Follow us",
+          subtitle: "One tech idea at a time, in plain words",
+          button: "Follow",
+          done: "Following",
+        },
+      }),
+    ],
+  },
+  {
+    id: "payment-gateway-3d-ar",
+    name: "إيه هي بوابة الدفع؟",
+    description: "The payment gateway video in Egyptian Arabic, right to left. Ends with Follow us.",
+    music: music("Happy Lofi Day"),
+    createScenes: () => [
+      createScene("city", {
+        ...spoken("تخيل كده إنك بتشتري كوتشي أونلاين. كتبت رقم الكارت، ودوست ادفع. بس استنى، رقم الكارت راح لمين؟"),
+        seconds: 8.5,
+        sounds: [sound("Click", 0.3, 0.6)],
+        values: { headline: "رقم الكارت راح لمين؟", from: "phone", to: "phone", ending: "glow", label: "ادفع" },
+      }),
+      createScene("comparison", {
+        ...spoken(
+          "لو كل محل خد رقم الكارت، كأنك بتدي مفتاح بيتك لكل محل بتشتري منه. محل واحد يتسرق، والحرامي بقى معاه المفتاح. عشان كده المحل بيستعين بمندوب أمين.",
+        ),
+        seconds: 13,
+        sounds: [sound("Pop", 0.04, 0.3), sound("Ding", 0.6, 0.3)],
+        showPresenter: false,
+        values: {
+          wrongTitle: "تدي الرقم لكل محل",
+          wrongPoints: ["زي ما تدي مفتاح بيتك لأي حد", "محل واحد يتسرق، والمفتاح مع الحرامي"],
+          rightTitle: "مندوب أمين",
+          rightPoints: ["رقم الكارت معاه هو بس", "المحل بيسمع آه أو لأ"],
+        },
+      }),
+      createScene("city", {
+        ...spoken("المندوب ده اسمه بوابة الدفع. بياخد رقم الكارت، ويحطه في ظرف مقفول، ويطلع بيه على الطريق."),
+        seconds: 9.5,
+        sounds: drive(),
+        values: {
+          headline: "المندوب اسمه بوابة الدفع",
+          from: "phone",
+          to: "gateway",
+          ending: "success",
+          label: "ظرف مقفول",
+        },
+      }),
+      createScene("city", {
+        ...spoken("بيروح للبنك بتاعك، ويسأله سؤالين بس. الكارت ده سليم؟ وفيه فلوس كفاية؟"),
+        seconds: 8.5,
+        sounds: drive(),
+        values: { headline: "سؤالين للبنك", from: "gateway", to: "bank", ending: "success", label: "آه وآه" },
+      }),
+      createScene("city", {
+        ...spoken(
+          "البنك قال آه، والمندوب رجع بالرد. تم الدفع! المحل يبعتلك الكوتشي، من غير ما يحتاج رقم الكارت. ولو البنك قال لأ، مش هتدفع حاجة.",
+        ),
+        seconds: 10.5,
+        sounds: [sound("Whoosh", 0.1, 0.25), sound("Success", 0.58, 0.4)],
+        values: {
+          headline: "الرد وصل",
+          from: "bank",
+          to: "phone",
+          shot: "overview",
+          ending: "success",
+          label: "تم الدفع",
+        },
+      }),
+      createScene("title", {
+        ...spoken("يبقى افتكر: بوابة الدفع هي المندوب الأمين بينك وبين المحل والبنك."),
+        seconds: 6.5,
+        // Arabic starts from the right, so the presenter stands on the left.
+        styles: { "@presenter": { ...DEFAULT_STYLE, x: -1 } },
+        values: { kicker: "بوابة الدفع", title: "المندوب الأمين لفلوسك", subtitle: "إنت، والمحل، والبنك" },
+      }),
+      createScene("follow", {
+        ...spoken("الفكرة وصلت؟ تابعنا، وهنشرحلك الفكرة الجاية بنفس البساطة."),
+        seconds: 5.5,
+        sounds: [sound("Click", 0.5, 0.6), sound("Success", 0.53, 0.3)],
+        styles: FOLLOW_PRESENTER,
+        values: {
+          title: "تابعنا",
+          subtitle: "فكرة تقنية في كل مرة، بكلام بسيط",
+          button: "متابعة",
+          done: "تمت المتابعة",
         },
       }),
     ],

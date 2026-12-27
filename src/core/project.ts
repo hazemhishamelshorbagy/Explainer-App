@@ -218,7 +218,7 @@ export function createScene(type: string, overrides: Partial<Omit<Scene, "id" | 
   };
 }
 
-export function createProject(name: string, scenes: Scene[]): Project {
+export function createProject(name: string, scenes: Scene[], music: Music | null = null): Project {
   const now = new Date().toISOString();
   return {
     version: 1,
@@ -228,7 +228,7 @@ export function createProject(name: string, scenes: Scene[]): Project {
     updatedAt: now,
     scenes,
     theme: "fresh",
-    music: null,
+    music,
     presenter: null,
   };
 }

@@ -4,6 +4,7 @@ import { useContext, useMemo } from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useRemotionEnvironment, useVideoConfig } from "remotion";
 import { OrthographicCamera } from "three";
 import { defineScene } from "@/scene-kit/define-scene";
+import { textDirection } from "@/scene-kit/direction";
 import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { SceneContext, useBackground, useEnter, useProgress, useStage } from "@/scene-kit/stage";
@@ -247,7 +248,10 @@ function City({ headline, from, to, traveler, shot, ending, label, ...cameraMove
           item="headline"
           style={{
             position: "absolute",
-            left: content.left,
+            // Arabic starts from the right.
+            ...(textDirection(headline) === "rtl"
+              ? { right: width - content.left - content.width }
+              : { left: content.left }),
             top: content.top,
             maxWidth: content.width,
             background: palette.white,

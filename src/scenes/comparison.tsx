@@ -1,6 +1,7 @@
 import { Check, X } from "lucide-react";
 import { useCurrentFrame, useVideoConfig, spring } from "remotion";
 import { defineScene } from "@/scene-kit/define-scene";
+import { textDirection } from "@/scene-kit/direction";
 import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { Stage, useStage } from "@/scene-kit/stage";
@@ -18,6 +19,7 @@ function Side({ title, points, good, startAt }: { title: string; points: string[
   const Icon = good ? Check : X;
   return (
     <div
+      dir={textDirection(title)}
       style={{
         flex: 1,
         background: palette.white,
