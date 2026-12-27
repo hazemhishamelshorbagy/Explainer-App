@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Dialog, IconButton } from "@/components/ui";
 import { api } from "@/core/api";
 import type { Music as MusicTrack } from "@/core/project";
-import { BUILTIN_SOUNDS } from "@/core/sounds";
+import { BUILTIN_SOUNDS, FREE_MUSIC } from "@/core/sounds";
 
 type Sound = Omit<MusicTrack, "volume">;
 
@@ -83,6 +83,28 @@ export function SoundDialog({
             <IconButton label={`Add ${sound.name}`} onClick={() => onAddEffect({ ...sound })}>
               <Plus aria-hidden className="size-4" />
             </IconButton>
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="mt-6 text-sm font-semibold">Free music</h3>
+      <p className="text-sm text-muted">
+        Public domain, so you can post it anywhere. You don&apos;t have to credit anyone.
+      </p>
+      <ul className="mt-2 space-y-1">
+        {FREE_MUSIC.map(({ file, name, mood, durationMs }) => (
+          <li key={file} className="flex items-center gap-2 rounded-lg border border-border px-2 py-1">
+            <IconButton label={`Listen to ${name}`} onClick={() => listen(file)}>
+              <Play aria-hidden className="size-4" />
+            </IconButton>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{name}</p>
+              <p className="text-xs text-muted">{mood}</p>
+            </div>
+            <Button aria-label={`Use ${name} as music`} onClick={() => onUseAsMusic({ file, name, durationMs })}>
+              <Music aria-hidden className="size-4" />
+              Use as music
+            </Button>
           </li>
         ))}
       </ul>

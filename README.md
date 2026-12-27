@@ -12,7 +12,7 @@ No online account, no paid services, and no AI needed to make a full video. A pa
 - **Style it.** Fonts with Arabic support, colors, text boxes, and animations for coming in and going out.
 - **Work in 3D.** Move the camera through a small city, and add, move, recolor or delete its objects.
 - **Time it.** Every item has a bar on the timeline. Drag it to decide when the item shows.
-- **Add sound.** Your voice, built-in effects, and music that gets quieter while you talk.
+- **Add sound.** Your voice, built-in effects, and music that gets quieter while you talk. Six free, public domain tracks are included ([credits](assets/music/CREDITS.md)).
 - **Be in it.** A cartoon of you in the corner, whose mouth moves with your voice. Use your own cartoon picture, or build one in the app.
 - **Set the mood.** Five color themes, and transitions between scenes.
 - **Export for each platform.** Four sizes from the same project.

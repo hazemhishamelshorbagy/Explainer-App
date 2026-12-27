@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { BUILTIN_SOUNDS } from "@/core/sounds";
+import { BUILTIN_SOUNDS, FREE_MUSIC } from "@/core/sounds";
 import { accountSchema, type Account } from "@/core/account";
 import type { VoiceLanguage } from "@/core/cloned-voice";
 import {
@@ -50,8 +50,11 @@ export interface Storage {
 }
 
 /** Sounds that come with the app live in the repository, not in the data folder. */
-const builtinFolder = path.join(/* turbopackIgnore: true */ process.cwd(), "assets", "sounds");
-const builtinFiles = new Set<string>(BUILTIN_SOUNDS.map(({ file }) => file));
+const assets = path.join(/* turbopackIgnore: true */ process.cwd(), "assets");
+const builtinFiles = new Map<string, string>([
+  ...BUILTIN_SOUNDS.map(({ file }) => [file, path.join(assets, "sounds", file)] as const),
+  ...FREE_MUSIC.map(({ file }) => [file, path.join(assets, "music", file)] as const),
+]);
 
 const renderFilePattern = /^[a-zA-Z0-9_-]{1,120}\.mp4$/;
 
@@ -155,8 +158,7 @@ export function createDiskStorage(root: string): Storage {
       await fs.writeFile(target, bytes);
     },
 
-    soundPath: (file) =>
-      builtinFiles.has(file) ? path.join(builtinFolder, file) : path.join(root, "sounds", soundFileSchema.parse(file)),
+    soundPath: (file) => builtinFiles.get(file) ?? path.join(root, "sounds", soundFileSchema.parse(file)),
 
     async saveVoiceSample(language, bytes) {
       await fs.mkdir(this.voiceDir(), { recursive: true });

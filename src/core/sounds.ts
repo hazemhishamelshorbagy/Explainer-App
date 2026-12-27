@@ -13,6 +13,61 @@ export const BUILTIN_SOUNDS = [
   { file: "builtin-boom.wav", name: "Boom", durationMs: 1100 },
 ] as const;
 
+export interface FreeTrack {
+  file: string;
+  name: string;
+  /** What the track suits, in the words of someone choosing music. */
+  mood: string;
+  artist: string;
+  durationMs: number;
+}
+
+/** Public domain (CC0) music in assets/music. Where each track came from is in CREDITS.md there. */
+export const FREE_MUSIC: readonly FreeTrack[] = [
+  {
+    file: "free-happy-lofi-day.mp3",
+    name: "Happy Lofi Day",
+    mood: "Relaxed beat, for everyday explanations",
+    artist: "Tarush Singhal",
+    durationMs: 116428,
+  },
+  {
+    file: "free-vaporware.mp3",
+    name: "Vaporware",
+    mood: "Calm piano, for serious or technical topics",
+    artist: "The Cynic Project (cynicmusic)",
+    durationMs: 161672,
+  },
+  {
+    file: "free-apple-cider.mp3",
+    name: "Apple Cider",
+    mood: "Cozy and friendly, with a retro game feel",
+    artist: "Zane Little Music",
+    durationMs: 196702,
+  },
+  {
+    file: "free-happy-vibes.mp3",
+    name: "Happy Vibes",
+    mood: "Upbeat and cheerful, for short videos",
+    artist: "Ruskerdax",
+    durationMs: 45479,
+  },
+  {
+    file: "free-mocha-frapp.mp3",
+    name: "Mocha Frapp",
+    mood: "Chill and jazzy",
+    artist: "Pro Sensory",
+    durationMs: 126041,
+  },
+  {
+    file: "free-forget-me-not.mp3",
+    name: "Forget Me Not",
+    mood: "Soft piano, for stories",
+    artist: "Kistol",
+    durationMs: 185626,
+  },
+];
+
 /** Share of the music's volume left while someone is talking. */
 const UNDER_VOICE = 0.35;
 const FADE_FRAMES = FPS / 2;

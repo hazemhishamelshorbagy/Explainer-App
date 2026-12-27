@@ -2,8 +2,8 @@ import { access } from "node:fs/promises";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createScene, projectSchema } from "@/core/project";
-import { BUILTIN_SOUNDS, createMusicVolume } from "@/core/sounds";
+import { createScene, projectSchema, soundFileSchema } from "@/core/project";
+import { BUILTIN_SOUNDS, createMusicVolume, FREE_MUSIC } from "@/core/sounds";
 import { wavDurationMs } from "@/core/wav";
 import { countText, motionAt, revealText } from "@/scene-kit/motion";
 import { getPalette, THEMES } from "@/scene-kit/theme";
@@ -72,6 +72,22 @@ describe("built-in sounds", () => {
     const bytes = await readFile(target);
     expect(wavDurationMs(new Uint8Array(bytes).buffer)).toBeCloseTo(durationMs, -1);
   });
+});
+
+describe("free music", () => {
+  const folder = path.join(process.cwd(), "assets", "music");
+  it.each(FREE_MUSIC)(
+    "$name is a real MP3 with its license written down",
+    async ({ file, name, artist, durationMs }) => {
+      expect(soundFileSchema.safeParse(file).success).toBe(true);
+      const bytes = await readFile(path.join(folder, file));
+      expect(detectSound(bytes)).toBe("mp3");
+      // Saved at 128 kbit/s, which is 16 bytes per millisecond.
+      expect(Math.abs(bytes.length / 16 / durationMs - 1)).toBeLessThan(0.02);
+      const credits = await readFile(path.join(folder, "CREDITS.md"), "utf8");
+      expect(credits).toContain(`| \`${file}\` | ${name} | ${artist} | https://`);
+    },
+  );
 });
 
 describe("sound uploads", () => {
