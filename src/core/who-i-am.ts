@@ -4,7 +4,7 @@ import { PROFILE_PRESENTER, sound, spoken } from "./template-parts";
 const WORDS = {
   en: {
     say: [
-      "Imagine you press Pay on your phone. Two seconds later, it's done. But what happened in those two seconds?",
+      "Have you ever heard someone talk about tech, and not understood a word? Don't worry. I'll make it simple.",
       "Hi, I'm Hazem Hisham. I'm a senior frontend engineer in fintech, at Boubyan Digital Factory.",
       "Think of an app as a shop. I build the front: everything you see, and everything you touch.",
       "I have more than eight years of experience. Four of them were in Riyadh, on national apps. Today I'm in Cairo, working on a platform used by more than a million people.",
@@ -17,7 +17,11 @@ const WORDS = {
     lock: {
       title: "9:41",
       subtitle: "Monday, 4 January",
-      lines: ["card: You pressed Pay", "check: Done in 2 seconds", "user: Hazem wants to introduce himself"],
+      lines: [
+        "message: API? Webhook? Tokenization?",
+        "warning: I don't understand a word!",
+        "user: Hazem: I'll make it simple",
+      ],
     },
     profile: {
       title: "Hazem Hisham",
@@ -59,7 +63,7 @@ const WORDS = {
   },
   ar: {
     say: [
-      "تخيل كده إنك دوست ادفع على موبايلك، وفي ثانيتين الفلوس اتدفعت. طب إيه اللي حصل في الثانيتين دول؟",
+      "عمرك سمعت حد بيتكلم في التكنولوجيا، ومفهمتش ولا كلمة؟ ولا يهمك، هنا هتفهمها ببساطة.",
       "أنا حازم هشام، مهندس برمجيات أول في مجال الفينتك، وبشتغل في بوبيان.",
       "تخيل التطبيق محل. أنا ببني الواجهة: كل حاجة بتشوفها، وكل حاجة بتدوس عليها.",
       "عندي أكتر من تمن سنين خبرة. أربعة منهم في الرياض، على تطبيقات حكومية. والنهارده في القاهرة، على منصة بيستخدمها أكتر من مليون شخص.",
@@ -72,7 +76,7 @@ const WORDS = {
     lock: {
       title: "9:41",
       subtitle: "الاتنين، 4 يناير",
-      lines: ["card: دوست ادفع", "check: تم في ثانيتين", "user: حازم عايز يعرّفك بنفسه"],
+      lines: ["message: API? Webhook? Tokenization?", "warning: مش فاهم ولا كلمة!", "user: حازم: هتفهمها ببساطة"],
     },
     profile: {
       title: "حازم هشام",
@@ -116,7 +120,7 @@ export function whoIAm(language: keyof typeof WORDS): Scene[] {
   // Arabic starts from the right, so the presenter stands on the left.
   const beside = { "@presenter": { ...DEFAULT_STYLE, x: language === "ar" ? -1 : 0 } };
   const screens: [screen: string, values: Scene["values"], sounds: SceneSound[]][] = [
-    ["notifications", words.lock, [sound("Click", 0.06, 0.6), sound("Ding", 0.35, 0.3), sound("Pop", 0.63, 0.4)]],
+    ["notifications", words.lock, [sound("Pop", 0.06, 0.4), sound("Pop", 0.35, 0.4), sound("Ding", 0.63, 0.3)]],
     ["profile", words.profile, [sound("Whoosh", 0, 0.2), sound("Pop", 0.3, 0.25), sound("Pop", 0.55, 0.25)]],
     ["shop", words.shop, [sound("Pop", 0.03, 0.25), sound("Success", 0.36, 0.25), sound("Click", 0.82, 0.6)]],
     ["feed", words.feed, [0.06, 0.275, 0.49, 0.705].map((at) => sound("Pop", at, 0.3))],

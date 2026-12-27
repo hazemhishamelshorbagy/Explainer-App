@@ -123,8 +123,11 @@ export function Notifications({ title, subtitle, lines }: ScreenProps) {
   const palette = usePalette();
   const colors = useColors();
   const shown = numbered(lines);
+  // One Arabic line is enough: technical words in English may come first.
+  const arabic = shown.map(({ line }) => parseIcon(line).label).find((label) => textDirection(label) === "rtl");
+  const isRtl = arabic !== undefined;
   return (
-    <Body title={shown[0]?.line.replace(/^[^:]*:/, "") ?? ""} lines={lines} style={{ color: "#ffffff" }}>
+    <Body title={arabic ?? ""} lines={lines} style={{ color: "#ffffff" }}>
       <EditableText item="title" style={{ textAlign: "center", fontSize: 150 * k, fontWeight: 800, lineHeight: 1.1 }}>
         {title}
       </EditableText>
@@ -154,7 +157,16 @@ export function Notifications({ title, subtitle, lines }: ScreenProps) {
             }}
           >
             <RoundIcon Icon={Icon} color={colors[index % colors.length]} />
-            <EditableText item={item} style={{ flex: 1, fontSize: 34 * k, fontWeight: 700, lineHeight: 1.25 }}>
+            <EditableText
+              item={item}
+              style={{
+                flex: 1,
+                fontSize: 34 * k,
+                fontWeight: 700,
+                lineHeight: 1.25,
+                textAlign: isRtl ? "right" : "left",
+              }}
+            >
               {label}
             </EditableText>
           </div>
