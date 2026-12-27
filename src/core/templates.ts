@@ -273,15 +273,16 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: "who-i-am",
     name: "Who I am",
-    description: "An introduction for a page: who you are, your experience, and what the page gives people.",
-    music: music("Happy Lofi Day"),
+    description:
+      "An introduction for a page, told inside one phone: notifications, your profile, your experience and a chat.",
+    music: music("Mocha Frapp"),
     createScenes: () => whoIAm("en"),
   },
   {
     id: "who-i-am-ar",
     name: "أنا مين؟",
     description: "The same introduction in Egyptian Arabic, right to left.",
-    music: music("Happy Lofi Day"),
+    music: music("Mocha Frapp"),
     createScenes: () => whoIAm("ar"),
   },
   {

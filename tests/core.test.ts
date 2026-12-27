@@ -124,6 +124,17 @@ describe("templates", () => {
     }
   });
 
+  it("tells both introductions with the same phone screens", () => {
+    const [english, arabic] = ["who-i-am", "who-i-am-ar"].map((id) =>
+      TEMPLATES.find((template) => template.id === id)!.createScenes(),
+    );
+    expect(arabic.map(({ values }) => values.screen)).toEqual(english.map(({ values }) => values.screen));
+    // On a profile page the presenter is the picture. Elsewhere it stands beside the words.
+    for (const { values, styles } of [...english, ...arabic]) {
+      expect(styles["@presenter"].x === -0.5).toBe(values.screen === "profile");
+    }
+  });
+
   it("keeps the 3D demo at 45 seconds", () => {
     expect(totalFrames(TEMPLATES[0].createScenes())).toBe(1350);
   });

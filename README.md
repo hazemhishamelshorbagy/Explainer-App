@@ -87,7 +87,7 @@ flowchart TD
 | What happens when you tap Pay | A complete 45-second 3D video in plain words, with captions and sound effects. Add your voice to its six scenes and render |
 | What is a payment gateway | A one-minute video for complete beginners, mostly 3D: a trusted messenger carries your card number. With music and a "Follow us" ending |
 | إيه هي بوابة الدفع؟ | The same video in Egyptian Arabic, laid out right to left |
-| Who I am, and أنا مين؟ | An introduction for your page, in English and in Egyptian Arabic. Choose yourself under **Presenter**, and change the words to yours |
+| Who I am, and أنا مين؟ | An introduction for your page, in English and in Egyptian Arabic, told inside one phone. Choose yourself under **Presenter**, and change the words to yours |
 | Why you never get charged twice | Four 2D scenes that show each kind of look |
 | Fill in the blanks | A ready structure for any topic. Replace the words in [brackets] |
 | Empty video | One title scene |

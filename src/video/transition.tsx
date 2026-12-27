@@ -5,16 +5,19 @@ import { textDirection } from "@/scene-kit/direction";
 
 type Motion = Exclude<Scene["transition"], "smooth"> | "push" | "push-back";
 
+/** Looks that show the same place from scene to scene. */
+const CONTINUES = ["city", "phone"];
+
 export const transitionFrames = (motion: Motion) => (motion.startsWith("push") ? 22 : 15);
 
 /**
- * "Smooth" depends on the two scenes. In the 3D city the picture already continues, so only the words
- * change over. Any other two move together, like one long page, in the direction the text is read.
+ * "Smooth" depends on the two scenes. In the 3D city, and on the same phone, the picture already continues,
+ * so only what is on it changes over. Any other two move together, like one long page, in the direction the text is read.
  */
 export function pickMotion(scene: Scene, before: Scene | undefined): Motion {
   if (!before) return "cut";
   if (scene.transition !== "smooth") return scene.transition;
-  if (scene.type === "city" && before.type === "city") return "fade";
+  if (scene.type === before.type && CONTINUES.includes(scene.type)) return "fade";
   return textDirection(scene.narration) === "rtl" ? "push-back" : "push";
 }
 
