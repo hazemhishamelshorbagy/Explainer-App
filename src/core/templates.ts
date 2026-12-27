@@ -1,5 +1,6 @@
-import { createScene, DEFAULT_STYLE, type Music, type Scene, type SceneSound } from "./project";
-import { BUILTIN_SOUNDS, FREE_MUSIC } from "./sounds";
+import { createScene, DEFAULT_STYLE, type Music, type Scene } from "./project";
+import { drive, FOLLOW_PRESENTER, music, sound, spoken } from "./template-parts";
+import { whoIAm } from "./who-i-am";
 
 export interface Template {
   id: string;
@@ -9,25 +10,6 @@ export interface Template {
   music?: Music;
   createScenes: () => Scene[];
 }
-
-/** Uses the narration as the caption, which is what most scenes want. */
-const spoken = (narration: string) => ({ narration, caption: narration });
-
-/** One of the app's own sounds. `at` is a share of the scene, so it survives a new recording. */
-function sound(name: (typeof BUILTIN_SOUNDS)[number]["name"], at: number, volume: number): SceneSound {
-  return { ...BUILTIN_SOUNDS.find((sound) => sound.name === name)!, id: crypto.randomUUID(), at, volume };
-}
-
-function music(name: string): Music {
-  const { file, durationMs } = FREE_MUSIC.find((track) => track.name === name)!;
-  return { file, name, durationMs, volume: 0.25 };
-}
-
-/** Puts the presenter in the space the "Follow us" look keeps for it: the middle, at the top. */
-const FOLLOW_PRESENTER = { "@presenter": { ...DEFAULT_STYLE, x: -0.5, y: -1 } };
-
-/** In a city scene the car leaves at 0.1 and arrives at 0.58. */
-const drive = () => [sound("Whoosh", 0.1, 0.25), sound("Ding", 0.58, 0.3)];
 
 export const TEMPLATES: readonly Template[] = [
   {
@@ -213,7 +195,9 @@ export const TEMPLATES: readonly Template[] = [
     music: music("Happy Lofi Day"),
     createScenes: () => [
       createScene("city", {
-        ...spoken("تخيل كده إنك بتشتري كوتشي جديد أونلاين. كتبت رقم الكارت، ودوست ادفع. بس استنى، رقم الكارت راح لمين؟"),
+        ...spoken(
+          "تخيل كده إنك بتشتري كوتشي جديد أونلاين. كتبت رقم الكارت، ودوست ادفع. بس استنى، رقم الكارت راح لمين؟",
+        ),
         seconds: 8.5,
         sounds: [sound("Click", 0.3, 0.6)],
         values: { headline: "رقم الكارت راح لمين؟", from: "phone", to: "phone", ending: "glow", label: "ادفع" },
@@ -285,6 +269,20 @@ export const TEMPLATES: readonly Template[] = [
         },
       }),
     ],
+  },
+  {
+    id: "who-i-am",
+    name: "Who I am",
+    description: "An introduction for a page: who you are, your experience, and what the page gives people.",
+    music: music("Happy Lofi Day"),
+    createScenes: () => whoIAm("en"),
+  },
+  {
+    id: "who-i-am-ar",
+    name: "أنا مين؟",
+    description: "The same introduction in Egyptian Arabic, right to left.",
+    music: music("Happy Lofi Day"),
+    createScenes: () => whoIAm("ar"),
   },
   {
     id: "idempotency-2d",
