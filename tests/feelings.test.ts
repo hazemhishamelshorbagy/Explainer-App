@@ -27,6 +27,8 @@ describe("feelings", () => {
     const old = { ...createScene("title") } as Record<string, unknown>;
     delete old.feeling;
     expect(sceneSchema.parse(old).feeling).toBe("auto");
+    // An editor that stayed open during an update still holds such a scene.
+    expect(timeFeelings("Why?", 100, old.feeling as undefined)).toEqual([{ from: 0, feeling: "curious" }]);
   });
 });
 

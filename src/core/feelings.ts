@@ -29,8 +29,11 @@ export interface Beat {
   feeling: Feeling;
 }
 
-/** One feeling per sentence. Sentences share the voice's time by their length, like captions do. */
-export function timeFeelings(narration: string, frames: number, chosen: Feeling | "auto"): Beat[] {
+/**
+ * One feeling per sentence. Sentences share the voice's time by their length, like captions do.
+ * `chosen` is missing in an editor that was open while the app was updated.
+ */
+export function timeFeelings(narration: string, frames: number, chosen: Feeling | "auto" = "auto"): Beat[] {
   const sentences = narration.match(/[^.!?؟…]+[.!?؟…]*\s*/g) ?? [];
   if (sentences.length === 0) return [{ from: 0, feeling: chosen === "auto" ? "calm" : chosen }];
   const letters = sentences.reduce((sum, sentence) => sum + sentence.length, 0);
