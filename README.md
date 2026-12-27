@@ -85,7 +85,7 @@ flowchart TD
 | Template | What you get |
 | --- | --- |
 | What happens when you tap Pay | A complete 45-second 3D video in plain words, with captions and sound effects. Add your voice to its six scenes and render |
-| What is a payment gateway | A complete 50-second video, mostly 3D, on who sees your card number, what the shop gets instead, and who asks the bank |
+| What is a payment gateway | A complete 45-second video, mostly 3D, on who sees your card number, what the shop gets instead, and who asks the bank |
 | Why you never get charged twice | Four 2D scenes that show each kind of look |
 | Fill in the blanks | A ready structure for any topic. Replace the words in [brackets] |
 | Empty video | One title scene |

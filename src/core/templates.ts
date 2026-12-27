@@ -101,7 +101,7 @@ export const TEMPLATES: readonly Template[] = [
     id: "payment-gateway-3d",
     name: "What is a payment gateway",
     description:
-      "A 50-second explainer in plain words: who sees your card number, what the shop gets instead, and who asks the bank.",
+      "A 45-second explainer in plain words: who sees your card number, what the shop gets instead, and who asks the bank.",
     createScenes: () => [
       createScene("city", {
         ...spoken("You're buying shoes online. You type your card number, and tap Pay. Can the shop see that number?"),
@@ -137,9 +137,9 @@ export const TEMPLATES: readonly Template[] = [
         sounds: [sound("Pop", 0.04, 0.3), sound("Ding", 0.42, 0.3)],
         showPresenter: false,
         values: {
-          wrongTitle: "The shop doesn't get your card",
+          wrongTitle: "The shop gets your card",
           wrongPoints: ["The number works in other shops", "A thief could spend with it"],
-          rightTitle: "It gets a ticket",
+          rightTitle: "The shop gets a ticket",
           rightPoints: ["It only works for this shop", "Engineers call it a token"],
         },
       }),
@@ -178,7 +178,7 @@ export const TEMPLATES: readonly Template[] = [
         values: {
           kicker: "Payment gateway",
           title: "The trusted messenger for your money",
-          subtitle: "Between you, the shop and the bank",
+          subtitle: "You, the shop, the bank",
         },
       }),
     ],
