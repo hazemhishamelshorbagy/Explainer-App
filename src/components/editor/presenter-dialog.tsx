@@ -5,10 +5,12 @@ import { ImagePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button, Dialog, LabeledField, SliderInput } from "@/components/ui";
 import { api } from "@/core/api";
+import { timeFeelings } from "@/core/feelings";
 import { getFormat } from "@/core/formats";
-import { DEFAULT_PRESENTER, presenterSchema, type Presenter } from "@/core/project";
+import { DEFAULT_PRESENTER, presenterSchema, type Presenter, type Scene } from "@/core/project";
 import { buildTimeline, FPS, totalFrames } from "@/core/timeline";
 import { getPalette } from "@/scene-kit/theme";
+import { act } from "@/video/acting";
 import { Figure } from "@/video/figure";
 import { guessRig } from "@/video/puppet";
 import { ExplainerVideo, type ExplainerVideoProps } from "@/video/explainer-video";
@@ -45,6 +47,17 @@ const FACIAL_HAIR: Record<Presenter["facialHair"], string> = {
   stubble: "Light beard",
   beard: "Full beard",
   mustache: "Mustache",
+};
+
+const FEELING: Record<Scene["feeling"], string> = {
+  auto: "Automatic, from your words",
+  calm: "Calm",
+  happy: "Happy",
+  excited: "Excited",
+  surprised: "Surprised",
+  curious: "Curious",
+  serious: "Serious",
+  worried: "Worried",
 };
 
 const LAST_LOOK = "explainer-presenter";
@@ -131,15 +144,17 @@ function Colors({
 }
 
 /** The presenter pretending to talk, to check how the face moves. */
-function Talking({ presenter, theme }: { presenter: Presenter; theme: string }) {
+function Talking({ presenter, theme, scene }: { presenter: Presenter; theme: string; scene?: Scene }) {
   const [frame, setFrame] = useState(0);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setInterval(() => setFrame((current) => current + 1), 50);
+    const timer = setInterval(() => setFrame((current) => current + 1), 1000 / FPS);
     return () => clearInterval(timer);
   }, []);
   const colors = getPalette(theme);
-  const open = Math.max(0, Math.sin(frame / 2.6) * Math.sin(frame / 17));
+  const open = Math.max(0, Math.sin(frame / 3.4) * Math.sin(frame / 23));
+  const length = Math.max(150, (scene?.narration.length ?? 0) * 2); // about the speed of speech
+  const beats = timeFeelings(scene?.narration ?? "", length, scene?.feeling ?? "happy");
   return (
     <Figure
       presenter={presenter}
@@ -147,7 +162,7 @@ function Talking({ presenter, theme }: { presenter: Presenter; theme: string }) 
       background={colors.sun}
       ring={colors.ink}
       mouth={{ open, wide: 0.5 }}
-      blink={Math.max(0, 1 - Math.abs((frame % 60) - 50) / 3)}
+      expression={act({ frame, at: frame % length, beats, stresses: [30, 75, 125], energy: open * 0.5 })}
     />
   );
 }
@@ -197,7 +212,7 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
     <Dialog title="Cartoon presenter" onClose={onClose} className="max-w-3xl">
       <div className="grid gap-6 sm:grid-cols-[14rem_1fr]">
         <div className="space-y-4">
-          <Talking presenter={presenter} theme={video.theme} />
+          <Talking presenter={presenter} theme={video.theme} scene={entry.scene} />
           <Thumbnail
             component={ExplainerVideo}
             inputProps={video}
@@ -301,7 +316,16 @@ export function PresenterDialog({ video, onClose }: { video: ExplainerVideoProps
             />
             Show in the selected scene
           </label>
-          <p className="text-xs text-muted">The mouth moves in scenes that have a voice.</p>
+          <Select
+            label="Feeling in the selected scene"
+            options={FEELING}
+            value={entry.scene.feeling}
+            onChange={(feeling) => updateScene(selectedId, { feeling })}
+          />
+          <p className="text-xs text-muted">
+            The mouth moves in scenes that have a voice. Automatic looks at each sentence: a question looks curious, a
+            &ldquo;!&rdquo; looks excited.
+          </p>
           <div className="flex justify-between gap-2 border-t border-border pt-4">
             <Button onClick={() => updateProject({ presenter: null })}>Remove from the video</Button>
             <Button variant="primary" onClick={onClose}>

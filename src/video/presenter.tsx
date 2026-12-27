@@ -1,23 +1,17 @@
-import { useContext } from "react";
-import { random, spring, useCurrentFrame } from "remotion";
+import { useContext, useMemo } from "react";
+import { spring, useCurrentFrame } from "remotion";
+import { findStresses, timeFeelings } from "@/core/feelings";
 import type { Presenter } from "@/core/project";
 import { CLOSED_MOUTH, type Mouth } from "@/core/speech";
 import { FPS, type TimelineEntry } from "@/core/timeline";
 import { useStage } from "@/scene-kit/stage";
 import { usePalette } from "@/scene-kit/theme";
+import { act } from "./acting";
 import { FileQueryContext } from "./file-query";
 import { Figure } from "./figure";
 
 const SIZE = 260;
-const BLINK_EVERY = 100;
-
-/** 1 when the eyes are closed. Blinks come at uneven times, but the same ones in every render. */
-function blinkAt(frame: number): number {
-  const turn = Math.floor(frame / BLINK_EVERY);
-  const start = turn * BLINK_EVERY + random(`blink-${turn}`) * (BLINK_EVERY - 10);
-  return Math.max(0, 1 - Math.abs(frame - start - 3) / 3);
-}
-
+const NO_VOICE: Mouth[] = [];
 /** Your cartoon, in one corner for the whole video, so it doesn't slide away with the scenes. */
 export function PresenterOverlay({
   presenter,
@@ -35,10 +29,15 @@ export function PresenterOverlay({
   const palette = usePalette();
   const fileQuery = useContext(FileQueryContext);
   const index = timeline.findLastIndex(({ from }) => from <= frame);
-  if (!timeline[index]?.scene.showPresenter) return null;
+  const { scene, from, frames } = timeline[index];
+  const spoken = (scene.clip && mouths[scene.clip.file]) || NO_VOICE;
+  const beats = useMemo(
+    () => timeFeelings(scene.narration, spoken.length || frames, scene.feeling),
+    [scene.narration, spoken, frames, scene.feeling],
+  );
+  const stresses = useMemo(() => findStresses(spoken.map(({ open }) => open)), [spoken]);
+  if (!scene.showPresenter) return null;
 
-  const { scene, from } = timeline[index];
-  const spoken = (scene.clip && mouths[scene.clip.file]) || [];
   const at = frame - from;
   const mouth = spoken[at] ?? CLOSED_MOUTH;
   const nearby = spoken.slice(Math.max(0, at - 8), at + 9);
@@ -69,10 +68,7 @@ export function PresenterOverlay({
         background={palette.sun}
         ring={palette.ink}
         mouth={mouth}
-        blink={blinkAt(frame)}
-        tilt={Math.sin(frame / 23) * (0.8 + energy * 5)}
-        lift={Math.sin(frame / 17) * 1.2 + energy * 7}
-        brows={Math.min(1, energy * 2)}
+        expression={act({ frame, at, beats, stresses, energy })}
       />
     </div>
   );

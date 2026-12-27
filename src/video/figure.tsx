@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { useDelayRender } from "remotion";
 import type { Presenter } from "@/core/project";
 import { CLOSED_MOUTH } from "@/core/speech";
+import { RESTING } from "./acting";
 import { Character } from "./character";
 import { drawPuppet, FRAME } from "./puppet";
 
@@ -24,9 +25,7 @@ function Puppet({
   background,
   ring,
   mouth = CLOSED_MOUTH,
-  blink = 0,
-  tilt = 0,
-  lift = 0,
+  expression = RESTING,
 }: Omit<FigureProps, "pictureUrl"> & { picture: NonNullable<Presenter["picture"]>; url: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [loaded, setLoaded] = useState<HTMLImageElement | null>(null);
@@ -50,9 +49,8 @@ function Puppet({
   useLayoutEffect(() => {
     const context = canvas.current?.getContext("2d");
     if (!context || !loaded) return;
-    const pose = { open: mouth.open, blink, tilt: (tilt * Math.PI) / 180, lift: (lift * picture.rig.mouth.width) / 56 };
-    drawPuppet(context, loaded, picture.rig, pose, { background, ring });
-  }, [loaded, picture.rig, mouth.open, blink, tilt, lift, background, ring]);
+    drawPuppet(context, loaded, picture.rig, { ...expression, ...mouth }, { background, ring });
+  }, [loaded, picture.rig, mouth, expression, background, ring]);
 
   return (
     <canvas

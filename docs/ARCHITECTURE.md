@@ -79,6 +79,8 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 
 **A hair style or beard for the presenter:** add its name to `HAIR_STYLES` or `FACIAL_HAIR` in `src/core/project.ts`. TypeScript then asks for its label in `presenter-dialog.tsx` and its drawing in `src/video/character.tsx`.
 
+**A feeling for the presenter:** add its name to `FEELINGS` in `src/core/feelings.ts`, with the words that point to it. TypeScript then asks for its face in `src/video/acting.ts` and its label in `presenter-dialog.tsx`.
+
 **A stop in the city:** add it to `src/video/city/map.ts` and draw its building in `buildings.tsx`.
 
 **A server:** implement `Storage` from `src/server/storage.ts` and swap the export. The render queue also has to move out of memory, `renderMedia` can be replaced by a hosted Remotion renderer, and the local-only guard has to go. Before that, add accounts for several people with their own videos and voice samples, https with a `secure` cookie, and a limit on wrong passwords per person instead of for everyone.
@@ -90,6 +92,8 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 **The editor loads its own project.** It doesn't get it from the page, because the browser remembers pages for its Back button. An editor opened from an old copy would save old scenes over new ones. Pages also wait for saves still in progress before reading (`src/components/pending-saves.ts`).
 
 **The presenter speaks without AI.** `src/core/speech.ts` turns each recording into one mouth shape per frame: loudness opens it, sharpness of the sound widens it. The editor reads recordings in the browser. A picture is animated by stretching its own pixels around the mouth, eyes and chin (`src/video/puppet.ts`), so it keeps its style. For a render the server reads them and passes the shapes along, so the render browser needs no extra access.
+
+**Feelings are rules, not AI.** `src/core/feelings.ts` gives each sentence a feeling from its punctuation and a short list of words, and finds the strongest moments of the voice. `src/video/acting.ts` turns both into eyebrows, smile, eyes and head moves, plus small movements that vary but are the same in every render. `bend` in `puppet.ts` says how far each point of a picture moves for that. A test checks that no expression folds the picture over itself. A scene can also fix its feeling (`feeling`).
 
 **Images are checked by content.** The server looks at the bytes, not the file name, and serves images with a policy that stops scripts inside an SVG.
 

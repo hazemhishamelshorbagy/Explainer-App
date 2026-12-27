@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { Presenter } from "@/core/project";
 import { CLOSED_MOUTH, type Mouth } from "@/core/speech";
+import { RESTING, type Expression } from "./acting";
 
 const INK = "#2a2230";
 
@@ -121,15 +122,18 @@ function FacialHair({ facialHair, hairColor }: Presenter) {
   );
 }
 
-function Eye({ x, blink }: { x: number; blink: number }) {
-  const open = Math.max(0.08, 1 - blink);
+function Eye({ x, expression }: { x: number; expression: Expression }) {
+  const { blink, eyes, lookX, lookY } = expression;
+  const open = Math.max(0.08, (1 - blink) * (1 + eyes * 0.22));
   return (
     <g transform={`translate(${x} 121) scale(0.9)`}>
       <g transform={`scale(1 ${open})`}>
         <path d="M-12 1C-7-9 7-9 12 1C7 8-7 8-12 1Z" fill="#ffffff" />
-        <circle cy={-0.5} r={6.4} fill="#3a2419" />
-        <circle cy={-0.5} r={3.4} fill="#120c0a" />
-        <circle cx={2.4} cy={-3} r={1.9} fill="#ffffff" />
+        <g transform={`translate(${lookX * 3} ${lookY * 1.5})`}>
+          <circle cy={-0.5} r={6.4} fill="#3a2419" />
+          <circle cy={-0.5} r={3.4} fill="#120c0a" />
+          <circle cx={2.4} cy={-3} r={1.9} fill="#ffffff" />
+        </g>
       </g>
       <path
         d={`M-13 1C-7 ${1 - 11 * open} 7 ${1 - 11 * open} 13 1`}
@@ -142,9 +146,13 @@ function Eye({ x, blink }: { x: number; blink: number }) {
   );
 }
 
-function Brows({ kind, color, lift }: { kind: Presenter["brows"]; color: string; lift: number }) {
+function Brows({ kind, color, expression }: { kind: Presenter["brows"]; color: string; expression: Expression }) {
+  const { brows, oneBrow, innerBrows } = expression;
   return [1, -1].map((side) => (
-    <g key={side} transform={`translate(120 ${-lift * 6}) scale(${side} 1)`}>
+    <g
+      key={side}
+      transform={`translate(120 ${-6 * (brows + Math.max(0, oneBrow * side))}) scale(${side} 1) rotate(${innerBrows * 12} 26 104)`}
+    >
       {kind === "thick" ? (
         <path
           d="M9 106C16 100 30 97 41 104C46 108 48 114 46 114C36 107 24 106 13 112C8 114 5 109 9 106Z"
@@ -259,13 +267,14 @@ function Outfit({ outfit, shirt, jacket }: Presenter) {
   );
 }
 
-function MouthShape({ mouth, lips, id }: { mouth: Mouth; lips: string; id: string }) {
-  const half = 17 + mouth.wide * 9;
-  const y = 162;
+function MouthShape({ mouth, smile, lips, id }: { mouth: Mouth; smile: number; lips: string; id: string }) {
+  const half = 17 + mouth.wide * 9 + smile * 3;
+  const y = 162 - smile * 4;
+  const bow = 9 + smile * 7;
   const depth = mouth.open * 27;
   // One path for every shape. With the mouth closed it folds into a smiling line.
   const curve = (bottom: number) => `${120 + half * 0.55} ${bottom} ${120 - half * 0.55} ${bottom}`;
-  const path = `M${120 - half} ${y}C${120 - half * 0.55} ${y + 9} ${120 + half * 0.55} ${y + 9} ${120 + half} ${y}C${curve(y + 9 + depth * 1.33)} ${120 - half} ${y}Z`;
+  const path = `M${120 - half} ${y}C${120 - half * 0.55} ${y + bow} ${120 + half * 0.55} ${y + bow} ${120 + half} ${y}C${curve(y + bow + depth * 1.33)} ${120 - half} ${y}Z`;
   return (
     <>
       <clipPath id={id}>
@@ -287,24 +296,16 @@ export function Character({
   background,
   ring,
   mouth = CLOSED_MOUTH,
-  blink = 0,
-  tilt = 0,
-  lift = 0,
-  brows = 0,
+  expression = RESTING,
 }: {
   presenter: Presenter;
   background: string;
   ring: string;
   mouth?: Mouth;
-  /** 1 is eyes closed. */
-  blink?: number;
-  /** Degrees. */
-  tilt?: number;
-  lift?: number;
-  /** 0 to 1, how far the eyebrows are up. */
-  brows?: number;
+  expression?: Expression;
 }) {
   const id = useId();
+  const { tilt, lift, turn, nod } = expression;
   const { skin, face, brows: browKind, nose, glasses, hair, hairColor, facialHair } = presenter;
   const browColor = hair === "scarf" ? "#4a3428" : hairColor;
   return (
@@ -342,11 +343,18 @@ export function Character({
             <path d="M168 60C176 120 172 176 118 200H200V60Z" fill="#000000" opacity={0.05} />
             <FacialHair {...presenter} />
           </g>
-          <Nose kind={nose} />
-          <Eye x={96} blink={blink} />
-          <Eye x={144} blink={blink} />
-          <Brows kind={browKind} color={browColor} lift={brows} />
-          <MouthShape mouth={mouth} lips={facialHair === "beard" ? "#c9757a" : "#b06a5a"} id={`${id}-mouth`} />
+          <g transform={`translate(${turn * 4} ${nod * 3})`}>
+            <Nose kind={nose} />
+            <Eye x={96} expression={expression} />
+            <Eye x={144} expression={expression} />
+            <Brows kind={browKind} color={browColor} expression={expression} />
+            <MouthShape
+              mouth={mouth}
+              smile={expression.smile}
+              lips={facialHair === "beard" ? "#c9757a" : "#b06a5a"}
+              id={`${id}-mouth`}
+            />
+          </g>
           <HairFront {...presenter} />
           {glasses && (
             <g fill="#ffffff" fillOpacity={0.18} stroke={INK} strokeWidth={5}>

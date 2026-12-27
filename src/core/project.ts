@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FEELINGS } from "./feelings";
 
 /** Ids become file names, so the allowed characters are deliberately narrow. */
 export const idSchema = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
@@ -147,6 +148,8 @@ export const sceneSchema = z.object({
   transition: z.enum(TRANSITIONS).default("cut"),
   /** Only matters when the video has a presenter. */
   showPresenter: z.boolean().default(true),
+  /** How the presenter feels. "auto" reads it from the words. */
+  feeling: z.enum(["auto", ...FEELINGS]).default("auto"),
   /** Length used until a voice clip exists. After that, the clip decides. */
   seconds: z.number().min(1).max(120),
   clip: voiceClipSchema.nullable(),
@@ -208,6 +211,7 @@ export function createScene(type: string, overrides: Partial<Omit<Scene, "id" | 
     background: null,
     transition: "cut",
     showPresenter: true,
+    feeling: "auto",
     seconds: 5,
     clip: null,
     ...overrides,
