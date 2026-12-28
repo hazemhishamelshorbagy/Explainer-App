@@ -4,7 +4,9 @@ Make narrated, animated technical explainer videos for LinkedIn, Facebook and In
 
 No online account, no paid services, and no AI needed to make a full video. A password keeps other people out.
 
-![The editor: scenes on the left, the video with its timeline in the middle, and the scene's script and voice on the right](docs/images/editor.png)
+**[See the case study](https://explainer-studio-case-study.vercel.app)**, with a demo video.
+
+![The editor: scenes on the left, the video with its timeline in the middle, and the scene's script and voice on the right](site/img/editor.webp)
 
 ## What you can do
 
@@ -82,15 +84,15 @@ flowchart TD
 
 ### Start from a template
 
-| Template | What you get |
-| --- | --- |
-| What happens when you tap Pay | A complete 45-second 3D video in plain words, with captions and sound effects. Add your voice to its six scenes and render |
-| What is a payment gateway | A one-minute video for complete beginners, mostly 3D: a trusted messenger carries your card number. With music and a "Follow us" ending |
-| إيه هي بوابة الدفع؟ | The same video in Egyptian Arabic, laid out right to left |
-| Who I am, and أنا مين؟ | An introduction for your page, in English and in Egyptian Arabic, told inside one phone. Choose yourself under **Presenter**, and change the words to yours |
-| Why you never get charged twice | Four 2D scenes that show each kind of look |
-| Fill in the blanks | A ready structure for any topic. Replace the words in [brackets] |
-| Empty video | One title scene |
+| Template                        | What you get                                                                                                                                                |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What happens when you tap Pay   | A complete 45-second 3D video in plain words, with captions and sound effects. Add your voice to its six scenes and render                                  |
+| What is a payment gateway       | A one-minute video for complete beginners, mostly 3D: a trusted messenger carries your card number. With music and a "Follow us" ending                     |
+| إيه هي بوابة الدفع؟             | The same video in Egyptian Arabic, laid out right to left                                                                                                   |
+| Who I am, and أنا مين؟          | An introduction for your page, in English and in Egyptian Arabic, told inside one phone. Choose yourself under **Presenter**, and change the words to yours |
+| Why you never get charged twice | Four flat scenes: a big title, a request, the code, and right vs wrong                                                                                      |
+| Fill in the blanks              | A ready structure for any topic. Replace the words in [brackets]                                                                                            |
+| Empty video                     | One title scene                                                                                                                                             |
 
 A template is copied when you start a video, so updating the app never changes videos you already made.
 
@@ -110,36 +112,37 @@ It works without a graphics card, slowly: on a 4-core machine, 10 seconds of spe
 
 ## Keyboard shortcuts
 
-| Keys | What they do |
-| --- | --- |
-| Ctrl+Z, Ctrl+Y | Undo, redo |
-| Ctrl+D | Duplicate a text, image, shape or icon you added |
-| Delete | Remove the selected item |
-| Escape | Stop editing the item |
-| Alt while dragging | Move freely, without snapping to the center |
+| Keys               | What they do                                     |
+| ------------------ | ------------------------------------------------ |
+| Ctrl+Z, Ctrl+Y     | Undo, redo                                       |
+| Ctrl+D             | Duplicate a text, image, shape or icon you added |
+| Delete             | Remove the selected item                         |
+| Escape             | Stop editing the item                            |
+| Alt while dragging | Move freely, without snapping to the center      |
 
 ## Looks
 
-| Look | What it does |
-| --- | --- |
-| 3D city | The camera follows a request through one 3D city: phone, gateway, server, database, bank |
-| Request flow | A message travels between boxes and comes back with an answer |
-| Code typing | Code appears as if typed, then one line lights up |
-| Right vs wrong | The mistake first, then the better way |
-| Big title | One bold sentence |
-| Follow us | The last scene. A Follow button gets tapped, with room for the presenter above it. You can add your page's name |
-| Blank canvas | Just a background for your own text and images |
+| Look           | What it does                                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 3D city        | The camera follows a request through one 3D city: phone, gateway, server, database, bank                                    |
+| Request flow   | A message travels between boxes and comes back with an answer                                                               |
+| Code typing    | Code appears as if typed, then one line lights up                                                                           |
+| Right vs wrong | The mistake first, then the better way                                                                                      |
+| Big title      | One bold sentence                                                                                                           |
+| Follow us      | The last scene. A Follow button gets tapped, with room for the presenter above it. You can add your page's name             |
+| Phone app      | A story told inside one big phone. Pick its screen: notifications, a profile, an app being built, posts, a chat or switches |
+| Blank canvas   | Just a background for your own text and images                                                                              |
 
 In the 3D city, start each scene where the last one ended and the video looks like one continuous camera move. New scenes come in with **Smooth**: in the city only the words change over, and other scenes move together like one long page.
 
 ## Sizes
 
-| Size | Pixels | For |
-| --- | --- | --- |
-| Portrait 4:5 | 1080 × 1350 | LinkedIn, Facebook and Instagram feed |
-| Reel 9:16 | 1080 × 1920 | Reels, with space left for the app's own buttons |
-| Square 1:1 | 1080 × 1080 | LinkedIn, Facebook and Instagram feed |
-| Landscape 16:9 | 1920 × 1080 | LinkedIn feed |
+| Size           | Pixels      | For                                              |
+| -------------- | ----------- | ------------------------------------------------ |
+| Portrait 4:5   | 1080 × 1350 | LinkedIn, Facebook and Instagram feed            |
+| Reel 9:16      | 1080 × 1920 | Reels, with space left for the app's own buttons |
+| Square 1:1     | 1080 × 1080 | LinkedIn, Facebook and Instagram feed            |
+| Landscape 16:9 | 1920 × 1080 | LinkedIn feed                                    |
 
 ## Add your own look
 
@@ -188,27 +191,27 @@ The password closes the app, not the folder: someone who can use your Windows ac
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start while developing |
-| `npm run studio` | Build and start the optimized version |
-| `npm run voice:setup` | Install the optional cloned voice |
-| `npm test` | Run the tests |
-| `npm run typecheck` | Check the types |
-| `npm run lint` | Check the code style |
+| Command               | What it does                          |
+| --------------------- | ------------------------------------- |
+| `npm run dev`         | Start while developing                |
+| `npm run studio`      | Build and start the optimized version |
+| `npm run voice:setup` | Install the optional cloned voice     |
+| `npm test`            | Run the tests                         |
+| `npm run typecheck`   | Check the types                       |
+| `npm run lint`        | Check the code style                  |
 
 Set `REMOTION_BROWSER_EXECUTABLE` to use a Chrome Headless Shell you already have instead of the downloaded one.
 
 ## If something goes wrong
 
-| Problem | Fix |
-| --- | --- |
-| `npm run dev` fails after an update | Run `npm install`, then try again |
-| The page doesn't open | Check that `npm run dev` is still running in the terminal |
-| The microphone doesn't work | Allow it from the icon next to the address bar |
-| The first render fails | Check your internet connection. It downloads a browser once |
-| Rendering is slow | 3D scenes take the longest. Render one size, and use **Play** to check your changes |
-| My cloned voice asks to be installed | Run `npm run voice:setup` until it says Done |
+| Problem                              | Fix                                                                                 |
+| ------------------------------------ | ----------------------------------------------------------------------------------- |
+| `npm run dev` fails after an update  | Run `npm install`, then try again                                                   |
+| The page doesn't open                | Check that `npm run dev` is still running in the terminal                           |
+| The microphone doesn't work          | Allow it from the icon next to the address bar                                      |
+| The first render fails               | Check your internet connection. It downloads a browser once                         |
+| Rendering is slow                    | 3D scenes take the longest. Render one size, and use **Play** to check your changes |
+| My cloned voice asks to be installed | Run `npm run voice:setup` until it says Done                                        |
 
 ## Built with
 
@@ -218,6 +221,7 @@ Next.js, React, TypeScript, Remotion, Three.js, Zustand and Tailwind CSS. The op
 
 - [Guide](docs/GUIDE.md): make a full video on your own and add assets, in Egyptian Arabic
 - [Architecture](docs/ARCHITECTURE.md): how the parts fit together and where to extend them
+- [Case study](https://explainer-studio-case-study.vercel.app): the story of the project, for people who have never seen it. Its files are in `site`
 - [Learning notes](docs/LEARNING.md): the ideas behind each part, in Egyptian Arabic
 
 Video rendering uses [Remotion](https://www.remotion.dev/docs/license), which is free for individuals and companies of up to three people. Check its license before selling anything built on this.

@@ -41,17 +41,18 @@ Every frame has to depend only on its frame number. Inside scenes, use `useCurre
 
 ## Folders
 
-| Folder | Job |
-| --- | --- |
-| `src/core` | Data shapes and pure logic. No React, no disk. |
-| `src/scene-kit` | What scenes are built with: `defineScene`, fields, stage, theme, registry |
-| `src/scenes` | The looks. One file each. |
-| `src/video` | The composition, and the 3D city's map, camera and buildings |
-| `src/voice` | Ways to get a voice onto a scene |
-| `src/server` | Storage, render queue, voice engine, HTTP helpers |
-| `src/components` | The editor's interface |
-| `src/app` | Pages and API routes |
-| `voice-engine` | The Python program that speaks in a cloned voice |
+| Folder           | Job                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `src/core`       | Data shapes and pure logic. No React, no disk.                                                    |
+| `src/scene-kit`  | What scenes are built with: `defineScene`, fields, stage, theme, registry                         |
+| `src/scenes`     | The looks. One file each. A look with many parts keeps them in a folder beside it, like `phone/`. |
+| `src/video`      | The composition, and the 3D city's map, camera and buildings                                      |
+| `src/voice`      | Ways to get a voice onto a scene                                                                  |
+| `src/server`     | Storage, render queue, voice engine, HTTP helpers                                                 |
+| `src/components` | The editor's interface                                                                            |
+| `src/app`        | Pages and API routes                                                                              |
+| `voice-engine`   | The Python program that speaks in a cloned voice                                                  |
+| `site`           | The public case study, plain HTML and CSS. The app doesn't use it                                 |
 
 ## Extension points
 
@@ -99,7 +100,13 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 
 **Images are checked by content.** The server looks at the bytes, not the file name, and serves images with a policy that stops scripts inside an SVG.
 
+**Smooth depends on the two looks.** City to city and phone to phone fade, because the picture itself continues and only the words change. Other pairs slide like one long page (`CONTINUES` in `src/video/transition.tsx`).
+
 **Transitions don't overlap scenes.** The new scene starts on time over a still picture of the last frame, so voices and captions never shift.
+
+**A voice remembers its words.** Each clip stores the text it speaks (`clip.text`), and `isVoiceOld` compares it with the script. Nothing stores "old: yes or no", so changing the words back clears the mark. Clips without stored text, such as recordings and older clips, are never marked.
+
+**Clone all speaks one scene at a time.** The model already uses the whole processor. Each voice is saved as soon as it is ready, and a scene's text is read when its turn comes (`src/components/editor/use-make-voices.ts`).
 
 **Voice samples can only be recorded, not uploaded.** The feature is for your own voice, and this keeps it that way.
 

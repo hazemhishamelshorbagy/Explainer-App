@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Explainer Studio case study</title>
+    <meta
+      name="description"
+      content="How a frontend engineer built a studio for animated explainer videos that runs entirely on a laptop. A project by Hazem Hisham."
+    />
+    <meta property="og:title" content="Explainer Studio case study" />
+    <meta
+      property="og:description"
+      content="Animated explainer videos in English and Egyptian Arabic, made entirely on a laptop."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://explainer-studio-case-study.vercel.app/" />
+    <meta property="og:image" content="https://explainer-studio-case-study.vercel.app/img/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffc656" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the story</a>
+
+    <header class="hero">
+      <nav class="wrap" aria-label="Main">
+        <strong><img src="icon.svg" alt="" width="36" height="36" />Explainer Studio</strong>
+        <a href="#demo">Demo</a>
+        <a href="#features">What it does</a>
+        <a href="#how">How it works</a>
+        <a href="https://github.com/hazemhishamelshorbagy/Explainer-App">Code</a>
+      </nav>
+      <div class="wrap hero-text">
+        <h1>Animated explainers, made on one laptop</h1>
+        <div>
+          <p>
+            Explainer Studio turns a script into a narrated, animated video for LinkedIn, Facebook and Instagram. No
+            subscription, no AI needed, and nothing leaves your computer until you post it.
+          </p>
+          <p class="by">A project by Hazem Hisham</p>
+        </div>
+      </div>
+      <video
+        class="city"
+        data-loop
+        src="hero.mp4"
+        poster="img/hero.webp"
+        width="1600"
+        height="900"
+        muted
+        loop
+        playsinline
+        aria-label="A small 3D city. A car drives from a phone to a bank and back."
+      ></video>
+    </header>
+
+    <main id="main">
+      <section>
+        <div class="wrap split">
+          <h2>Good ideas get lost in hard words</h2>
+          <div>
+            <p class="big">
+              API, webhook, tokenization. People use fintech every day, but the words behind it keep them out.
+            </p>
+            <p>
+              Hazem wanted short videos that explain these ideas with everyday pictures: a payment is a little car, and
+              a payment gateway is a trusted messenger. The videos had to work in English and in Egyptian Arabic.
+            </p>
+            <p>
+              So the project started with four rules. It runs on his own computer. It uses no paid services. A full
+              video never depends on AI. And someone who can't code can use it.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="ink" id="demo">
+        <div class="wrap demo">
+          <video
+            controls
+            preload="none"
+            playsinline
+            poster="img/demo.webp"
+            width="864"
+            height="1080"
+            src="demo.mp4"
+            aria-label="Demo video: What is a payment gateway?"
+          ></video>
+          <div>
+            <h2>A finished video: what is a payment gateway?</h2>
+            <p class="big">Fifty seconds, seven scenes, no video editor.</p>
+            <p>
+              The city, the words, the captions, the music and the character all come from the app. It draws every
+              picture in code, then joins them into an MP4.
+            </p>
+            <p class="note">
+              This demo uses the free voice model's own built-in voice and the app's drawn character. In a real video
+              you use your own voice, and a cartoon of yourself if you like.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>From an idea to an MP4 in four steps</h2>
+          <ol class="steps">
+            <li>
+              <h3>Write</h3>
+              <p>Split the idea into scenes, and type what you'll say in each one.</p>
+            </li>
+            <li>
+              <h3>Pick a look</h3>
+              <p>A 3D city, a phone, typed code, right against wrong. Then edit it on the video itself.</p>
+            </li>
+            <li>
+              <h3>Speak</h3>
+              <p>Record your voice. Each scene lasts exactly as long as your sentence.</p>
+            </li>
+            <li>
+              <h3>Render</h3>
+              <p>Choose the sizes you need, and post the files yourself.</p>
+            </li>
+          </ol>
+          <img
+            class="shot"
+            src="img/editor.webp"
+            width="2000"
+            height="1250"
+            loading="lazy"
+            alt="The editor. Scenes on the left, the video with its timeline in the middle, and the script and voice of the scene on the right."
+          />
+        </div>
+      </section>
+
+      <section class="features" id="features">
+        <div class="wrap">
+          <h2>What it does</h2>
+
+          <article>
+            <div>
+              <h3>Edit on the video, not in a form</h3>
+              <p>
+                Click any text and type. Drag it, resize it, turn it, and decide on the timeline when it comes in and
+                goes out. Undo works for everything.
+              </p>
+            </div>
+            <img
+              class="shot"
+              src="img/edit.webp"
+              width="2000"
+              height="1250"
+              loading="lazy"
+              alt="A headline selected on the video, with its font, color, size and timing in the panel beside it."
+            />
+          </article>
+
+          <article>
+            <div>
+              <h3>A cartoon that talks with your voice</h3>
+              <p>
+                Build a character in the app, or use a cartoon picture of yourself. The mouth follows the sound of your
+                recording, and the face follows the words: a question raises the eyebrows. All of it is rules, not AI.
+              </p>
+            </div>
+            <img
+              class="shot tall"
+              src="img/presenter.webp"
+              width="1100"
+              height="1231"
+              loading="lazy"
+              alt="The presenter window, with choices for skin, hair, glasses and clothes."
+            />
+          </article>
+
+          <article class="full">
+            <div>
+              <h3>Egyptian Arabic, not only translated</h3>
+              <p>Right-to-left layouts, Arabic fonts, and scripts written the way people really speak in Egypt.</p>
+            </div>
+            <div class="three">
+              <img
+                src="img/ar-2.webp"
+                width="680"
+                height="850"
+                loading="lazy"
+                alt="An Arabic scene that compares giving your card number to every shop with using a trusted messenger."
+              />
+              <img
+                src="img/ar-3.webp"
+                width="680"
+                height="850"
+                loading="lazy"
+                alt="The 3D city in Arabic. The messenger is called a payment gateway."
+              />
+              <img
+                src="img/ar-7.webp"
+                width="680"
+                height="850"
+                loading="lazy"
+                alt="The last scene in Arabic, with a pressed Follow button."
+              />
+            </div>
+          </article>
+
+          <article class="full">
+            <div>
+              <h3>A different look for every story</h3>
+              <p>
+                The phone look tells a whole story inside one screen: notifications, an app, a chat, a page to follow. A
+                new look is one file, and it appears in the editor by itself.
+              </p>
+            </div>
+            <div class="three">
+              <img
+                src="img/phone-1.webp"
+                width="680"
+                height="850"
+                loading="lazy"
+                alt="A phone with notifications about hard technical words."
+              />
+              <img
+                src="img/phone-3.webp"
+                width="680"
+                height="850"
+                loading="lazy"
+                alt="A phone with a shopping app. A finger presses Pay."
+              />
+              <img
+                src="img/phone-6.webp"
+                width="680"
+                height="850"
+                loading="lazy"
+                alt="A phone with a chat that explains a payment gateway."
+              />
+            </div>
+          </article>
+
+          <article class="full sizes">
+            <div>
+              <h3>One project, four sizes</h3>
+              <p>Each scene arranges itself for the space it gets. Try it:</p>
+              <fieldset>
+                <legend class="hidden">Video size</legend>
+                <label><input type="radio" name="size" value="portrait" checked /><span>Feed 4:5</span></label>
+                <label><input type="radio" name="size" value="reel" /><span>Reel 9:16</span></label>
+                <label><input type="radio" name="size" value="square" /><span>Square 1:1</span></label>
+                <label><input type="radio" name="size" value="landscape" /><span>Wide 16:9</span></label>
+              </fieldset>
+            </div>
+            <div class="frame">
+              <img id="size" src="img/size-portrait.webp" alt="The same scene, arranged for the chosen size." />
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="how" id="how">
+        <div class="wrap split">
+          <div>
+            <h2>How it works: a video is just pictures</h2>
+            <p class="big">
+              Think of a flip book. Show 30 slightly different pictures in a second, and your eyes see movement.
+            </p>
+            <p>
+              The app gives each picture a number and asks one question: what does picture 57 look like? The answer is
+              always the same. So the preview in the editor and the final file always match, because the same code draws
+              both.
+            </p>
+          </div>
+          <div class="flip">
+            <video
+              id="flip"
+              src="flip.mp4"
+              poster="img/flip.webp"
+              width="800"
+              height="600"
+              muted
+              playsinline
+              preload="auto"
+              aria-label="One picture of the city video"
+            ></video>
+            <label for="scrub">Drag to turn the pages <output id="page">Picture 1 of 150</output></label>
+            <input id="scrub" type="range" min="0" max="149" value="0" />
+          </div>
+        </div>
+        <div class="wrap">
+          <ol class="pipe">
+            <li><b>Your project</b>Words, looks and voices, in a folder on your computer</li>
+            <li><b>One drawing</b>React code that turns a picture number into a picture</li>
+            <li><b>Hidden browser</b>Takes a photo of every picture, one after another</li>
+            <li><b>MP4</b>The photos and the sound, joined into one file</li>
+          </ol>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>The hard parts</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">What went wrong</th>
+                <th scope="col">What fixed it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">The first Arabic voice sounded Saudi, not Egyptian.</th>
+                <td>Several free models were compared by ear, and the app moved to one made for Egyptian Arabic.</td>
+              </tr>
+              <tr>
+                <th scope="row">The Arabic voice read numbers and English terms badly.</th>
+                <td>
+                  The app spells them out the way Egyptians say them before the voice reads them. The caption stays as
+                  written.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Changing a sentence left the old voice behind.</th>
+                <td>
+                  Each voice remembers the words it says. When they differ, the scene is marked and one button updates
+                  it.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">The cartoon felt like a robot.</th>
+                <td>It got feelings, taken from punctuation and words, plus small head and eye movements.</td>
+              </tr>
+              <tr>
+                <th scope="row">Scenes ended with a hard cut.</th>
+                <td>Scenes now move together like one long page. In the city, the camera simply continues.</td>
+              </tr>
+              <tr>
+                <th scope="row">Going back in the browser could lose scenes.</th>
+                <td>The editor always loads its own fresh copy, and waits for saves that are still running.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="coral">
+        <div class="wrap split">
+          <h2>Where it stands</h2>
+          <div>
+            <p class="big">It works today, for one person on one computer.</p>
+            <p>
+              Six ready templates in English and Arabic, eight looks, four sizes and 189 automatic tests. A password
+              closes the app, and videos and recordings stay in a local folder.
+            </p>
+            <p>
+              A cloned voice is optional, and the only part that uses AI. It runs on the same computer, for your own
+              voice only. Without a graphics card it is slow: ten seconds of speech take about 30 seconds in English and
+              40 in Arabic.
+            </p>
+            <p>
+              The Arabic voice model is built on one licensed for non-commercial use, so paid videos need a real
+              recording.
+            </p>
+            <p>Built with Next.js, React, TypeScript, Remotion and Three.js.</p>
+            <p>
+              <a class="button" href="https://github.com/hazemhishamelshorbagy/Explainer-App">Get the code on GitHub</a>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <h2>Hazem Hisham</h2>
+        <p>
+          Senior frontend engineer in fintech. Explains it on
+          <a href="https://www.facebook.com/hazem.fintech">الفينتك من جوه</a>.
+        </p>
+        <p>
+          <a href="https://www.linkedin.com/in/hazemhishamelshorbagy/">LinkedIn</a>
+          <a href="https://github.com/hazemhishamelshorbagy">GitHub</a>
+          <a href="https://trafind-case-study.vercel.app">Trafind, another project</a>
+        </p>
+        <p class="note">© 2026 Hazem Hisham. The demo's music is public domain.</p>
+      </div>
+    </footer>
+    <script src="site.js"></script>
+  </body>
+</html>
