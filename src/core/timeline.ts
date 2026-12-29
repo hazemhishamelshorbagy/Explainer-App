@@ -5,10 +5,15 @@ export const FPS = 30;
 /** Silence after each recording so scenes don't cut on the last syllable. */
 const TAIL_MS = 400;
 
-export function sceneFrames(scene: Pick<Scene, "clip" | "seconds">): number {
+/** The part of a scene with talking and captions. */
+export function spokenFrames(scene: Pick<Scene, "clip" | "seconds">): number {
   const ms = scene.clip ? scene.clip.durationMs + TAIL_MS : scene.seconds * 1000;
   return Math.max(1, Math.ceil((ms / 1000) * FPS));
 }
+
+/** The whole scene: the talking, plus the time it stays on screen after the voice. */
+export const sceneFrames = (scene: Pick<Scene, "clip" | "seconds" | "pause">): number =>
+  spokenFrames(scene) + (scene.clip ? Math.round(scene.pause * FPS) : 0);
 
 export interface TimelineEntry {
   scene: Scene;

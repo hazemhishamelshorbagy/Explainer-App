@@ -1,6 +1,8 @@
 import { createScene, DEFAULT_STYLE, type Music, type Scene } from "./project";
 import { drive, FOLLOW_PRESENTER, music, sound, spoken } from "./template-parts";
+import type { FormatId } from "./formats";
 import { whoIAm } from "./who-i-am";
+import { youtubeLesson } from "./youtube-lesson";
 
 export interface Template {
   id: string;
@@ -8,6 +10,8 @@ export interface Template {
   description: string;
   /** Quiet background music. */
   music?: Music;
+  /** The size it is made for. The editor opens with it. */
+  formatId?: FormatId;
   createScenes: () => Scene[];
 }
 
@@ -349,6 +353,21 @@ export const TEMPLATES: readonly Template[] = [
         values: { kicker: "Remember", title: "[Your takeaway]", subtitle: "[Your name]" },
       }),
     ],
+  },
+  {
+    id: "youtube-lesson",
+    name: "YouTube lesson",
+    description:
+      "A ready structure for a longer video, with chapters and an end screen. Replace the words in [brackets].",
+    formatId: "landscape-16x9",
+    createScenes: () => youtubeLesson("en"),
+  },
+  {
+    id: "youtube-lesson-ar",
+    name: "درس يوتيوب",
+    description: "The YouTube lesson in Egyptian Arabic, laid out right to left. Replace the words in [brackets].",
+    formatId: "landscape-16x9",
+    createScenes: () => youtubeLesson("ar"),
   },
   {
     id: "empty",

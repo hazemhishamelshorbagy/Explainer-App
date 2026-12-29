@@ -56,7 +56,7 @@ const builtinFiles = new Map<string, string>([
   ...FREE_MUSIC.map(({ file }) => [file, path.join(assets, "music", file)] as const),
 ]);
 
-const renderFilePattern = /^[a-zA-Z0-9_-]{1,120}\.mp4$/;
+const renderFilePattern = /^[a-zA-Z0-9_-]{1,120}\.(mp4|jpg)$/;
 
 export function createDiskStorage(root: string): Storage {
   // Every id is checked before it becomes part of a path, so a crafted

@@ -18,6 +18,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
 import { Copy, GripVertical, LoaderCircle, Mic, MicOff, Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Button, IconButton } from "@/components/ui";
 import { isVoiceOld, type Scene } from "@/core/project";
 import { formatDuration, sceneFrames } from "@/core/timeline";
@@ -101,6 +102,17 @@ export function SceneList() {
   const scenes = useEditor((state) => state.project.scenes);
   const addScene = useEditor((state) => state.addScene);
   const moveScene = useEditor((state) => state.moveScene);
+  const selectedIndex = useEditor((state) => state.project.scenes.findIndex(({ id }) => id === state.selectedId));
+  const list = useRef<HTMLOListElement>(null);
+
+  // A long video has more scenes than fit. Keep the selected one in sight, but only where
+  // the list scrolls by itself: on a small screen this would move the whole page.
+  useEffect(() => {
+    const box = list.current?.closest("section");
+    if (box && box.scrollHeight > box.clientHeight) {
+      list.current?.children[selectedIndex]?.scrollIntoView({ block: "nearest" });
+    }
+  }, [selectedIndex]);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -115,7 +127,7 @@ export function SceneList() {
       <CloneAll />
       <DndContext id="scenes" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={scenes} strategy={verticalListSortingStrategy}>
-          <ol className="space-y-2">
+          <ol ref={list} className="space-y-2">
             {scenes.map((scene, index) => (
               <SceneRow key={scene.id} scene={scene} index={index} canDelete={scenes.length > 1} />
             ))}

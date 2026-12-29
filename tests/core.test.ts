@@ -11,8 +11,8 @@ describe("timeline", () => {
   const clip = { file: "a.wav", durationMs: 2000, provider: "microphone", text: null };
 
   it("uses the recording's length plus a short tail, not the typed seconds", () => {
-    expect(sceneFrames({ seconds: 9, clip })).toBe(72);
-    expect(sceneFrames({ seconds: 9, clip: null })).toBe(270);
+    expect(sceneFrames({ seconds: 9, pause: 0, clip })).toBe(72);
+    expect(sceneFrames({ seconds: 9, pause: 0, clip: null })).toBe(270);
   });
 
   it("places scenes back to back", () => {

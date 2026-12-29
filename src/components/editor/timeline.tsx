@@ -196,6 +196,8 @@ export function Timeline({ player }: { player: RefObject<PlayerRef | null> }) {
   const [showTracks, setShowTracks] = useState(true);
   const total = totalFrames(scenes);
   const timeline = buildTimeline(scenes);
+  // With many scenes the buttons get too narrow for every number.
+  const numberEvery = timeline.length > 60 ? 10 : timeline.length > 24 ? 5 : 1;
   const entry = timeline.find(({ scene }) => scene.id === selectedId);
 
   useEffect(() => {
@@ -259,11 +261,14 @@ export function Timeline({ player }: { player: RefObject<PlayerRef | null> }) {
                 style={{ flexGrow: frames }}
                 onClick={() => select(scene.id)}
                 className={clsx(
-                  "min-w-0 basis-0 rounded-md text-xs font-semibold",
+                  "flex min-w-0 basis-0 items-center justify-center rounded-md text-xs font-semibold",
                   scene.id === selectedId ? "bg-accent text-white" : "bg-border hover:bg-accent-soft",
                 )}
               >
-                {index + 1}
+                {(scene.id === selectedId || (index + 1) % numberEvery === 0) && (
+                  // May be wider than its button, so it is drawn over the next one.
+                  <span className="pointer-events-none relative z-10">{index + 1}</span>
+                )}
               </button>
             ))}
           </div>

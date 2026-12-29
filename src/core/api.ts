@@ -59,5 +59,10 @@ export const api = {
   listRenders: (projectId: string) => request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`),
   startRenders: (projectId: string, formatIds: FormatId[]) =>
     request<{ jobs: RenderJob[] }>(`/api/projects/${projectId}/renders`, json("POST", { formatIds })),
+  startPicture: (projectId: string, formatId: FormatId, frame: number) =>
+    request<{ jobs: RenderJob[] }>(
+      `/api/projects/${projectId}/renders`,
+      json("POST", { picture: { formatId, frame } }),
+    ),
   cancelRender: (job: RenderJob) => request<{ jobs: RenderJob[] }>(api.renderUrl(job), { method: "DELETE" }),
 };

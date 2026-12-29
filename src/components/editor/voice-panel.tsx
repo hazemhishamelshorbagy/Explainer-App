@@ -69,9 +69,30 @@ export function VoicePanel({ scene }: { scene: Scene }) {
         {status.kind === "error" && status.message}
         {status.kind === "idle" &&
           (scene.clip
-            ? `The scene lasts as long as the voice: ${(scene.clip.durationMs / 1000).toFixed(1)}s. Recording again replaces it.`
+            ? `The voice lasts ${(scene.clip.durationMs / 1000).toFixed(1)}s, and the scene follows it. Recording again replaces it.`
             : "Once you add a voice, the scene matches its length.")}
       </p>
+      {scene.clip && (
+        <LabeledField
+          label="Stay on screen after the voice"
+          hint="Extra seconds without talking, for example so people can read, or for a YouTube end screen."
+        >
+          {(input) => (
+            <input
+              {...input}
+              type="number"
+              min={0}
+              max={20}
+              step={0.5}
+              value={scene.pause}
+              onChange={(event) => {
+                const pause = event.target.valueAsNumber;
+                if (pause >= 0 && pause <= 20) updateScene(scene.id, { pause });
+              }}
+            />
+          )}
+        </LabeledField>
+      )}
       {!scene.clip && (
         <LabeledField label="Seconds until there's a voice">
           {(input) => (
