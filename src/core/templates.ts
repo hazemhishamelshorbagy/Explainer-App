@@ -2,6 +2,7 @@ import { createScene, DEFAULT_STYLE, type Music, type Scene } from "./project";
 import { drive, FOLLOW_PRESENTER, music, sound, spoken } from "./template-parts";
 import type { FormatId } from "./formats";
 import { whoIAm } from "./who-i-am";
+import { youtubeIntro } from "./youtube-intro";
 import { youtubeLesson } from "./youtube-lesson";
 
 export interface Template {
@@ -353,6 +354,15 @@ export const TEMPLATES: readonly Template[] = [
         values: { kicker: "Remember", title: "[Your takeaway]", subtitle: "[Your name]" },
       }),
     ],
+  },
+  {
+    id: "youtube-intro",
+    name: "Who I am, for YouTube",
+    description:
+      "A first video for a channel: who you are, where you worked, what you achieved, and how you help people.",
+    formatId: "landscape-16x9",
+    music: music("Mocha Frapp"),
+    createScenes: youtubeIntro,
   },
   {
     id: "youtube-lesson",

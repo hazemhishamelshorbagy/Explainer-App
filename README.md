@@ -91,6 +91,7 @@ flowchart TD
 | إيه هي بوابة الدفع؟             | The same video in Egyptian Arabic, laid out right to left                                                                                                   |
 | Who I am, and أنا مين؟          | An introduction for your page, in English and in Egyptian Arabic, told inside one phone. Choose yourself under **Presenter**, and change the words to yours |
 | Why you never get charged twice | Four flat scenes: a big title, a request, the code, and right vs wrong                                                                                      |
+| Who I am, for YouTube           | A first video for a channel, about 100 seconds in 16:9: who you are, where you worked, what you achieved, and how you help                                  |
 | YouTube lesson, and درس يوتيوب  | A structure for a longer video in 16:9, in English and in Egyptian Arabic, with chapters and an end screen. Replace the words in [brackets]                 |
 | Fill in the blanks              | A ready structure for any topic. Replace the words in [brackets]                                                                                            |
 | Empty video                     | One title scene                                                                                                                                             |
