@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Clapperboard, Redo2, Undo2 } from "lucide-react";
+import { ArrowLeft, Clapperboard, ListVideo, Redo2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,6 +12,7 @@ import { Preview } from "./preview";
 import { RenderDialog } from "./render-dialog";
 import { SceneList } from "./scene-list";
 import { createEditorStore, EditorContext, useEditor } from "./store";
+import { YouTubeDialog } from "./youtube-dialog";
 
 function SaveStatus() {
   const save = useEditor((state) => state.save);
@@ -76,6 +77,7 @@ function Header() {
   const flush = useEditor((state) => state.flush);
   const router = useRouter();
   const [rendering, setRendering] = useState(false);
+  const [isOnYouTube, setIsOnYouTube] = useState(false);
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-surface px-4 py-3">
       <Link
@@ -106,10 +108,15 @@ function Header() {
       <p className="text-sm font-semibold tabular-nums" aria-label="Video length">
         {formatDuration(totalFrames(scenes))}
       </p>
+      <Button onClick={() => setIsOnYouTube(true)}>
+        <ListVideo aria-hidden className="size-4" />
+        YouTube
+      </Button>
       <Button variant="primary" onClick={() => setRendering(true)}>
         <Clapperboard aria-hidden className="size-4" />
         Render
       </Button>
+      {isOnYouTube && <YouTubeDialog onClose={() => setIsOnYouTube(false)} />}
       {rendering && <RenderDialog onClose={() => setRendering(false)} />}
     </header>
   );

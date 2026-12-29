@@ -1,5 +1,5 @@
 import type { Project } from "./project";
-import { buildTimeline, FPS } from "./timeline";
+import { buildTimeline, FPS, spokenFrames } from "./timeline";
 
 /** Made by scripts/make-sounds.mjs, so nobody else owns the rights. */
 export const BUILTIN_SOUNDS = [
@@ -80,8 +80,8 @@ export function createMusicVolume(scenes: Project["scenes"], volume: number): (f
   const total = last ? last.from + last.frames : 0;
   const voices = timeline.filter(({ scene }) => scene.clip);
   return (frame) => {
-    const talking = voices.reduce((most, { from, frames }) => {
-      const distance = Math.max(from - frame, frame - (from + frames), 0);
+    const talking = voices.reduce((most, { from, scene }) => {
+      const distance = Math.max(from - frame, frame - (from + spokenFrames(scene)), 0);
       return Math.max(most, 1 - distance / FADE_FRAMES);
     }, 0);
     const ending = clamp01((total - 1 - frame) / (FPS * 1.5));

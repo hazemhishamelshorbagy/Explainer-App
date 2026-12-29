@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { FEELINGS } from "./feelings";
+import { DEFAULT_FORMAT_ID, FORMAT_IDS, type FormatId } from "./formats";
 
 /** Ids become file names, so the allowed characters are deliberately narrow. */
 export const idSchema = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
@@ -154,6 +155,10 @@ export const sceneSchema = z.object({
   feeling: z.enum(["auto", ...FEELINGS]).default("auto"),
   /** Length used until a voice clip exists. After that, the clip decides. */
   seconds: z.number().min(1).max(120),
+  /** Seconds it stays on screen after the voice ends. */
+  pause: z.number().min(0).max(20).default(0),
+  /** A YouTube chapter with this name starts here. Empty means the one before goes on. */
+  chapter: z.string().max(100).default(""),
   clip: voiceClipSchema.nullable(),
 });
 
@@ -168,6 +173,8 @@ export const projectSchema = z.object({
   theme: z.string().max(40).default("fresh"),
   music: musicSchema.nullable().default(null),
   presenter: presenterSchema.nullable().default(null),
+  /** The size this video is made for. The editor opens with it. */
+  formatId: z.enum(FORMAT_IDS).default(DEFAULT_FORMAT_ID),
 });
 
 export type VoiceClip = z.infer<typeof voiceClipSchema>;
@@ -219,12 +226,19 @@ export function createScene(type: string, overrides: Partial<Omit<Scene, "id" | 
     showPresenter: true,
     feeling: "auto",
     seconds: 5,
+    pause: 0,
+    chapter: "",
     clip: null,
     ...overrides,
   };
 }
 
-export function createProject(name: string, scenes: Scene[], music: Music | null = null): Project {
+export function createProject(
+  name: string,
+  scenes: Scene[],
+  music: Music | null = null,
+  formatId: FormatId = DEFAULT_FORMAT_ID,
+): Project {
   const now = new Date().toISOString();
   return {
     version: 1,
@@ -236,5 +250,6 @@ export function createProject(name: string, scenes: Scene[], music: Music | null
     theme: "fresh",
     music,
     presenter: null,
+    formatId,
   };
 }

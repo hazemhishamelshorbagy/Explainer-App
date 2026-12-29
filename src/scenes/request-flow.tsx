@@ -5,6 +5,7 @@ import { EditableText } from "@/scene-kit/editable-text";
 import { field } from "@/scene-kit/fields";
 import { Stage, useEnter, useProgress, useStage } from "@/scene-kit/stage";
 import { usePalette } from "@/scene-kit/theme";
+import { usePresenterRoom } from "@/video/presenter-room";
 
 const ICONS: Partial<Record<string, LucideIcon>> = {
   phone: Smartphone,
@@ -106,12 +107,13 @@ function RequestFlow({ stops, request, response }: { stops: string[]; request: s
   const returning = back > 0;
   const position = there - back; // 0 = first stop, 1 = last stop
 
-  const length = isWide ? content.width : content.height;
+  const { left, right } = usePresenterRoom();
+  const length = isWide ? content.width - left - right : content.height;
   const size = Math.min(210 * unit, (length / Math.max(lines.length, 1)) * 0.55);
   const inset = size * 0.75;
   const pointAt = (share: number) => {
     const along = inset + share * (length - inset * 2);
-    return isWide ? { x: along, y: content.height / 2 } : { x: content.width / 2, y: along - size * 0.1 };
+    return isWide ? { x: left + along, y: content.height / 2 } : { x: content.width / 2, y: along - size * 0.1 };
   };
   const start = pointAt(0);
   const end = pointAt(1);

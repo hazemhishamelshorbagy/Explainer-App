@@ -13,13 +13,21 @@ import { useMakeVoices, useVoiceBatch } from "./use-make-voices";
 
 const POLL_MS = 1000;
 
+function timeLeft(seconds: number | null) {
+  if (seconds === null) return "";
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 1) return ". Less than a minute left";
+  if (minutes < 60) return `. About ${minutes} min left`;
+  return `. About ${Math.floor(minutes / 60)} h ${minutes % 60} min left`;
+}
+
 function JobRow({ job, onCancel }: { job: RenderJob; onCancel: () => void }) {
   const format = getFormat(job.formatId);
   const percent = Math.round(job.progress * 100);
   const text = {
     queued: "Waiting for the one before it",
     preparing: "Getting ready. The first time can take a few minutes.",
-    rendering: `Rendering, ${percent}%`,
+    rendering: job.kind === "picture" ? "Drawing the picture" : `Rendering, ${percent}%${timeLeft(job.secondsLeft)}`,
     done: "Ready",
     failed: `Failed: ${job.error}`,
     cancelled: "Cancelled",
@@ -29,6 +37,7 @@ function JobRow({ job, onCancel }: { job: RenderJob; onCancel: () => void }) {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold">
+            {job.kind === "picture" ? "Thumbnail, " : ""}
             {format.label} {format.ratio}
           </p>
           <p className={job.status === "failed" ? "text-sm break-words text-danger" : "text-sm text-muted"}>{text}</p>
@@ -41,7 +50,7 @@ function JobRow({ job, onCancel }: { job: RenderJob; onCancel: () => void }) {
             className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-success px-3 py-1.5 text-sm font-semibold text-white hover:brightness-90"
           >
             <Download aria-hidden className="size-4" />
-            Download MP4
+            Download {job.kind === "picture" ? "JPG" : "MP4"}
           </a>
         )}
       </div>

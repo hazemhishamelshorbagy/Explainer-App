@@ -1,6 +1,6 @@
 # Explainer Studio
 
-Make narrated, animated technical explainer videos for LinkedIn, Facebook and Instagram, on your own computer. Write a script, pick a look for each scene, record your voice, preview, and render an MP4.
+Make narrated, animated technical explainer videos for YouTube, LinkedIn, Facebook and Instagram, on your own computer. Write a script, pick a look for each scene, record your voice, preview, and render an MP4.
 
 No online account, no paid services, and no AI needed to make a full video. A password keeps other people out.
 
@@ -71,7 +71,7 @@ flowchart TD
     good -->|"No, fix that scene"| script
     good -->|Yes| render["Render one or more sizes"]
     render --> mp4["Download the MP4"]
-    mp4 --> post["Post it yourself:<br/>LinkedIn, Facebook, Instagram"]
+    mp4 --> post["Post it yourself:<br/>YouTube, LinkedIn, Facebook, Instagram"]
 ```
 
 1. **New video.** Start from a template or an empty video.
@@ -91,6 +91,7 @@ flowchart TD
 | إيه هي بوابة الدفع؟             | The same video in Egyptian Arabic, laid out right to left                                                                                                   |
 | Who I am, and أنا مين؟          | An introduction for your page, in English and in Egyptian Arabic, told inside one phone. Choose yourself under **Presenter**, and change the words to yours |
 | Why you never get charged twice | Four flat scenes: a big title, a request, the code, and right vs wrong                                                                                      |
+| YouTube lesson, and درس يوتيوب  | A structure for a longer video in 16:9, in English and in Egyptian Arabic, with chapters and an end screen. Replace the words in [brackets]                 |
 | Fill in the blanks              | A ready structure for any topic. Replace the words in [brackets]                                                                                            |
 | Empty video                     | One title scene                                                                                                                                             |
 
@@ -122,27 +123,41 @@ It works without a graphics card, slowly: on a 4-core machine, 10 seconds of spe
 
 ## Looks
 
-| Look           | What it does                                                                                                                |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| 3D city        | The camera follows a request through one 3D city: phone, gateway, server, database, bank                                    |
-| Request flow   | A message travels between boxes and comes back with an answer                                                               |
-| Code typing    | Code appears as if typed, then one line lights up                                                                           |
-| Right vs wrong | The mistake first, then the better way                                                                                      |
-| Big title      | One bold sentence                                                                                                           |
-| Follow us      | The last scene. A Follow button gets tapped, with room for the presenter above it. You can add your page's name             |
-| Phone app      | A story told inside one big phone. Pick its screen: notifications, a profile, an app being built, posts, a chat or switches |
-| Blank canvas   | Just a background for your own text and images                                                                              |
+| Look               | What it does                                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 3D city            | The camera follows a request through one 3D city: phone, gateway, server, database, bank                                    |
+| Request flow       | A message travels between boxes and comes back with an answer                                                               |
+| Code typing        | Code appears as if typed, then one line lights up                                                                           |
+| Right vs wrong     | The mistake first, then the better way                                                                                      |
+| Big title          | One bold sentence                                                                                                           |
+| Follow us          | The last scene. A Follow button gets tapped, with room for the presenter above it. You can add your page's name             |
+| Phone app          | A story told inside one big phone. Pick its screen: notifications, a profile, an app being built, posts, a chat or switches |
+| YouTube end screen | The last scene. It leaves room for the next video and the Subscribe button that YouTube adds                                |
+| Blank canvas       | Just a background for your own text and images                                                                              |
 
 In the 3D city, start each scene where the last one ended and the video looks like one continuous camera move. New scenes come in with **Smooth**: in the city only the words change over, and other scenes move together like one long page.
 
 ## Sizes
 
-| Size           | Pixels      | For                                              |
-| -------------- | ----------- | ------------------------------------------------ |
-| Portrait 4:5   | 1080 × 1350 | LinkedIn, Facebook and Instagram feed            |
-| Reel 9:16      | 1080 × 1920 | Reels, with space left for the app's own buttons |
-| Square 1:1     | 1080 × 1080 | LinkedIn, Facebook and Instagram feed            |
-| Landscape 16:9 | 1920 × 1080 | LinkedIn feed                                    |
+| Size           | Pixels      | For                                                                 |
+| -------------- | ----------- | ------------------------------------------------------------------- |
+| Portrait 4:5   | 1080 × 1350 | LinkedIn, Facebook and Instagram feed                               |
+| Reel 9:16      | 1080 × 1920 | YouTube Shorts and Reels, with space left for the app's own buttons |
+| Square 1:1     | 1080 × 1080 | LinkedIn, Facebook and Instagram feed                               |
+| Landscape 16:9 | 1920 × 1080 | YouTube and LinkedIn                                                |
+
+A video remembers the size you choose above it.
+
+## For YouTube
+
+1. **Start** from the **YouTube lesson** template, or choose **Landscape 16:9** above any video. A video can have up to 100 scenes.
+2. **Make the voice.** Press **Clone all**, or record scene by scene. To keep a scene longer than its voice, use **Stay on screen after the voice**.
+3. **End it.** Give the last scene the look **YouTube end screen**, and at least 5 seconds. YouTube adds the real video and button there when you upload.
+4. **Press YouTube** at the top. It checks the size, the end screen and the name. Name your chapters there, copy them into the video's description, and download the subtitles.
+5. **Save the thumbnail.** Stop the video at a good moment and press **Save thumbnail**. You get a 1920 × 1080 picture without the caption.
+6. **Render.** Long videos take a while: the window shows about how much time is left. Keep the app running and the computer awake.
+
+For a Short, render **Reel 9:16** and stay under 3 minutes.
 
 ## Add your own look
 

@@ -6,7 +6,7 @@ import { createStore } from "zustand/vanilla";
 import { createHistory } from "./history";
 import { trackSave } from "@/components/pending-saves";
 import { api } from "@/core/api";
-import { DEFAULT_FORMAT_ID, type FormatId } from "@/core/formats";
+import type { FormatId } from "@/core/formats";
 import {
   createScene,
   DEFAULT_STYLE,
@@ -132,13 +132,16 @@ export function createEditorStore(initial: Project) {
 
     const restore = (project: Project | null) => {
       if (!project) return;
-      const { selectedId } = get();
+      const { selectedId, formatId } = get();
       const stillThere = project.scenes.some(({ id }) => id === selectedId);
-      show(project, {
-        selectedItem: null,
-        isCleared: false,
-        selectedId: stillThere ? selectedId : project.scenes[0].id,
-      });
+      show(
+        { ...project, formatId },
+        {
+          selectedItem: null,
+          isCleared: false,
+          selectedId: stillThere ? selectedId : project.scenes[0].id,
+        },
+      );
     };
 
     /** Ends editing of the selected item. An emptied text is taken out now. */
@@ -177,7 +180,7 @@ export function createEditorStore(initial: Project) {
       selectedId: initial.scenes[0].id,
       selectedItem: null,
       isCleared: false,
-      formatId: DEFAULT_FORMAT_ID,
+      formatId: initial.formatId,
       save: { status: "saved" },
       canUndo: false,
       canRedo: false,
@@ -199,7 +202,10 @@ export function createEditorStore(initial: Project) {
         settle();
         if (target) set({ selectedId: target.sceneId, selectedItem: target.item });
       },
-      setFormat: (formatId) => set({ formatId }),
+      // Remembered with the video, but not an edit: undo never changes the size you look at.
+      setFormat: (formatId) => {
+        if (formatId !== get().formatId) show({ ...get().project, formatId }, { formatId });
+      },
       updateScene: (sceneId, change) =>
         changeScene(
           sceneId,

@@ -1,9 +1,9 @@
 import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import { makeCancelSignal, renderMedia, selectComposition } from "@remotion/renderer";
+import { makeCancelSignal, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { getFormat, type FormatId } from "@/core/formats";
 import type { Project } from "@/core/project";
-import { isActive, type RenderJob } from "@/core/render-job";
+import { estimateSecondsLeft, isActive, type RenderJob } from "@/core/render-job";
 import { COMPOSITION_ID } from "@/video/composition";
 import { readMouths } from "@/core/speech";
 import type { ExplainerVideoProps } from "@/video/explainer-video";
@@ -14,6 +14,8 @@ import { storage } from "./storage";
 interface QueuedJob {
   job: RenderJob;
   props: ExplainerVideoProps;
+  /** Which moment to draw. Null draws the whole video. */
+  frame: number | null;
   cancel: () => void;
   cancelSignal: ReturnType<typeof makeCancelSignal>["cancelSignal"];
 }
@@ -37,7 +39,8 @@ class RenderQueue {
   private jobs: QueuedJob[] = [];
   private running = false;
 
-  add(project: Project, formatId: FormatId, origin: string): RenderJob {
+  add(project: Project, formatId: FormatId, origin: string, frame: number | null = null): RenderJob {
+    const isPicture = frame !== null;
     const slug =
       project.name
         .toLowerCase()
@@ -49,16 +52,20 @@ class RenderQueue {
       id: crypto.randomUUID(),
       projectId: project.id,
       formatId,
-      fileName: `${slug}-${getFormat(formatId).id}-${stamp}.mp4`,
+      kind: isPicture ? "picture" : "video",
+      fileName: `${slug}-${getFormat(formatId).id}-${stamp}.${isPicture ? "jpg" : "mp4"}`,
       status: "queued",
       progress: 0,
+      secondsLeft: null,
       error: null,
     };
     this.jobs.push({
       job,
+      frame,
       // A copy of the scenes as they are now, so later edits don't leak in.
       props: {
-        scenes: project.scenes,
+        // Half a spoken sentence makes no sense on a thumbnail, so it has no caption.
+        scenes: isPicture ? project.scenes.map((scene) => ({ ...scene, caption: "" })) : project.scenes,
         theme: project.theme,
         music: project.music,
         presenter: project.presenter,
@@ -100,7 +107,7 @@ class RenderQueue {
     return this.jobs.find(({ job }) => job.status === "queued");
   }
 
-  private async run({ job, props, cancelSignal }: QueuedJob): Promise<void> {
+  private async run({ job, props, frame, cancelSignal }: QueuedJob): Promise<void> {
     const output = storage.renderPath(job.projectId, job.fileName);
     const wasCancelled = () => (job.status as RenderJob["status"]) === "cancelled";
     try {
@@ -122,16 +129,30 @@ class RenderQueue {
       if (wasCancelled()) return;
 
       job.status = "rendering";
-      await renderMedia({
-        ...shared,
-        composition,
-        codec: "h264",
-        outputLocation: output,
-        cancelSignal,
-        onProgress: ({ progress }) => {
-          job.progress = progress;
-        },
-      });
+      if (frame === null) {
+        const startedAt = performance.now();
+        await renderMedia({
+          ...shared,
+          composition,
+          codec: "h264",
+          outputLocation: output,
+          cancelSignal,
+          onProgress: ({ progress }) => {
+            job.progress = progress;
+            job.secondsLeft = estimateSecondsLeft(progress, (performance.now() - startedAt) / 1000);
+          },
+        });
+      } else {
+        await renderStill({
+          ...shared,
+          composition,
+          frame: Math.min(frame, composition.durationInFrames - 1),
+          imageFormat: "jpeg",
+          jpegQuality: 92,
+          output,
+          cancelSignal,
+        });
+      }
       if (!wasCancelled()) job.status = "done";
     } catch (error) {
       await rm(output, { force: true });

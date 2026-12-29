@@ -17,6 +17,7 @@ import { PresenterDialog } from "./presenter-dialog";
 import { SoundDialog } from "./sound-dialog";
 import { useEditor } from "./store";
 import { useMouths } from "./use-mouths";
+import { ThumbnailButton } from "./thumbnail-button";
 import { Timeline } from "./timeline";
 import { VideoCanvas } from "./video-canvas";
 
@@ -127,6 +128,7 @@ export function Preview() {
             </button>
           ))}
         </div>
+        <ThumbnailButton player={player} />
       </div>
       {/* Tools stand beside the video, because height is what a laptop screen lacks. */}
       <div className="flex min-h-0 gap-3 max-lg:flex-col lg:flex-1">

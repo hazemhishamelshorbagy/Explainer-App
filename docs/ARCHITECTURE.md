@@ -106,6 +106,12 @@ The preview provides `EditingContext`, which turns the selected text into a plac
 
 **A voice remembers its words.** Each clip stores the text it speaks (`clip.text`), and `isVoiceOld` compares it with the script. Nothing stores "old: yes or no", so changing the words back clears the mark. Clips without stored text, such as recordings and older clips, are never marked.
 
+**YouTube needs no account and no upload.** `src/core/youtube.ts` holds its rules: chapters come from the scenes that name one (`chapter`), and the subtitles are the captions with their times. `pause` keeps a scene on screen after its voice. Captions and quieter music follow `spokenFrames`, everything else `sceneFrames`.
+
+**A thumbnail is a render of one frame.** It goes through the same queue as videos (`kind: "picture"`), because two renders at once would overwrite each other's bundle.
+
+**Looks make room for the presenter on wide videos.** `usePresenterRoom` (`src/video/presenter-room.ts`) says how much, and on which side.
+
 **Clone all speaks one scene at a time.** The model already uses the whole processor. Each voice is saved as soon as it is ready, and a scene's text is read when its turn comes (`src/components/editor/use-make-voices.ts`).
 
 **Voice samples can only be recorded, not uploaded.** The feature is for your own voice, and this keeps it that way.

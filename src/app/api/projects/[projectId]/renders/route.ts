@@ -11,10 +11,11 @@ export const GET = route<Context>(async (_request, { params }) =>
 
 export const POST = route<Context>(async (request, { params }) => {
   const { projectId } = await params;
-  const { formatIds } = renderRequestSchema.parse(await request.json());
+  const wanted = renderRequestSchema.parse(await request.json());
   const project = await storage.getProject(projectId);
   if (!project) throw new HttpError(404, "This video no longer exists.");
   const origin = `http://${request.headers.get("host")}`;
-  for (const formatId of new Set(formatIds)) renderQueue.add(project, formatId, origin);
+  if ("picture" in wanted) renderQueue.add(project, wanted.picture.formatId, origin, wanted.picture.frame);
+  else for (const formatId of new Set(wanted.formatIds)) renderQueue.add(project, formatId, origin);
   return Response.json({ jobs: renderQueue.list(projectId) }, { status: 202 });
 });

@@ -5,7 +5,7 @@ import { getFormat, type FormatId } from "@/core/formats";
 import type { Music, Project, Scene } from "@/core/project";
 import { createMusicVolume } from "@/core/sounds";
 import type { Mouth } from "@/core/speech";
-import { buildTimeline, FPS, totalFrames, type TimelineEntry } from "@/core/timeline";
+import { buildTimeline, FPS, spokenFrames, totalFrames, type TimelineEntry } from "@/core/timeline";
 import { EditingContext } from "@/scene-kit/editing";
 import { getSceneDefinition } from "@/scene-kit/registry";
 import { EditableText } from "@/scene-kit/editable-text";
@@ -87,12 +87,12 @@ function MissingLook({ type }: { type: string }) {
 }
 
 /** One scene with everything on it, except its sound. */
-function ScenePicture({ scene, frames, imageBaseUrl }: { scene: Scene; frames: number; imageBaseUrl: string }) {
+function ScenePicture({ scene, imageBaseUrl }: { scene: Scene; imageBaseUrl: string }) {
   return (
     <SceneContext.Provider value={scene}>
       {getSceneDefinition(scene.type)?.render(scene.values) ?? <MissingLook type={scene.type} />}
       <Layers layers={scene.layers} imageBaseUrl={imageBaseUrl} />
-      {scene.caption.trim() && <Caption text={scene.caption} frames={frames} />}
+      {scene.caption.trim() && <Caption text={scene.caption} frames={spokenFrames(scene)} />}
     </SceneContext.Provider>
   );
 }
@@ -103,7 +103,7 @@ function LastPicture({ entry, imageBaseUrl }: { entry: TimelineEntry; imageBaseU
     <EditingContext.Provider value={null}>
       <Freeze frame={0}>
         <Sequence from={1 - entry.frames} durationInFrames={entry.frames}>
-          <ScenePicture scene={entry.scene} frames={entry.frames} imageBaseUrl={imageBaseUrl} />
+          <ScenePicture scene={entry.scene} imageBaseUrl={imageBaseUrl} />
         </Sequence>
       </Freeze>
     </EditingContext.Provider>
@@ -152,7 +152,7 @@ export function ExplainerVideo(props: ExplainerVideoProps) {
                     )}
                     <Sequence from={from} durationInFrames={frames}>
                       <Entering motion={motion}>
-                        <ScenePicture scene={scene} frames={frames} imageBaseUrl={imageBaseUrl} />
+                        <ScenePicture scene={scene} imageBaseUrl={imageBaseUrl} />
                       </Entering>
                       {scene.clip && <Html5Audio src={`${audioBaseUrl}/${scene.clip.file}${fileQuery}`} />}
                     </Sequence>
