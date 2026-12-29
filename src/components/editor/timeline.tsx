@@ -261,11 +261,14 @@ export function Timeline({ player }: { player: RefObject<PlayerRef | null> }) {
                 style={{ flexGrow: frames }}
                 onClick={() => select(scene.id)}
                 className={clsx(
-                  "min-w-0 basis-0 rounded-md text-xs whitespace-nowrap font-semibold",
+                  "flex min-w-0 basis-0 items-center justify-center rounded-md text-xs font-semibold",
                   scene.id === selectedId ? "bg-accent text-white" : "bg-border hover:bg-accent-soft",
                 )}
               >
-                {(scene.id === selectedId || (index + 1) % numberEvery === 0) && index + 1}
+                {(scene.id === selectedId || (index + 1) % numberEvery === 0) && (
+                  // May be wider than its button, so it is drawn over the next one.
+                  <span className="pointer-events-none relative z-10">{index + 1}</span>
+                )}
               </button>
             ))}
           </div>
