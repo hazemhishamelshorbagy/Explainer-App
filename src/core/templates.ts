@@ -358,7 +358,8 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: "youtube-intro",
     name: "Who I am, for YouTube",
-    description: "A first video for a channel: a payment, your job, your journey, and why people should stay.",
+    description:
+      "A first video for a channel: who you are, where you worked, what you achieved, and how you help people.",
     formatId: "landscape-16x9",
     music: music("Mocha Frapp"),
     createScenes: youtubeIntro,
