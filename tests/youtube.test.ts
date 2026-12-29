@@ -71,6 +71,14 @@ describe("the YouTube lesson", () => {
     expect(totalFrames(scenes)).toBeGreaterThan(END_SCREEN.video * FPS);
   });
 
+  it("comes with an introduction whose chapters YouTube accepts", () => {
+    const intro = TEMPLATES.find(({ id }) => id === "youtube-intro")!;
+    const scenes = intro.createScenes();
+    expect(intro.formatId).toBe("landscape-16x9");
+    expect(chapterProblems(buildChapters(scenes), scenes)).toEqual([]);
+    expect(scenes.at(-1)).toMatchObject({ type: "end-screen", pause: 7 });
+  });
+
   it("has the same scenes in both languages", () => {
     const types = (template: typeof english) => template.createScenes().map(({ type }) => type);
     expect(types(arabic)).toEqual(types(english));

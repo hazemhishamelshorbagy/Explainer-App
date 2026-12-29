@@ -34,7 +34,7 @@ function EndScreen({ title, subtitle, subscribe }: EndScreenProps) {
         Math.min(content.width - beside, ((below - 220 * unit) * 16) / 9),
       );
   const circle = isWide ? 220 * unit : Math.min(250 * unit, below - (videoWidth * 9) / 16 - gap - label);
-  const titleSize = Math.min(88 * unit, content.width / Math.max(1, title.length * 0.56));
+  const titleSize = Math.min(88 * unit, (content.width - left - right) / Math.max(1, title.length * 0.56));
   const frame = useCurrentFrame();
   const titleIn = useEnter(4);
   const videoIn = useEnter(12);
